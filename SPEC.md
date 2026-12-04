@@ -1,4 +1,4 @@
-# SPEC: Agente de Vagas (protótipo v0.5)
+# SPEC: Agente de Vagas (protótipo v0.6)
 
 ## Objetivo
 
@@ -21,6 +21,8 @@ iFood, do Wellhub e da CI&T, a partir da fonte oficial de cada empresa (Greenhou
 - **Vagas novas** desde a última consulta bem-sucedida de cada fonte (v0.2).
 - **Aderência v2** (v0.4, opcional com `--criterios`): "vale candidatar?" + pendências e
   ordem de preparo.
+- **Resumo diário** (v0.6, opcional com `--resumo`, exige `--criterios`): texto local com
+  até 5 vagas para preparar.
 
 **Fora (de propósito)**
 - Credenciais ou endpoints autenticados do Greenhouse (Harvest, POST de candidatura).
@@ -222,6 +224,31 @@ iFood, do Wellhub e da CI&T, a partir da fonte oficial de cada empresa (Greenhou
 36. **Ordem de preparo:** força > nº de sinais **do CV** > nº total de sinais > nº de bônus >
     preferência de empresa > ordem de chegada. O CV vem antes porque é experiência
     comprovada, enquanto a nota é autoavaliação.
+
+## Resumo diário (v0.6)
+
+37. **Só liga com `--resumo ARQUIVO`, e exige `--criterios`.** Sem `--criterios`, o app sai
+    com código 4 antes de qualquer consulta e não altera nada. O CSV e a referência ficam
+    idênticos com ou sem `--resumo`. O arquivo do resumo fica fora do Git.
+38. **Não muda a regra.** O resumo usa a ordem de preparo atual (decisão 36) e só formata o
+    que o app já calculou.
+39. **Até 5 vagas, escolhidas pela ordem de preparo.** As seções "novas" (desde a última
+    consulta bem-sucedida da fonte, como na v0.2) e "já vistas" só separam a exibição desse
+    top 5. Uma nova mais fraca não tira uma já vista mais forte. As novas que ficam abaixo do
+    top 5 aparecem só como contagem, e nesse caso o resumo não diz "nenhuma vaga nova".
+40. **Cada vaga:** empresa, cargo, força, link oficial, até 2 motivos (os primeiros sinais,
+    com trecho curto) e as pendências sem o trecho citado. O detalhe completo fica no CSV.
+41. **Resultado parcial nunca vira "nenhuma novidade".** Se uma fonte falhou ou respondeu
+    vazia sem motivo, o resumo abre com `⚠ RESULTADO PARCIAL`, e "nenhuma vaga nova" passa a
+    valer só para as fontes que responderam.
+42. **Primeira consulta de uma fonte:** o resumo avisa que a referência está sendo criada e
+    não marca nada como novo.
+43. **Vetadas** (`vale = não`) ficam fora da lista e aparecem só na contagem do rodapé, com
+    o motivo resumido.
+44. **O resumo é gravado antes da referência.** A gravação usa um arquivo temporário trocado
+    de uma vez. Se falhar, o app sai com código 5, o resumo anterior fica como estava e a
+    referência não é atualizada, então as vagas novas continuam novas na próxima tentativa.
+    O CSV já foi regravado nesse ponto, e isso não muda a detecção de novas.
 
 ## Próximos passos possíveis
 

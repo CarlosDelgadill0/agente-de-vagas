@@ -3,7 +3,7 @@
 Registro de etapas, do que falta e do próximo passo. As decisões técnicas ficam no
 [SPEC.md](SPEC.md); os comandos, no [README.md](README.md).
 
-## Etapas (4 de 7 concluídas)
+## Etapas (5 de 7 concluídas)
 
 | # | Etapa | Status | Onde |
 |---|-------|--------|------|
@@ -11,8 +11,9 @@ Registro de etapas, do que falta e do próximo passo. As decisões técnicas fic
 | 2 | Git local e primeiro commit | concluída | `main` · `56839b4` |
 | 3 | Vagas novas desde a última consulta bem-sucedida | **concluída** (2026-12-04) | `main` · `cc065b6`, `02287b3` |
 | 4 | Ampliar a cobertura: conector Lever, piloto CI&T | **concluída** (2026-12-04) | `main` · `d6c4e81` |
-| 5 | Priorizar por aderência: separar "é vaga de Produto" de "vale minha candidatura" | **em andamento** (regra v2 no `main`; faltam testes de utilidade) | `main` · `cb07359` |
-| 6–7 | (a definir) | | |
+| 5 | Priorizar por aderência: separar "é vaga de Produto" de "vale minha candidatura" | **concluída** (2026-12-04; teste de utilidade 3 adiado) | `main` · `cb07359`, `f25335e` |
+| 6 | Preparar para uso diário: resumo local com até 5 vagas para preparar | **em andamento** | `feat/resumo-diario` |
+| 7 | Usar e refinar | | |
 
 ## Etapa 4: situação
 
@@ -196,9 +197,40 @@ limites e critérios pessoais ficam em `perfil/`, fora do Git.
   - A pessoa aceitou as novas ordens esperadas da calibração: B > C > A e, no teste 2,
     Y > X (as duas `média`).
   - Suíte: **101 testes OK**.
-- [ ] Teste de utilidade 3, com vagas que não participaram de nenhuma calibração.
+  - Juntado ao `main` por fast-forward (`a49e9ec` → `f25335e`); 101 testes OK no `main`.
+- [x] **Etapa 5 encerrada por decisão da pessoa** (2026-12-04). O teste de utilidade 3 foi
+      **adiado** para o teste do projeto como um todo. Limite conhecido: a regra atual ainda
+      não foi conferida com vagas que não participaram de nenhuma calibração.
+
+## Etapa 6: preparar para uso diário (em andamento)
+
+Objetivo: numa execução manual, um resumo local e legível com até 5 vagas elegíveis para
+preparar, separando as novas das já vistas. Sem agendamento, interface, fontes novas, API de
+IA ou envio de candidaturas.
+
+- [x] Plano aprovado (2026-12-04): opção `--resumo ARQUIVO` (exige `--criterios`), módulo
+      `resumo.py`, arquivo de resumo fora do Git, CSV preservado.
+- [x] Implementação e testes com dados fictícios (`tests/test_resumo.py`, 11 testes: primeira
+      execução, zero novas com já vistas, falha parcial, vaga vetada, bloco da vaga,
+      `--resumo` sem `--criterios`, CSV idêntico com ou sem resumo, nova fraca não tira já
+      vista forte do top 5, seções só organizam a exibição, falha ao gravar preserva a
+      referência e a vaga segue nova, falha ao gravar mantém o resumo anterior).
+- [x] Revisão antes do commit (2026-12-04): o top 5 passou a sair só da ordem de preparo, e
+      o resumo passou a ser gravado antes da referência (código 5 se falhar).
+- [x] Validação ao vivo com arquivos temporários (2026-12-04): a 1ª execução avisou a
+      referência inicial (3 fontes) e listou 5 de 9 elegíveis; a 2ª mostrou 0 novas e as 5
+      já vistas; os CSVs das duas execuções ficaram idênticos.
+- [ ] Commit, revisão e junção ao main (aguardando aprovação).
+
+## Etapa 7: anotações para refinar
+
+- **Inglês exigido, por si só, não prova escopo multimercado.** Hoje o domínio
+  "multimercado" pode virar sinal só por uma frase sobre comunicação em inglês (visto no
+  Wellhub Identity em 2026-12-04). Exigir menção a vários países, mercados ou regiões.
+- Teste de utilidade 3 (adiado na etapa 5).
 
 ## Próximo
 
-Etapa 5: teste de utilidade 3 (vagas novas, saída lacrada antes da opinião da pessoa). Novas fontes
-(Ashby/Nubank, Gupy/Boticário) continuam na fila, fora da etapa 5.
+Etapa 6: revisar os arquivos e aprovar o commit no `feat/resumo-diario`. Depois, etapa 7:
+usar no dia a dia e refinar (inclui o teste de utilidade 3, adiado). Novas fontes (Ashby/Nubank,
+Gupy/Boticário) continuam na fila.

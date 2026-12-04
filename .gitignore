@@ -1,6 +1,7 @@
 # Saída gerada a cada execução (dados, não código)
 vagas_produto.csv
 estado_vagas.json
+resumo_vagas.md
 .estado_*.tmp
 
 # Python

@@ -110,6 +110,31 @@ ganha 6 colunas no fim, e o stdout ganha a lista "Preparar primeiro" (top 10).
 | `bonus` | ex.: Growth, empresa favorita, remoto (o que conta é definido nos critérios); só desempatam |
 | `ordem_preparo` | 1, 2, 3… entre as que valem candidatura (força > sinais > bônus > sua ordem de empresas); vazio no `não` |
 
+### Uso diário: resumo com até 5 vagas (`--resumo`)
+
+```powershell
+python agente_vagas.py --criterios perfil/criterios.json --resumo resumo_vagas.md
+```
+
+Grava `resumo_vagas.md` (fora do Git), um texto curto com até 5 vagas para preparar, na
+ordem de preparo atual. Para cada vaga, o resumo traz empresa, cargo, força, link oficial,
+até 2 motivos ("Por que") e as pendências ("A confirmar"). O CSV completo continua igual,
+com ou sem `--resumo`.
+
+- As 5 vagas são as 5 primeiras da **ordem de preparo**. As seções **novas** (desde a última
+  consulta bem-sucedida) e **já vistas** só separam a exibição: uma nova mais fraca não tira
+  uma já vista mais forte. Se houver novas abaixo do top 5, o resumo diz quantas.
+- **Falha ao gravar o resumo:** o app sai com código `5`, o resumo anterior fica como estava
+  e a referência de vagas novas não é atualizada. Na próxima execução, as novas continuam
+  aparecendo como novas.
+- **Primeira execução:** o resumo avisa que a referência está sendo criada e não marca nada
+  como novo.
+- **Fonte que falhou ou veio vazia:** o resumo abre com `⚠ RESULTADO PARCIAL`. Nesse caso,
+  "nenhuma vaga nova" vale só para as fontes que responderam.
+- **Vetadas** (contratante bloqueada ou salário abaixo do mínimo) ficam fora da lista e
+  aparecem só na contagem do rodapé.
+- `--resumo` exige `--criterios`. Sem ele, o app sai com código `4` e não altera nada.
+
 ### Relatório e código de saída
 
 O relatório sai no **stderr** e a lista de vagas novas no **stdout**. Exemplo
@@ -137,7 +162,8 @@ $LASTEXITCODE
 
 `0` = todas as fontes OK · `1` = alguma fonte falhou (CSV parcial) · `2` = todas falharam ·
 `3` = `estado_vagas.json` ilegível (nada foi alterado) · `4` = arquivo de `--criterios`
-ausente ou inválido (nada foi alterado).
+ausente ou inválido, ou `--resumo` sem `--criterios` (nada foi alterado) · `5` = o resumo
+não pôde ser gravado (a referência não foi atualizada; rode de novo).
 
 ## Testes (offline, com exemplos locais)
 
@@ -234,11 +260,13 @@ Remove-Item teste_estado.json, teste_vagas.csv
   da API para o formato de vaga do app.
 - `regras.py`: regras puras (filtro de Produto, remoto e deduplicação).
 - `aderencia.py`: regra de aderência v2 (vale candidatar, pendências, força, bônus, ordem).
+- `resumo.py`: monta o resumo diário (`--resumo`) a partir do que o app já calculou.
+- `resumo_vagas.md`: o resumo gerado (fora do Git).
 - `criterios.exemplo.json`: formato dos critérios, com dados fictícios.
 - `perfil/` (fora do Git): critérios pessoais e cópias fixas de calibração.
 - `novidades.py`: referência por fonte e comparação para detectar vagas novas.
-- `tests/`: testes das regras, do fluxo completo, das vagas novas, do Lever e da
-  aderência (dados fictícios), com uma busca falsa. `tests/dados/` tem as respostas fixas e o gabarito "antes".
+- `tests/`: testes das regras, do fluxo completo, das vagas novas, do Lever, da
+  aderência e do resumo (dados fictícios), com uma busca falsa. `tests/dados/` tem as respostas fixas e o gabarito "antes".
 - `estado_vagas.json`: referência local, gerada na primeira execução e fora do Git.
 - `SPEC.md`: escopo e decisões.
 - `PROJETO.md`: etapas, o que falta e o próximo passo.

@@ -2,7 +2,7 @@
 CSV com as vagas de Produto.
 
 Uso:  python agente_vagas.py [--saida ARQUIVO.csv] [--estado ARQUIVO.json] [--somente-remoto]
-                            [--criterios perfil/criterios.json]
+                            [--criterios perfil/criterios.json] [--resumo resumo_vagas.md]
 
 Saída: o CSV completo (coluna "nova" = sim/não), o relatório por fonte no stderr
 e a lista de vagas novas de Produto no stdout. Com --criterios, o CSV ganha as
@@ -22,6 +22,7 @@ from datetime import datetime
 import aderencia
 import conectores
 import novidades
+import resumo
 from conectores import Fonte
 from regras import classificar_remoto, deduplicar, eh_vaga_de_produto
 
@@ -229,7 +230,15 @@ def main(argv=None, buscar=buscar_fonte, agora=None, fontes=None):
     p.add_argument("--criterios", default=None,
                    help="JSON de critérios pessoais (ex.: perfil/criterios.json). Sem ele, "
                         "não há colunas de aderência. Formato: criterios.exemplo.json")
+    p.add_argument("--resumo", default=None,
+                   help="grava um resumo legível com até 5 vagas para preparar (ex.: "
+                        "resumo_vagas.md). Exige --criterios.")
     args = p.parse_args(argv)
+
+    if args.resumo and not args.criterios:
+        print("[ERRO] --resumo precisa de --criterios (o resumo usa a ordem de preparo).\n"
+              "Nada foi alterado.", file=sys.stderr)
+        return 4
 
     # Critérios também são lidos ANTES da rede: se estiverem errados, nada é tocado.
     criterios = None
@@ -250,16 +259,30 @@ def main(argv=None, buscar=buscar_fonte, agora=None, fontes=None):
         return 3
 
     vagas, relatorio = coletar(FONTES if fontes is None else fontes, buscar)
-    chaves_novas, novo_estado, situacao = novidades.comparar(
-        vagas, relatorio, estado, agora or agora_iso())
+    agora = agora or agora_iso()  # o mesmo horário na referência e no resumo
+    chaves_novas, novo_estado, situacao = novidades.comparar(vagas, relatorio, estado, agora)
     finais, duplicadas = processar(vagas, args.somente_remoto)
     avaliacoes, candidatas = (avaliar_aderencia(finais, criterios) if criterios is not None
                               else (None, None))
     escrever_csv(args.saida, finais, chaves_novas, avaliacoes)
+    # O resumo vem ANTES da referência: se a gravação falhar, a referência fica como estava
+    # e as vagas novas continuam novas na próxima tentativa.
+    if args.resumo:
+        try:
+            resumo.gravar_resumo(args.resumo, resumo.montar_resumo(
+                finais, avaliacoes, candidatas, chaves_novas, relatorio, situacao,
+                agora, args.saida))
+        except OSError as exc:
+            print(f"[ERRO] não foi possível gravar o resumo em {args.resumo}: {exc}\n"
+                  "A referência de vagas novas NÃO foi atualizada; rode de novo.",
+                  file=sys.stderr)
+            return 5
     if novo_estado != estado:
         novidades.salvar_estado(args.estado, novo_estado)
     imprimir_relatorio(relatorio, finais, duplicadas, args.saida, situacao,
                        chaves_novas, args.estado)
+    if args.resumo:
+        print(f"Resumo: {args.resumo}", file=sys.stderr)
     imprimir_novas(finais, situacao, chaves_novas)
     if criterios is not None:
         imprimir_preparo(candidatas, len(finais))
@@ -268,7 +291,8 @@ def main(argv=None, buscar=buscar_fonte, agora=None, fontes=None):
     ok = len(relatorio) - len(fontes_com_problema(relatorio, situacao))
     if ok == len(relatorio):
         return 0
-    # 1 = parcial, 2 = todas com problema, 3 = referência inválida, 4 = critérios inválidos
+    # 1 = parcial, 2 = todas com problema, 3 = referência inválida, 4 = critérios inválidos,
+    # 5 = resumo não gravado (referência não atualizada)
     return 1 if ok else 2
 
 
