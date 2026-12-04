@@ -44,6 +44,14 @@
   .acoes { display: flex; gap: 10px; margin-top: 14px; align-items: center; }
   .acoes select { padding: 5px 8px; border: 1px solid var(--borda); border-radius: 8px; background: var(--campo); color: var(--texto); }
   .salvo { font-size: 13px; color: var(--verde); }
+  .descarte { display: flex; gap: 10px; margin-top: 12px; align-items: center; flex-wrap: wrap;
+              padding-top: 12px; border-top: 1px solid var(--borda); }
+  .descarte[hidden] { display: none; }
+  .descarte label { font-size: 14px; color: var(--suave); display: flex; gap: 8px; align-items: center; }
+  .descarte select, .descarte input { padding: 5px 8px; border: 1px solid var(--borda); border-radius: 8px;
+              background: var(--campo); color: var(--texto); }
+  .descarte input { flex: 1; min-width: 200px; }
+  .descarte input::placeholder { color: var(--suave); }
   .vazio { padding: 24px 16px; text-align: center; color: var(--suave); }
   a { color: var(--azul); }
 </style>
@@ -161,6 +169,8 @@ function itemDaVaga(v) {
     sel.append(o);
   }
   const feito = el("span", {class: "salvo", "aria-live": "polite"});
+  const painel = painelDeDescarte(v);
+  painel.hidden = v.status !== DESCARTADO;
   // Salva assim que o status muda. A observação antiga (se houver) é mantida como está.
   sel.addEventListener("change", async () => {
     sel.disabled = true;
@@ -168,7 +178,13 @@ function itemDaVaga(v) {
     try {
       dados = await pedir("/api/marcar", {chave: v.chave, status: sel.value, observacao: v.observacao || ""});
       feito.textContent = "Salvo";
-      setTimeout(mostrar, 700);
+      if (sel.value === DESCARTADO) {
+        // O cartão fica aqui até o motivo ser salvo (opcional); só as contagens mudam.
+        painel.hidden = false;
+        mostrarFiltros();
+      } else {
+        setTimeout(mostrar, 700);
+      }
     } catch (e) {
       sel.value = v.status;
       mostrarAvisos(e.message);
@@ -185,7 +201,40 @@ function itemDaVaga(v) {
     empresa,
     detalhes,
     el("div", {class: "acoes"}, sel,
-      v.marcado_em ? el("span", {class: "suave"}, "Marcado em " + data(v.marcado_em)) : null, feito));
+      v.marcado_em ? el("span", {class: "suave"}, "Marcado em " + data(v.marcado_em)) : null, feito),
+    painel);
+}
+
+const DESCARTADO = "Descartado";
+
+function painelDeDescarte(v) {
+  const motivo = el("select", {"aria-label": "Motivo do descarte"});
+  motivo.append(el("option", {value: ""}, "Sem motivo"));
+  for (const m of dados.motivos_descarte) {
+    const o = el("option", {value: m}, m);
+    if (m === v.motivo_descarte) o.selected = true;
+    motivo.append(o);
+  }
+  const obs = el("input", {type: "text", maxlength: "2000", placeholder: "Observação (opcional)",
+                           "aria-label": "Observação do descarte"});
+  obs.value = v.observacao || "";
+  const feito = el("span", {class: "salvo", "aria-live": "polite"});
+  const salvar = el("button", {}, "Salvar motivo");
+  salvar.addEventListener("click", async () => {
+    salvar.setAttribute("aria-busy", "true");
+    feito.textContent = "";
+    try {
+      dados = await pedir("/api/marcar", {chave: v.chave, status: DESCARTADO,
+                                          observacao: obs.value, motivo: motivo.value});
+      feito.textContent = "Salvo";
+      setTimeout(mostrar, 700);
+    } catch (e) {
+      mostrarAvisos(e.message);
+    } finally {
+      salvar.removeAttribute("aria-busy");
+    }
+  });
+  return el("div", {class: "descarte"}, el("label", {}, "Motivo", motivo), obs, salvar, feito);
 }
 
 function maiuscula(texto) {

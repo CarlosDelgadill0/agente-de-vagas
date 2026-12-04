@@ -24,6 +24,17 @@ from resumo import _curto, _pendencia_curta
 A_REVISAR, APLICADO, DESCARTADO = "A revisar", "Aplicado", "Descartado"
 STATUS = [A_REVISAR, APLICADO, DESCARTADO]
 NOMES_ANTIGOS = {"Candidatado": APLICADO}  # nome usado antes de 2026-12-04; lido como o novo
+# Motivos de descarte (opcionais; só valem com status "Descartado"). Salário desconhecido
+# não é motivo (fica "a confirmar"), e o veto à contratante continua automático.
+MOTIVOS_DESCARTE = [
+    "Remuneração abaixo do mínimo",
+    "Local ou frequência presencial inviável",
+    "Escopo pouco aderente",
+    "Requisito obrigatório que não atendo",
+    "Vaga encerrada ou link indisponível",
+    "Vaga duplicada",
+    "Outro",
+]
 PRESENTE, AUSENTE, FONTE_FALHOU = "presente", "ausente", "fonte_falhou"
 VERSAO = 1
 LIMITE_OBSERVACAO = 2000
@@ -53,6 +64,8 @@ def validar(fila):
             v["status"] = NOMES_ANTIGOS[v["status"]]
         if not isinstance(v, dict) or v.get("status") not in STATUS:
             raise FilaInvalida(f"vaga {k}: status inválido ({v.get('status') if isinstance(v, dict) else v!r})")
+        if v.get("motivo_descarte") not in [None, *MOTIVOS_DESCARTE]:  # ausente = sem motivo
+            raise FilaInvalida(f"vaga {k}: motivo de descarte inválido ({v['motivo_descarte']!r})")
     return fila
 
 
@@ -196,16 +209,27 @@ def importar_csv(caminho_csv, fonte_por_empresa, agora):
 
 
 # --- Marcar e listar ------------------------------------------------------------------
-def marcar(fila, k, status, observacao, agora):
-    """Muda status e observação de uma vaga da fila. Erro -> ValueError (nada muda)."""
+def marcar(fila, k, status, observacao, agora, motivo=None):
+    """Muda status, observação e motivo de descarte de uma vaga da fila.
+
+    motivo: um de MOTIVOS_DESCARTE ou None/"" (sem motivo); só aceito com "Descartado".
+    Ao sair de "Descartado", o motivo é apagado; a observação fica como foi enviada.
+    Erro -> ValueError (nada muda).
+    """
     if status not in STATUS:
         raise ValueError(f"status inválido: {status!r} (use {', '.join(STATUS)})")
     if not isinstance(observacao, str) or len(observacao) > LIMITE_OBSERVACAO:
         raise ValueError(f"observação inválida (texto de até {LIMITE_OBSERVACAO} caracteres)")
+    motivo = motivo or None
+    if motivo is not None and motivo not in MOTIVOS_DESCARTE:
+        raise ValueError(f"motivo de descarte inválido: {motivo!r}")
+    if motivo is not None and status != DESCARTADO:
+        raise ValueError(f"motivo de descarte só vale para \"{DESCARTADO}\"")
     if k not in fila["vagas"]:
         raise ValueError(f"vaga não está na fila: {k}")
     fila = json.loads(json.dumps(fila))
-    fila["vagas"][k].update(status=status, observacao=observacao.strip(), marcado_em=agora)
+    fila["vagas"][k].update(status=status, observacao=observacao.strip(), marcado_em=agora,
+                            motivo_descarte=motivo)
     return fila
 
 

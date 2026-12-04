@@ -191,6 +191,38 @@ class TestServidor(BaseServidor):
         self.assertEqual(codigo, 400)
         self.assertIn("status inválido", resp["erro"])
 
+    def test_descartar_com_motivo_reabrir_atualizar_e_voltar(self):
+        self.ligar()
+        _, tela, _ = self.pedir("GET", "/api/fila")
+        self.assertIn("Vaga duplicada", tela["motivos_descarte"])
+        self.pedir("POST", "/api/atualizar", {})
+        codigo, _, _ = self.pedir("POST", "/api/marcar", {"chave": "um:3", "status": "Descartado",
+                                                          "observacao": "igual à um:2",
+                                                          "motivo": "Vaga duplicada"})
+        self.assertEqual(codigo, 200)
+        self.desligar()
+        self.ligar()
+        self.agora = "2026-12-05T08:00:00-03:00"
+        _, tela, _ = self.pedir("POST", "/api/atualizar", {})
+        v = self.status_de(tela, "um:3")
+        self.assertEqual((v["status"], v["motivo_descarte"], v["observacao"]),
+                         ("Descartado", "Vaga duplicada", "igual à um:2"))
+        _, tela, _ = self.pedir("POST", "/api/marcar", {"chave": "um:3", "status": "A revisar",
+                                                        "observacao": "igual à um:2"})
+        v = self.status_de(tela, "um:3")
+        self.assertEqual((v["status"], v["motivo_descarte"], v["observacao"]),
+                         ("A revisar", None, "igual à um:2"))
+
+    def test_motivo_invalido_e_recusado(self):
+        self.ligar()
+        self.pedir("POST", "/api/atualizar", {})
+        codigo, resp, _ = self.pedir("POST", "/api/marcar", {"chave": "um:1", "status": "Descartado",
+                                                             "observacao": "", "motivo": "inventado"})
+        self.assertEqual(codigo, 400)
+        self.assertIn("motivo de descarte inválido", resp["erro"])
+        _, tela, _ = self.pedir("GET", "/api/fila")
+        self.assertEqual(self.status_de(tela, "um:1")["status"], "A revisar")
+
     def test_fila_ilegivel_impede_abrir_sem_sobrescrever(self):
         caminho = os.path.join(self.d, "fila_status.json")
         with open(caminho, "w", encoding="utf-8") as f:

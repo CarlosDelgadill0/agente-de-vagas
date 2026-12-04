@@ -285,6 +285,14 @@ iFood, do Wellhub e da CI&T, a partir da fonte oficial de cada empresa (Greenhou
     separado; força com uma palavra (`Alta`, `Média`, `Baixa`); "Por que" e "A confirmar"
     recolhidos em "Ver detalhes", cada um com título e um item por linha; o status é salvo
     ao trocar a opção, sem botão.
+54. **Motivo ao descartar** (opcional): uma lista fixa de 7 motivos, cada um ligado a uma
+    decisão real (remuneração abaixo do mínimo, local ou presencial inviável, escopo pouco
+    aderente, requisito obrigatório não atendido, vaga encerrada ou link indisponível,
+    duplicada, outro), mais uma observação opcional. Só vale com `Descartado`: motivo em
+    outro status ou fora da lista é recusado. Voltar de `Descartado` apaga o motivo e mantém
+    a observação. Descartadas antigas ficam sem motivo. Não são motivos: salário
+    desconhecido (pendência "a confirmar") e contratante bloqueada (veto automático). O
+    ranking, a coleta e os vetos não mudam.
 
 ## Próximos passos possíveis
 

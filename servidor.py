@@ -52,10 +52,11 @@ class App:
 
     def tela(self):
         return {"vagas": fila.listar(self.fila), "contagens": fila.contagens(self.fila),
-                "ultima_busca": self.fila["ultima_busca"], "status": fila.STATUS}
+                "ultima_busca": self.fila["ultima_busca"], "status": fila.STATUS,
+                "motivos_descarte": fila.MOTIVOS_DESCARTE}
 
-    def marcar(self, k, status, observacao):
-        nova = fila.marcar(self.fila, k, status, observacao, self.relogio())
+    def marcar(self, k, status, observacao, motivo=None):
+        nova = fila.marcar(self.fila, k, status, observacao, self.relogio(), motivo)
         fila.salvar(self.arquivo_fila, nova)  # se falhar, a fila em memória não muda
         self.fila = nova
 
@@ -137,7 +138,8 @@ def criar_handler(app, porta):
                 return
             if self.path == "/api/marcar":
                 try:
-                    app.marcar(corpo.get("chave"), corpo.get("status"), corpo.get("observacao", ""))
+                    app.marcar(corpo.get("chave"), corpo.get("status"), corpo.get("observacao", ""),
+                               corpo.get("motivo"))
                 except ValueError as exc:
                     self._enviar(400, {"erro": str(exc)})
                     return

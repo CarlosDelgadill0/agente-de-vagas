@@ -249,6 +249,12 @@ tela web local (nada dele tinha sido implementado; as regras foram reaproveitada
 - [x] Commit `3792633` no `feat/fila-web` e junção ao main por fast-forward (2026-12-04);
       143 testes passando no main. O branch foi mantido.
 - [ ] Usar a tela no dia a dia (`python servidor.py`) e refinar a partir do uso.
+- [x] **Motivo ao descartar** (2026-12-04, `feat/motivo-descarte`): plano aprovado com os 7
+      motivos definidos pela pessoa (SPEC, decisão 54); motivo e observação opcionais, só
+      no descarte; voltar para `A revisar` apaga o motivo e mantém a observação. 9 testes
+      novos (152 no total). Validado numa pasta de teste: o painel aparece ao descartar, o
+      cartão fica visível até salvar, e motivo e observação foram gravados.
+- [ ] Commit e junção ao main do motivo ao descartar (aguardando aprovação).
 
 ## Etapa 7: anotações para refinar
 
@@ -256,12 +262,10 @@ tela web local (nada dele tinha sido implementado; as regras foram reaproveitada
   "multimercado" pode virar sinal só por uma frase sobre comunicação em inglês (visto no
   Wellhub Identity em 2026-12-04). Exigir menção a vários países, mercados ou regiões.
 - Teste de utilidade 3 (adiado na etapa 5).
-- **Motivo ao descartar** (pedido da pessoa, para depois): ao marcar `Descartado`, escolher
-  um motivo numa lista. Só no descarte; `Aplicado` não pede motivo.
 
 ## Próximo
 
-Etapa 7: usar a tela no dia a dia (`python servidor.py`). Próximo refinamento: **motivo
-ao descartar** (lista de motivos ao marcar `Descartado`). Depois, os outros itens de
-"Etapa 7: anotações para refinar" (multimercado e o teste de utilidade 3, adiado). Novas fontes (Ashby/Nubank,
+Etapa 7: aprovar o commit do motivo ao descartar no `feat/motivo-descarte` e usar a tela
+no dia a dia (`python servidor.py`). Depois, os outros itens de "Etapa 7: anotações para
+refinar" (multimercado e o teste de utilidade 3, adiado). Novas fontes (Ashby/Nubank,
 Gupy/Boticário) continuam na fila.

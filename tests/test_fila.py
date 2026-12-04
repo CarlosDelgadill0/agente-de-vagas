@@ -158,6 +158,69 @@ class TestMarcar(BaseFila):
         self.assertIsNone(self.vaga("um:1")["marcado_em"])  # a original não muda
 
 
+class TestMotivoDeDescarte(BaseFila):
+
+    def setUp(self):
+        super().setUp()
+        self.buscar({"um": UM, "bloq": BLOQ}, T1)
+
+    def test_descartar_com_motivo_observacao_so_um_ou_nenhum(self):
+        casos = [("Vaga duplicada", "igual à um:2"), ("Outro", ""), (None, "só observação"), ("", "")]
+        for motivo, obs in casos:
+            f = fila.marcar(self.fila, "um:1", fila.DESCARTADO, obs, T2, motivo)
+            v = f["vagas"]["um:1"]
+            self.assertEqual((v["status"], v["motivo_descarte"], v["observacao"]),
+                             (fila.DESCARTADO, motivo or None, obs))
+
+    def test_os_sete_motivos_combinados(self):
+        self.assertEqual(fila.MOTIVOS_DESCARTE, [
+            "Remuneração abaixo do mínimo", "Local ou frequência presencial inviável",
+            "Escopo pouco aderente", "Requisito obrigatório que não atendo",
+            "Vaga encerrada ou link indisponível", "Vaga duplicada", "Outro"])
+
+    def test_motivo_fora_da_lista_ou_em_outro_status_e_recusado(self):
+        antes = json.dumps(self.fila, sort_keys=True)
+        with self.assertRaises(ValueError):
+            fila.marcar(self.fila, "um:1", fila.DESCARTADO, "", T2, "Salário desconhecido")
+        for status in (fila.A_REVISAR, fila.APLICADO):
+            with self.assertRaises(ValueError):
+                fila.marcar(self.fila, "um:1", status, "", T2, "Vaga duplicada")
+        self.assertEqual(json.dumps(self.fila, sort_keys=True), antes)
+
+    def test_voltar_para_a_revisar_apaga_o_motivo_e_mantem_a_observacao(self):
+        f = fila.marcar(self.fila, "um:1", fila.DESCARTADO, "presencial 5x", T2,
+                        "Local ou frequência presencial inviável")
+        f = fila.marcar(f, "um:1", fila.A_REVISAR, "presencial 5x", T3)
+        v = f["vagas"]["um:1"]
+        self.assertEqual((v["status"], v["motivo_descarte"], v["observacao"]),
+                         (fila.A_REVISAR, None, "presencial 5x"))
+
+    def test_motivo_sobrevive_a_nova_busca_e_ao_arquivo(self):
+        self.fila = fila.marcar(self.fila, "um:2", fila.DESCARTADO, "", T1, "Escopo pouco aderente")
+        self.buscar({"um": UM, "bloq": BLOQ}, T2)
+        self.assertEqual(self.vaga("um:2")["motivo_descarte"], "Escopo pouco aderente")
+        caminho = os.path.join(self.d, "fila.json")
+        fila.salvar(caminho, self.fila)
+        self.assertEqual(fila.carregar(caminho)["vagas"]["um:2"]["motivo_descarte"],
+                         "Escopo pouco aderente")
+
+    def test_fila_antiga_com_descartadas_sem_motivo_carrega(self):
+        caminho = os.path.join(self.d, "fila.json")
+        with open(caminho, "w", encoding="utf-8") as f:
+            json.dump({"versao": 1, "ultima_busca": None,
+                       "vagas": {"um:1": {"status": "Descartado", "observacao": "antiga"}}}, f)
+        v = fila.carregar(caminho)["vagas"]["um:1"]
+        self.assertEqual((v["status"], v.get("motivo_descarte")), (fila.DESCARTADO, None))
+
+    def test_arquivo_com_motivo_invalido_e_recusado(self):
+        caminho = os.path.join(self.d, "fila.json")
+        with open(caminho, "w", encoding="utf-8") as f:
+            json.dump({"versao": 1, "vagas": {"um:1": {"status": "Descartado",
+                                                       "motivo_descarte": "inventado"}}}, f)
+        with self.assertRaises(fila.FilaInvalida):
+            fila.carregar(caminho)
+
+
 class TestArquivo(BaseFila):
 
     def test_salvar_e_carregar_ida_e_volta(self):
