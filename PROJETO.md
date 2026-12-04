@@ -3,14 +3,14 @@
 Registro de etapas, do que falta e do próximo passo. As decisões técnicas ficam no
 [SPEC.md](SPEC.md); os comandos, no [README.md](README.md).
 
-## Etapas (3 de 7)
+## Etapas (3 de 7 concluídas)
 
 | # | Etapa | Status | Onde |
 |---|-------|--------|------|
 | 1 | Protótipo: Greenhouse → CSV de vagas de Produto (iFood, Wellhub) | concluída | `main` · `56839b4` |
 | 2 | Git local e primeiro commit | concluída | `main` · `56839b4` |
-| 3 | Vagas novas desde a última consulta bem-sucedida | **em validação** | `feat/vagas-novas` · `cc065b6` + commit seguinte (ajuste do retorno vazio) |
-| 4 | Ampliar para uma fonte nova | próximo | (a definir) |
+| 3 | Vagas novas desde a última consulta bem-sucedida | **concluída** (2026-12-04) | `main` · `cc065b6`, `02287b3` |
+| 4 | Ampliar para uma fonte nova | **próximo** | (a definir) |
 | 5–7 | (a definir) | | |
 
 ## Etapa 3: situação
@@ -44,7 +44,8 @@ Registro de etapas, do que falta e do próximo passo. As decisões técnicas fic
       75 Wellhub); 2ª = 0 novas; vaga simulada (iFood 8305897002) apareceu como nova no
       relatório e no CSV; arquivos de teste removidos.
 - [x] Commit do ajuste no `feat/vagas-novas`.
-- [ ] Juntar `feat/vagas-novas` ao `main` e marcar a etapa 3 como concluída.
+- [x] Juntar `feat/vagas-novas` ao `main` (fast-forward até `02287b3`; 25 testes OK no
+      `main`) e marcar a etapa 3 como concluída.
 
 **Fora de escopo por decisão (uso manual)**
 - Execuções simultâneas gravando a referência ao mesmo tempo.
@@ -52,4 +53,4 @@ Registro de etapas, do que falta e do próximo passo. As decisões técnicas fic
 
 ## Próximo
 
-Etapa 4: ampliar para uma fonte nova. Só depois de fechar a etapa 3 no `main`.
+Etapa 4: ampliar para uma fonte nova. A etapa 3 já está fechada no `main`.
