@@ -1,0 +1,224 @@
+"""Fila de vagas da tela local (etapa 7): suas marcações + o que a última busca encontrou.
+
+Regras puras e gravação do arquivo da fila (fila_status.json, fora do Git). Não acessa a
+rede nem muda ranking, vetos ou detecção de novas: só junta o resultado do motor
+(agente_vagas.executar) com as marcações que você fez na tela.
+
+- Chave da vaga: fonte + ID (ex.: "ifoodcarreiras:8882122002").
+- Status: "A revisar", "Aplicado", "Descartado". Vaga elegível nova entra como "A revisar".
+- Nenhuma busca apaga uma marcação. Vaga que some fica na fila com o aviso "não apareceu na
+  última busca" (se a fonte respondeu) ou "fonte falhou na última busca" (se não respondeu);
+  nunca é dada como fechada.
+- Vagas vetadas ("não") não entram na fila. Uma vaga que já estava na fila e passou a ser
+  vetada fica guardada (com sua marcação), mas escondida da lista.
+"""
+
+import csv
+import json
+import os
+
+import novidades
+from aderencia import SIM
+from resumo import _curto, _pendencia_curta
+
+A_REVISAR, APLICADO, DESCARTADO = "A revisar", "Aplicado", "Descartado"
+STATUS = [A_REVISAR, APLICADO, DESCARTADO]
+NOMES_ANTIGOS = {"Candidatado": APLICADO}  # nome usado antes de 2026-12-04; lido como o novo
+PRESENTE, AUSENTE, FONTE_FALHOU = "presente", "ausente", "fonte_falhou"
+VERSAO = 1
+LIMITE_OBSERVACAO = 2000
+
+
+class FilaInvalida(Exception):
+    pass
+
+
+def chave(fonte, id_vaga):
+    return f"{fonte}:{id_vaga}"
+
+
+def vazia():
+    return {"versao": VERSAO, "ultima_busca": None, "vagas": {}}
+
+
+# --- Arquivo ---------------------------------------------------------------------------
+def validar(fila):
+    if not isinstance(fila, dict) or fila.get("versao") != VERSAO:
+        raise FilaInvalida("formato desconhecido (esperado versao 1)")
+    vagas = fila.get("vagas")
+    if not isinstance(vagas, dict):
+        raise FilaInvalida("campo 'vagas' ausente ou inválido")
+    for k, v in vagas.items():
+        if isinstance(v, dict) and v.get("status") in NOMES_ANTIGOS:
+            v["status"] = NOMES_ANTIGOS[v["status"]]
+        if not isinstance(v, dict) or v.get("status") not in STATUS:
+            raise FilaInvalida(f"vaga {k}: status inválido ({v.get('status') if isinstance(v, dict) else v!r})")
+    return fila
+
+
+def carregar(caminho):
+    """Fila do arquivo; se ele não existe, None. Arquivo ilegível -> FilaInvalida (nada é sobrescrito)."""
+    if not os.path.exists(caminho):
+        return None
+    try:
+        with open(caminho, encoding="utf-8-sig") as f:
+            return validar(json.load(f))
+    except (OSError, ValueError) as exc:
+        raise FilaInvalida(str(exc)) from exc
+
+
+def salvar(caminho, fila):
+    """Grava num .tmp ao lado e troca de uma vez. Erros (OSError) sobem para quem chamou."""
+    tmp = caminho + ".tmp"
+    try:
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(fila, f, ensure_ascii=False, indent=1)
+        os.replace(tmp, caminho)
+    except OSError:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+        raise
+
+
+# --- Juntar uma busca com as marcações ------------------------------------------------
+def _motivos(a):
+    return [f"{s['dominio']} («{_curto(s['trecho'], 70)}»)" for s in a["sinais"][:2]]
+
+
+def _dados_da_vaga(v, a, nova):
+    return {"fonte": v["fonte"], "empresa": v["empresa"], "id": str(v["id"]),
+            "cargo": " ".join(v["cargo"].split()), "link": v["link"],
+            "localidade": v.get("localidade") or "", "modalidade": v.get("modalidade") or "",
+            "forca": a["forca"], "ordem": a.get("ordem"), "motivos": _motivos(a),
+            "pendencias": [_pendencia_curta(p) for p in a["pendencias"]], "nova": nova}
+
+
+def juntar(fila, finais, avaliacoes, chaves_novas, relatorio, situacao, agora):
+    """Devolve uma NOVA fila: dados atualizados pela busca, marcações preservadas."""
+    fila = json.loads(json.dumps(fila or vazia()))  # cópia: a original não muda
+    vagas = fila["vagas"]
+    respondeu = {r["token"] for r in relatorio
+                 if r["ok"] and situacao[r["token"]]["tipo"] != novidades.VAZIA_SUSPEITA}
+    vistas, novas_na_fila, vetadas = set(), 0, 0
+    for v, a in zip(finais, avaliacoes):
+        k = chave(v["fonte"], v["id"])
+        vistas.add(k)
+        if a["vale"] != SIM:
+            vetadas += 1
+            if k in vagas:
+                vagas[k]["vetada"] = True
+                vagas[k]["situacao_busca"] = PRESENTE
+            continue
+        nova = (v["empresa"], str(v["id"])) in chaves_novas
+        entrada = vagas.get(k)
+        if entrada is None:
+            entrada = {"status": A_REVISAR, "observacao": "", "marcado_em": None,
+                       "primeira_vez": agora}
+            vagas[k] = entrada
+            novas_na_fila += 1
+        entrada.update(_dados_da_vaga(v, a, nova))
+        entrada.update(vetada=False, situacao_busca=PRESENTE, ultima_vez=agora)
+    for k, entrada in vagas.items():
+        if k not in vistas:
+            entrada["nova"] = False
+            entrada["situacao_busca"] = AUSENTE if entrada["fonte"] in respondeu else FONTE_FALHOU
+    problemas = [{"empresa": r["empresa"],
+                  "erro": r["erro"] if not r["ok"] else
+                  f"respondeu com 0 vagas, mas tinha {situacao[r['token']]['vagas_na_referencia']}"}
+                 for r in relatorio if r["token"] not in respondeu]
+    iniciais = [r["empresa"] for r in relatorio
+                if situacao[r["token"]]["tipo"] == novidades.INICIAL]
+    fila["ultima_busca"] = {
+        "em": agora, "origem": "busca", "completa": not problemas, "problemas": problemas,
+        "fontes": [r["empresa"] for r in relatorio], "primeira_consulta": iniciais,
+        "elegiveis": sum(1 for a in avaliacoes if a["vale"] == SIM),
+        "vetadas": vetadas, "novas": sum(1 for e in vagas.values()
+                                         if e.get("nova") and not e.get("vetada")),
+        "entraram_na_fila": novas_na_fila}
+    return fila
+
+
+# --- Primeira carga a partir do CSV já coletado ---------------------------------------
+def _dividir(texto, separador):
+    """Divide fora das aspas «…» (os trechos citados podem conter o separador)."""
+    partes, atual, dentro = [], "", 0
+    i = 0
+    while i < len(texto):
+        c = texto[i]
+        if c == "«":
+            dentro += 1
+        elif c == "»" and dentro:
+            dentro -= 1
+        if not dentro and texto.startswith(separador, i):
+            partes.append(atual)
+            atual = ""
+            i += len(separador)
+            continue
+        atual += c
+        i += 1
+    partes.append(atual)
+    return [p.strip() for p in partes if p.strip()]
+
+
+def importar_csv(caminho_csv, fonte_por_empresa, agora):
+    """Monta a fila com as vagas elegíveis de um vagas_produto.csv já coletado (com
+    --criterios). Todas entram como "A revisar". Sem as colunas de aderência -> None."""
+    if not os.path.exists(caminho_csv):
+        return None
+    with open(caminho_csv, encoding="utf-8-sig", newline="") as f:
+        linhas = list(csv.DictReader(f))
+    if not linhas or "vale_candidatar" not in linhas[0]:
+        return None
+    fila = vazia()
+    for l in linhas:
+        fonte = fonte_por_empresa.get(l["empresa"])
+        if fonte is None or l["vale_candidatar"] != SIM:
+            continue
+        motivos = []
+        for m in _dividir(l["evidencias"], " | ")[:2]:  # "domínio: «trecho»", como no CSV
+            dominio, _, trecho = m.partition(": «")
+            motivos.append(f"{dominio} («{_curto(trecho.rstrip('»'), 70)}»)" if trecho else m)
+        fila["vagas"][chave(fonte, l["id_vaga"])] = {
+            "status": A_REVISAR, "observacao": "", "marcado_em": None, "primeira_vez": agora,
+            "fonte": fonte, "empresa": l["empresa"], "id": l["id_vaga"],
+            "cargo": " ".join(l["cargo"].split()), "link": l["link"],
+            "localidade": l["localidade"], "modalidade": l["modalidade"],
+            "forca": l["forca"], "ordem": int(l["ordem_preparo"]) if l["ordem_preparo"] else None,
+            "motivos": motivos,
+            "pendencias": [_pendencia_curta(p) for p in _dividir(l["pendencias"], "; ")],
+            "nova": l["nova"] == "sim", "vetada": False, "situacao_busca": PRESENTE,
+            "ultima_vez": agora}
+    fila["ultima_busca"] = {"em": agora, "origem": "csv", "completa": None, "problemas": [],
+                            "fontes": [], "primeira_consulta": [],
+                            "elegiveis": len(fila["vagas"]), "vetadas": None, "novas": None,
+                            "entraram_na_fila": len(fila["vagas"])}
+    return fila
+
+
+# --- Marcar e listar ------------------------------------------------------------------
+def marcar(fila, k, status, observacao, agora):
+    """Muda status e observação de uma vaga da fila. Erro -> ValueError (nada muda)."""
+    if status not in STATUS:
+        raise ValueError(f"status inválido: {status!r} (use {', '.join(STATUS)})")
+    if not isinstance(observacao, str) or len(observacao) > LIMITE_OBSERVACAO:
+        raise ValueError(f"observação inválida (texto de até {LIMITE_OBSERVACAO} caracteres)")
+    if k not in fila["vagas"]:
+        raise ValueError(f"vaga não está na fila: {k}")
+    fila = json.loads(json.dumps(fila))
+    fila["vagas"][k].update(status=status, observacao=observacao.strip(), marcado_em=agora)
+    return fila
+
+
+def listar(fila):
+    """Vagas visíveis (sem as vetadas): as que apareceram na última busca na ordem de
+    preparo; depois as que não apareceram. Cada item leva a sua chave."""
+    itens = [dict(v, chave=k) for k, v in fila["vagas"].items() if not v.get("vetada")]
+    itens.sort(key=lambda v: (v["situacao_busca"] != PRESENTE, v.get("ordem") or 10**6, v["chave"]))
+    return itens
+
+
+def contagens(fila):
+    c = {s: 0 for s in STATUS}
+    for v in listar(fila):
+        c[v["status"]] += 1
+    return c

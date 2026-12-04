@@ -13,7 +13,7 @@ Registro de etapas, do que falta e do próximo passo. As decisões técnicas fic
 | 4 | Ampliar a cobertura: conector Lever, piloto CI&T | **concluída** (2026-12-04) | `main` · `d6c4e81` |
 | 5 | Priorizar por aderência: separar "é vaga de Produto" de "vale minha candidatura" | **concluída** (2026-12-04; teste de utilidade 3 adiado) | `main` · `cb07359`, `f25335e` |
 | 6 | Preparar para uso diário: resumo local com até 5 vagas para preparar | **concluída** (2026-12-04) | `main` · `16bbda4` |
-| 7 | Usar e refinar | **próxima** | |
+| 7 | Usar e refinar: fila de vagas numa tela local | **em andamento** | `feat/fila-web` |
 
 ## Etapa 4: situação
 
@@ -224,17 +224,42 @@ IA ou envio de candidaturas.
 - [x] Commit `16bbda4` no `feat/resumo-diario` e junção ao main por fast-forward
       (2026-12-04); 112 testes passando no main. O branch foi mantido.
 
+## Etapa 7: usar e refinar (em andamento)
+
+**Fila de vagas numa tela local.** Como a pessoa se candidata a todas as elegíveis, o que
+importa é a fila estar completa e guardar o que já foi feito, mais do que lapidar o top 5.
+O plano da fila em CSV editável no Excel foi trocado, antes de qualquer código, por uma
+tela web local (nada dele tinha sido implementado; as regras foram reaproveitadas).
+
+- [x] Plano aprovado (2026-12-04): `servidor.py` + `web/index.html` + `fila.py`, motor
+      extraído em `agente_vagas.executar()`, marcações em `fila_status.json` (fora do Git),
+      só biblioteca padrão, nada para instalar.
+- [x] Implementação no `feat/fila-web` e testes com dados fictícios: `tests/test_fila.py`
+      (19) e `tests/test_servidor.py` (11, por HTTP de verdade em 127.0.0.1). Os 112 testes
+      anteriores passam sem mudar nenhuma verificação.
+- [x] Validação ao vivo numa pasta temporária, com uma cópia do CSV real (2026-12-04):
+      abriu com as 9 elegíveis como `A revisar`; uma vaga marcada (então "Candidatado") com
+      observação; servidor desligado e religado: marcação mantida; "Atualizar vagas" com as
+      3 fontes reais: busca completa, aviso de primeira consulta, marcação mantida.
+- [x] Ajustes visuais pedidos pela pessoa (2026-12-04): modo escuro sempre; vagas em
+      cartões separados; força como `Alta`/`Média`/`Baixa`; "Por que" e "A confirmar" em
+      "Ver detalhes", com título e um item por linha; caixa de observação removida e status
+      salvo ao trocar; "Candidatado" renomeado para "Aplicado" (fila antiga é migrada).
+- [x] Tela aprovada pela pessoa (2026-12-04).
+- [ ] Commit e junção ao main (aguardando aprovação).
+
 ## Etapa 7: anotações para refinar
 
 - **Inglês exigido, por si só, não prova escopo multimercado.** Hoje o domínio
   "multimercado" pode virar sinal só por uma frase sobre comunicação em inglês (visto no
   Wellhub Identity em 2026-12-04). Exigir menção a vários países, mercados ou regiões.
 - Teste de utilidade 3 (adiado na etapa 5).
+- **Motivo ao descartar** (pedido da pessoa, para depois): ao marcar `Descartado`, escolher
+  um motivo numa lista. Só no descarte; `Aplicado` não pede motivo.
 
 ## Próximo
 
-Etapa 7: usar no dia a dia com
-`python agente_vagas.py --criterios perfil/criterios.json --resumo resumo_vagas.md` e
-refinar a partir do uso (ver "Etapa 7: anotações para refinar", incluindo o teste de
-utilidade 3, adiado). Novas fontes (Ashby/Nubank,
+Etapa 7: aprovar o commit no `feat/fila-web` e passar a usar a tela no dia a dia
+(`python servidor.py`). Depois, refinar a partir do uso (ver "Etapa 7: anotações para
+refinar": motivo ao descartar, multimercado e o teste de utilidade 3, adiado). Novas fontes (Ashby/Nubank,
 Gupy/Boticário) continuam na fila.

@@ -1,0 +1,215 @@
+"""Tela local da fila de vagas (etapa 7).
+
+Uso:  python servidor.py [--dados PASTA] [--criterios perfil/criterios.json] [--porta 8765]
+                         [--sem-navegador]
+
+Abre http://127.0.0.1:8765 no navegador. Só a biblioteca padrão do Python: nada para
+instalar. O servidor só escuta no próprio computador (127.0.0.1) e só aceita pedidos da
+própria tela. Para desligar: Ctrl+C no terminal.
+
+A tela usa o mesmo motor da linha de comando (agente_vagas.executar): coleta, filtro,
+ranking, vetos e vagas novas. Na pasta de dados ficam estado_vagas.json, vagas_produto.csv
+(exportação) e fila_status.json (suas marcações). Todos fora do Git.
+"""
+
+import argparse
+import json
+import os
+import sys
+import webbrowser
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+import aderencia
+import agente_vagas
+import fila
+import novidades
+
+RAIZ = os.path.dirname(os.path.abspath(__file__))
+PAGINA = os.path.join(RAIZ, "web", "index.html")
+CABECALHO_DA_TELA = "X-Fila-Vagas"  # outro site não consegue mandar este cabeçalho sem permissão
+CSP = ("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
+       "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+
+
+class App:
+    """Estado da tela: caminhos, critérios e a fila em memória (sempre igual ao arquivo)."""
+
+    def __init__(self, dados, criterios, buscar=agente_vagas.buscar_fonte, fontes=None,
+                 relogio=agente_vagas.agora_iso):
+        self.estado = os.path.join(dados, "estado_vagas.json")
+        self.csv = os.path.join(dados, "vagas_produto.csv")
+        self.arquivo_fila = os.path.join(dados, "fila_status.json")
+        self.criterios, self.buscar, self.relogio = criterios, buscar, relogio
+        self.fontes = agente_vagas.FONTES if fontes is None else fontes
+        # Fila ilegível -> FilaInvalida sobe e nada é sobrescrito.
+        self.fila = fila.carregar(self.arquivo_fila)
+        if self.fila is None:
+            importada = fila.importar_csv(self.csv, {f.empresa: f.chave for f in self.fontes},
+                                          self.relogio())
+            if importada is not None:
+                fila.salvar(self.arquivo_fila, importada)
+            self.fila = importada or fila.vazia()
+
+    def tela(self):
+        return {"vagas": fila.listar(self.fila), "contagens": fila.contagens(self.fila),
+                "ultima_busca": self.fila["ultima_busca"], "status": fila.STATUS}
+
+    def marcar(self, k, status, observacao):
+        nova = fila.marcar(self.fila, k, status, observacao, self.relogio())
+        fila.salvar(self.arquivo_fila, nova)  # se falhar, a fila em memória não muda
+        self.fila = nova
+
+    def atualizar(self):
+        """Roda o motor. Devolve None se deu certo, ou a mensagem de erro (nada se perde)."""
+        guardada = {}
+
+        def gravar_fila(r):  # chamado ANTES de salvar a referência de vagas novas
+            nova = fila.juntar(self.fila, r["finais"], r["avaliacoes"], r["chaves_novas"],
+                               r["relatorio"], r["situacao"], r["agora"])
+            fila.salvar(self.arquivo_fila, nova)
+            guardada["fila"] = nova
+
+        try:
+            agente_vagas.executar(self.estado, self.csv, self.criterios, self.buscar,
+                                  self.fontes, self.relogio(), gravar_extras=gravar_fila)
+        except novidades.EstadoInvalido as exc:
+            return (f"A referência de vagas novas está ilegível ({exc}). Nada foi alterado. "
+                    f"Corrija ou renomeie {self.estado}.")
+        except agente_vagas.ExtrasNaoGravados as exc:
+            return (f"Não foi possível gravar a fila ({exc}). Suas marcações e a referência de "
+                    "vagas novas ficaram como estavam. Tente de novo.")
+        except OSError as exc:
+            return (f"Não foi possível gravar o CSV ({exc}). Ele está aberto no Excel? Feche e "
+                    "tente de novo. Suas marcações e a referência ficaram como estavam.")
+        self.fila = guardada["fila"]
+        return None
+
+
+def criar_handler(app, porta):
+    hosts = {f"127.0.0.1:{porta}", f"localhost:{porta}"}
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *args):  # silencioso: o terminal mostra só o essencial
+            pass
+
+        def _enviar(self, codigo, corpo, tipo="application/json; charset=utf-8"):
+            dados = corpo if isinstance(corpo, bytes) else json.dumps(corpo, ensure_ascii=False).encode("utf-8")
+            self.send_response(codigo)
+            self.send_header("Content-Type", tipo)
+            self.send_header("Content-Length", str(len(dados)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Content-Security-Policy", CSP)
+            self.end_headers()
+            self.wfile.write(dados)
+
+        def _host_ok(self):
+            if self.headers.get("Host") in hosts:
+                return True
+            self._enviar(403, {"erro": "acesso só pelo endereço local da tela"})
+            return False
+
+        def do_GET(self):
+            if not self._host_ok():
+                return
+            if self.path == "/":
+                with open(PAGINA, "rb") as f:
+                    self._enviar(200, f.read(), "text/html; charset=utf-8")
+            elif self.path == "/api/fila":
+                self._enviar(200, app.tela())
+            else:
+                self._enviar(404, {"erro": "não encontrado"})
+
+        def do_POST(self):
+            if not self._host_ok():
+                return
+            if (self.headers.get(CABECALHO_DA_TELA) != "1"
+                    or not (self.headers.get("Content-Type") or "").startswith("application/json")):
+                self._enviar(403, {"erro": "pedido recusado: não veio da tela"})
+                return
+            try:
+                tamanho = int(self.headers.get("Content-Length") or 0)
+                corpo = json.loads(self.rfile.read(min(tamanho, 20000)) or b"{}")
+                if not isinstance(corpo, dict):
+                    raise ValueError
+            except ValueError:
+                self._enviar(400, {"erro": "pedido inválido"})
+                return
+            if self.path == "/api/marcar":
+                try:
+                    app.marcar(corpo.get("chave"), corpo.get("status"), corpo.get("observacao", ""))
+                except ValueError as exc:
+                    self._enviar(400, {"erro": str(exc)})
+                    return
+                except OSError as exc:
+                    self._enviar(500, {"erro": f"Não foi possível salvar ({exc}). A marcação "
+                                               "anterior foi mantida. Tente de novo."})
+                    return
+                self._enviar(200, app.tela())
+            elif self.path == "/api/atualizar":
+                erro = app.atualizar()
+                if erro:
+                    self._enviar(500, {"erro": erro})
+                else:
+                    self._enviar(200, app.tela())
+            else:
+                self._enviar(404, {"erro": "não encontrado"})
+
+    return Handler
+
+
+def criar_servidor(app, porta=8765):
+    """Servidor só em 127.0.0.1. porta=0 escolhe uma livre (testes)."""
+    servidor = HTTPServer(("127.0.0.1", porta), None)
+    servidor.RequestHandlerClass = criar_handler(app, servidor.server_address[1])
+    return servidor
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description="Tela local da fila de vagas.")
+    p.add_argument("--dados", default=RAIZ,
+                   help="pasta da referência, do CSV e da fila (padrão: a pasta do projeto)")
+    p.add_argument("--criterios", default=os.path.join(RAIZ, "perfil", "criterios.json"),
+                   help="JSON de critérios pessoais (padrão: perfil/criterios.json)")
+    p.add_argument("--porta", type=int, default=8765)
+    p.add_argument("--sem-navegador", action="store_true", help="não abrir o navegador")
+    args = p.parse_args(argv)
+
+    try:
+        criterios = aderencia.carregar_criterios(args.criterios)
+    except aderencia.CriteriosInvalidos as exc:
+        print(f"[ERRO] critérios inválidos: {exc}\nNada foi alterado.", file=sys.stderr)
+        return 4
+    os.makedirs(args.dados, exist_ok=True)
+    try:
+        app = App(args.dados, criterios)
+    except fila.FilaInvalida as exc:
+        print(f"[ERRO] fila ilegível ({exc}). Nada foi alterado. Corrija ou renomeie "
+              f"{os.path.join(args.dados, 'fila_status.json')}.", file=sys.stderr)
+        return 6
+    try:
+        servidor = criar_servidor(app, args.porta)
+    except OSError as exc:
+        print(f"[ERRO] não foi possível usar a porta {args.porta} ({exc}). "
+              "A tela já está aberta em outro terminal? Ou use --porta 8766.", file=sys.stderr)
+        return 1
+    url = f"http://127.0.0.1:{servidor.server_address[1]}"
+    print(f"Tela da fila: {url}\nDados: {args.dados}\nPara desligar: Ctrl+C", file=sys.stderr)
+    if not args.sem_navegador:
+        webbrowser.open(url)
+    try:
+        servidor.serve_forever()
+    except KeyboardInterrupt:
+        print("\nTela desligada. Suas marcações estão salvas.", file=sys.stderr)
+    finally:
+        servidor.server_close()
+    return 0
+
+
+if __name__ == "__main__":
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(errors="replace")
+        except AttributeError:
+            pass
+    sys.exit(main())

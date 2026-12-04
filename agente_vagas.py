@@ -78,6 +78,8 @@ def coletar(fontes, buscar=buscar_fonte):
             item["erro"] = descrever_erro(exc)
             relatorio.append(item)
             continue
+        for v in vagas_da_fonte:
+            v["fonte"] = fonte.chave  # fonte + ID identificam a vaga na fila da tela
         vagas.extend(vagas_da_fonte)
         item.update(ok=True, total=total, incompletas=incompletas)
         relatorio.append(item)
@@ -219,6 +221,40 @@ def agora_iso():
     return datetime.now().astimezone().isoformat(timespec="seconds")
 
 
+class ExtrasNaoGravados(Exception):
+    """Um arquivo extra (resumo, fila da tela) não pôde ser gravado. A referência não foi salva."""
+
+
+def executar(caminho_estado, caminho_csv, criterios=None, buscar=buscar_fonte, fontes=None,
+             agora=None, somente_remoto=False, gravar_extras=None):
+    """O motor inteiro, usado pela linha de comando e pela tela local.
+
+    Lê a referência (pode lançar novidades.EstadoInvalido, antes de qualquer consulta),
+    coleta, filtra, avalia, grava o CSV, chama gravar_extras(resultado) e só então salva a
+    referência. Se gravar_extras falhar com OSError, lança ExtrasNaoGravados e a referência
+    fica como estava: as vagas novas continuam novas na próxima tentativa.
+    """
+    estado = novidades.carregar_estado(caminho_estado)
+    vagas, relatorio = coletar(FONTES if fontes is None else fontes, buscar)
+    agora = agora or agora_iso()  # o mesmo horário na referência, no resumo e na fila
+    chaves_novas, novo_estado, situacao = novidades.comparar(vagas, relatorio, estado, agora)
+    finais, duplicadas = processar(vagas, somente_remoto)
+    avaliacoes, candidatas = (avaliar_aderencia(finais, criterios) if criterios is not None
+                              else (None, None))
+    escrever_csv(caminho_csv, finais, chaves_novas, avaliacoes)
+    resultado = {"finais": finais, "duplicadas": duplicadas, "avaliacoes": avaliacoes,
+                 "candidatas": candidatas, "chaves_novas": chaves_novas,
+                 "relatorio": relatorio, "situacao": situacao, "agora": agora}
+    if gravar_extras is not None:
+        try:
+            gravar_extras(resultado)
+        except OSError as exc:
+            raise ExtrasNaoGravados(str(exc)) from exc
+    if novo_estado != estado:
+        novidades.salvar_estado(caminho_estado, novo_estado)
+    return resultado
+
+
 def main(argv=None, buscar=buscar_fonte, agora=None, fontes=None):
     """fontes: lista de Fonte (padrão: FONTES). Os testes passam respostas locais em buscar."""
     p = argparse.ArgumentParser(description="Gera CSV de vagas de Produto (iFood, Wellhub, CI&T) via APIs públicas.")
@@ -249,37 +285,30 @@ def main(argv=None, buscar=buscar_fonte, agora=None, fontes=None):
             print(f"[ERRO] critérios inválidos: {exc}\nNada foi alterado.", file=sys.stderr)
             return 4
 
-    # Lê a referência ANTES da rede: se estiver corrompida, paramos sem tocar em nada.
+    # O resumo é gravado ANTES da referência (dentro de executar): se a gravação falhar, a
+    # referência fica como estava e as vagas novas continuam novas na próxima tentativa.
+    def gravar_resumo(r):
+        resumo.gravar_resumo(args.resumo, resumo.montar_resumo(
+            r["finais"], r["avaliacoes"], r["candidatas"], r["chaves_novas"],
+            r["relatorio"], r["situacao"], r["agora"], args.saida))
+
+    # A referência é lida ANTES da rede: se estiver corrompida, paramos sem tocar em nada.
     try:
-        estado = novidades.carregar_estado(args.estado)
+        r = executar(args.estado, args.saida, criterios, buscar, fontes, agora,
+                     args.somente_remoto, gravar_resumo if args.resumo else None)
     except novidades.EstadoInvalido as exc:
         print(f"[ERRO] referência inválida: {exc}\n"
               "Nada foi alterado. Corrija ou renomeie o arquivo para recriar a referência.",
               file=sys.stderr)
         return 3
-
-    vagas, relatorio = coletar(FONTES if fontes is None else fontes, buscar)
-    agora = agora or agora_iso()  # o mesmo horário na referência e no resumo
-    chaves_novas, novo_estado, situacao = novidades.comparar(vagas, relatorio, estado, agora)
-    finais, duplicadas = processar(vagas, args.somente_remoto)
-    avaliacoes, candidatas = (avaliar_aderencia(finais, criterios) if criterios is not None
-                              else (None, None))
-    escrever_csv(args.saida, finais, chaves_novas, avaliacoes)
-    # O resumo vem ANTES da referência: se a gravação falhar, a referência fica como estava
-    # e as vagas novas continuam novas na próxima tentativa.
-    if args.resumo:
-        try:
-            resumo.gravar_resumo(args.resumo, resumo.montar_resumo(
-                finais, avaliacoes, candidatas, chaves_novas, relatorio, situacao,
-                agora, args.saida))
-        except OSError as exc:
-            print(f"[ERRO] não foi possível gravar o resumo em {args.resumo}: {exc}\n"
-                  "A referência de vagas novas NÃO foi atualizada; rode de novo.",
-                  file=sys.stderr)
-            return 5
-    if novo_estado != estado:
-        novidades.salvar_estado(args.estado, novo_estado)
-    imprimir_relatorio(relatorio, finais, duplicadas, args.saida, situacao,
+    except ExtrasNaoGravados as exc:
+        print(f"[ERRO] não foi possível gravar o resumo em {args.resumo}: {exc}\n"
+              "A referência de vagas novas NÃO foi atualizada; rode de novo.",
+              file=sys.stderr)
+        return 5
+    finais, candidatas, relatorio = r["finais"], r["candidatas"], r["relatorio"]
+    situacao, chaves_novas = r["situacao"], r["chaves_novas"]
+    imprimir_relatorio(relatorio, finais, r["duplicadas"], args.saida, situacao,
                        chaves_novas, args.estado)
     if args.resumo:
         print(f"Resumo: {args.resumo}", file=sys.stderr)

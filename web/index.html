@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fila de vagas</title>
+<style>
+  /* Sempre escuro, independente do tema do Windows. */
+  :root { color-scheme: dark;
+          --texto: #ecebe6; --suave: #a8a69f; --borda: #3a3936; --fundo: #191918; --cartao: #232321;
+          --campo: #2c2c2a; --azul: #85b7eb; --azul-bg: #0c2a47; --verde: #c0dd97; --verde-bg: #1f3310;
+          --amarelo: #fac775; --amarelo-bg: #3d2805; --vermelho: #f7c1c1; --vermelho-bg: #4a1515; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 "Segoe UI", system-ui, sans-serif; color: var(--texto); background: var(--fundo); }
+  main { max-width: 920px; margin: 0 auto; padding: 24px 16px 48px; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+  h1 { font-size: 22px; font-weight: 600; margin: 0; }
+  .suave { color: var(--suave); font-size: 13px; }
+  button, select, input { font: inherit; }
+  button { border: 1px solid var(--borda); background: var(--campo); color: var(--texto); border-radius: 8px; padding: 6px 14px; cursor: pointer; }
+  button:hover { border-color: var(--suave); }
+  button.principal { background: var(--texto); color: var(--fundo); border-color: var(--texto); }
+  button[aria-busy="true"] { opacity: .6; cursor: wait; }
+  .aviso { border-radius: 8px; padding: 10px 14px; font-size: 14px; margin-bottom: 8px; }
+  .ok { background: var(--verde-bg); color: var(--verde); }
+  .parcial { background: var(--amarelo-bg); color: var(--amarelo); }
+  .erro { background: var(--vermelho-bg); color: var(--vermelho); }
+  .info { background: var(--azul-bg); color: var(--azul); }
+  nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 12px; }
+  nav button { font-size: 14px; }
+  nav button[aria-pressed="true"] { background: var(--texto); color: var(--fundo); border-color: var(--texto); }
+  ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+  ol > li { padding: 18px 20px; border: 1px solid var(--borda); border-radius: 12px; background: var(--cartao); }
+  .linha1 { display: flex; justify-content: space-between; gap: 12px; }
+  .cargo { font-weight: 600; }
+  .etiqueta { display: inline-block; font-size: 12px; border-radius: 6px; padding: 1px 8px; margin-left: 6px; }
+  .forca { font-size: 13px; color: var(--suave); white-space: nowrap; }
+  details { margin-top: 10px; }
+  summary { cursor: pointer; color: var(--azul); font-size: 13px; width: fit-content; }
+  .bloco { margin-top: 12px; }
+  .bloco h3 { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+  .bloco ul { margin: 0; padding-left: 18px; font-size: 14px; color: var(--suave); }
+  .bloco li { margin: 2px 0; }
+  .acoes { display: flex; gap: 10px; margin-top: 14px; align-items: center; }
+  .acoes select { padding: 5px 8px; border: 1px solid var(--borda); border-radius: 8px; background: var(--campo); color: var(--texto); }
+  .salvo { font-size: 13px; color: var(--verde); }
+  .vazio { padding: 24px 16px; text-align: center; color: var(--suave); }
+  a { color: var(--azul); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Fila de vagas</h1>
+      <div class="suave" id="ultima">Carregando…</div>
+    </div>
+    <button class="principal" id="atualizar">Atualizar vagas</button>
+  </header>
+  <div id="avisos"></div>
+  <nav id="filtros" aria-label="Filtrar por status"></nav>
+  <ol id="lista"></ol>
+  <p class="suave">"Aplicado" é uma marcação sua, feita depois de enviar a candidatura no site da empresa. Esta tela não envia nada.</p>
+</main>
+<script>
+"use strict";
+const CABECALHO = {"Content-Type": "application/json", "X-Fila-Vagas": "1"};
+let dados = null;
+let filtro = "A revisar";
+
+function el(tag, attrs, ...filhos) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "class") e.className = v; else e.setAttribute(k, v);
+  }
+  for (const f of filhos) if (f !== null && f !== undefined) e.append(f);
+  return e;
+}
+
+function data(iso) {
+  if (!iso) return "?";
+  return iso.slice(8, 10) + "/" + iso.slice(5, 7) + " " + iso.slice(11, 16);
+}
+
+function linkSeguro(url) {
+  return /^https:\/\//.test(url || "") ? url : null;
+}
+
+async function pedir(caminho, corpo) {
+  const opcoes = corpo === undefined ? {} : {method: "POST", headers: CABECALHO, body: JSON.stringify(corpo)};
+  const r = await fetch(caminho, opcoes);
+  const j = await r.json().catch(() => ({erro: "resposta inválida do servidor"}));
+  if (!r.ok) throw new Error(j.erro || ("erro " + r.status));
+  return j;
+}
+
+function mostrarAvisos(erro) {
+  const caixa = document.getElementById("avisos");
+  caixa.replaceChildren();
+  const b = dados && dados.ultima_busca;
+  if (erro) caixa.append(el("div", {class: "aviso erro", role: "alert"}, erro));
+  if (!b) {
+    caixa.append(el("div", {class: "aviso info"}, "Ainda não há vagas na fila. Clique em “Atualizar vagas” para buscar."));
+    document.getElementById("ultima").textContent = "Nenhuma busca ainda";
+    return;
+  }
+  document.getElementById("ultima").textContent =
+    (b.origem === "csv" ? "Fila montada a partir do CSV já coletado em " : "Última busca: ") + data(b.em);
+  if (b.origem === "csv") {
+    caixa.append(el("div", {class: "aviso info"},
+      "Fila montada com as " + b.elegiveis + " vagas elegíveis do CSV já coletado, todas como “A revisar”. Clique em “Atualizar vagas” para buscar de novo."));
+  } else if (b.completa) {
+    caixa.append(el("div", {class: "aviso ok"},
+      "Busca completa: " + b.fontes.join(", ") + " responderam · " + b.novas + " vaga(s) nova(s) · " +
+      b.vetadas + " vetada(s), fora da fila"));
+  } else {
+    const p = b.problemas.map(x => x.empresa + " (" + x.erro + ")").join("; ");
+    caixa.append(el("div", {class: "aviso parcial", role: "alert"},
+      "Busca PARCIAL: " + p + ". As vagas dessa(s) fonte(s) podem estar faltando, e “nenhuma novidade” delas não quer dizer que não houve vaga nova. Suas marcações foram mantidas."));
+  }
+  if (b.primeira_consulta && b.primeira_consulta.length) {
+    caixa.append(el("div", {class: "aviso info"},
+      "Primeira consulta de " + b.primeira_consulta.join(", ") + ": a referência de vagas novas foi criada agora; nada foi marcado como novo."));
+  }
+}
+
+function mostrarFiltros() {
+  const nav = document.getElementById("filtros");
+  nav.replaceChildren();
+  const total = dados.vagas.length;
+  for (const s of [...dados.status, "Todas"]) {
+    const n = s === "Todas" ? total : dados.contagens[s];
+    const b = el("button", {"aria-pressed": String(filtro === s)}, s + " (" + n + ")");
+    b.addEventListener("click", () => { filtro = s; mostrar(); });
+    nav.append(b);
+  }
+}
+
+function etiquetaSituacao(v) {
+  if (v.situacao_busca === "ausente")
+    return el("span", {class: "etiqueta parcial"}, "não apareceu na última busca");
+  if (v.situacao_busca === "fonte_falhou")
+    return el("span", {class: "etiqueta parcial"}, "fonte falhou na última busca");
+  return null;
+}
+
+function itemDaVaga(v) {
+  const titulo = el("div", {},
+    v.situacao_busca === "presente" && v.ordem ? el("span", {class: "suave"}, v.ordem + ". ") : null,
+    el("span", {class: "cargo"}, v.cargo),
+    v.nova ? el("span", {class: "etiqueta info"}, "nova") : null,
+    etiquetaSituacao(v));
+  const url = linkSeguro(v.link);
+  const empresa = el("div", {class: "suave"}, v.empresa,
+    v.modalidade ? " · " + v.modalidade : "", " · ",
+    url ? el("a", {href: url, target: "_blank", rel: "noopener noreferrer"}, "abrir vaga oficial") : "link indisponível");
+  const sel = el("select", {"aria-label": "Status da vaga"});
+  for (const s of dados.status) {
+    const o = el("option", {value: s}, s);
+    if (s === v.status) o.selected = true;
+    sel.append(o);
+  }
+  const feito = el("span", {class: "salvo", "aria-live": "polite"});
+  // Salva assim que o status muda. A observação antiga (se houver) é mantida como está.
+  sel.addEventListener("change", async () => {
+    sel.disabled = true;
+    feito.textContent = "";
+    try {
+      dados = await pedir("/api/marcar", {chave: v.chave, status: sel.value, observacao: v.observacao || ""});
+      feito.textContent = "Salvo";
+      setTimeout(mostrar, 700);
+    } catch (e) {
+      sel.value = v.status;
+      mostrarAvisos(e.message);
+    } finally {
+      sel.disabled = false;
+    }
+  });
+  const detalhes = el("details", {},
+    el("summary", {}, "Ver detalhes"),
+    blocoDeDetalhe("Por que", v.motivos, "Nenhum sinal encontrado (conferir a vaga)"),
+    blocoDeDetalhe("A confirmar", v.pendencias, "Nada"));
+  return el("li", {},
+    el("div", {class: "linha1"}, titulo, el("span", {class: "forca", title: "Força da candidatura"}, maiuscula(v.forca))),
+    empresa,
+    detalhes,
+    el("div", {class: "acoes"}, sel,
+      v.marcado_em ? el("span", {class: "suave"}, "Marcado em " + data(v.marcado_em)) : null, feito));
+}
+
+function maiuscula(texto) {
+  return texto ? texto.charAt(0).toUpperCase() + texto.slice(1) : "";
+}
+
+function blocoDeDetalhe(titulo, itens, seVazio) {
+  const lista = el("ul", {});
+  for (const t of (itens.length ? itens : [seVazio])) lista.append(el("li", {}, maiuscula(t)));
+  return el("div", {class: "bloco"}, el("h3", {}, titulo), lista);
+}
+
+function mostrar(erro) {
+  mostrarAvisos(erro);
+  if (!dados) return;
+  mostrarFiltros();
+  const lista = document.getElementById("lista");
+  lista.replaceChildren();
+  const vagas = dados.vagas.filter(v => filtro === "Todas" || v.status === filtro);
+  if (!vagas.length) lista.append(el("li", {class: "vazio"}, "Nenhuma vaga com status “" + filtro + "”."));
+  for (const v of vagas) lista.append(itemDaVaga(v));
+}
+
+document.getElementById("atualizar").addEventListener("click", async (ev) => {
+  const b = ev.currentTarget;
+  if (b.getAttribute("aria-busy") === "true") return;
+  b.setAttribute("aria-busy", "true");
+  b.textContent = "Atualizando…";
+  try {
+    dados = await pedir("/api/atualizar", {});
+    mostrar();
+  } catch (e) {
+    mostrar(e.message);
+  } finally {
+    b.removeAttribute("aria-busy");
+    b.textContent = "Atualizar vagas";
+  }
+});
+
+pedir("/api/fila").then(j => { dados = j; mostrar(); })
+  .catch(e => { document.getElementById("ultima").textContent = "Erro: " + e.message; });
+</script>
+</body>
+</html>

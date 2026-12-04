@@ -110,7 +110,38 @@ ganha 6 colunas no fim, e o stdout ganha a lista "Preparar primeiro" (top 10).
 | `bonus` | ex.: Growth, empresa favorita, remoto (o que conta é definido nos critérios); só desempatam |
 | `ordem_preparo` | 1, 2, 3… entre as que valem candidatura (força > sinais > bônus > sua ordem de empresas); vazio no `não` |
 
-### Uso diário: resumo com até 5 vagas (`--resumo`)
+### Uso diário: tela local da fila de vagas
+
+```powershell
+python servidor.py
+```
+
+Abre `http://127.0.0.1:8765` no navegador. Nada para instalar: só a biblioteca padrão do
+Python. O servidor só escuta no seu computador e só aceita pedidos da própria tela. Para
+desligar: Ctrl+C no terminal. Fechar a aba não perde nada.
+
+- **Atualizar vagas** roda o mesmo motor da linha de comando (coleta, ranking, vetos, vagas
+  novas) e mostra se a busca foi completa ou qual fonte falhou.
+- A lista mostra **todas** as vagas elegíveis e abre nas `A revisar`, na ordem de preparo,
+  com cargo, empresa, link oficial e força. O motivo do encaixe ("Por que") e os pontos a
+  confirmar ficam em "Ver detalhes".
+- Cada vaga tem um status (`A revisar`, `Aplicado`, `Descartado`), salvo assim que você
+  troca a opção. `Aplicado` é uma marcação sua, depois de enviar a candidatura; a tela não
+  envia nada.
+- As marcações ficam em `fila_status.json` (fora do Git), pela chave fonte + ID. Nenhuma
+  busca apaga uma marcação. Vaga que some fica com o aviso "não apareceu na última busca";
+  fonte que falha deixa o aviso "fonte falhou na última busca". Nada é dado como fechado.
+- Vagas vetadas ficam fora da fila.
+- Na primeira abertura, a fila é montada com as vagas elegíveis do `vagas_produto.csv` já
+  coletado (com `--criterios`), todas como `A revisar`.
+- O `vagas_produto.csv` continua sendo gravado a cada busca, só como exportação.
+
+Opções: `--dados PASTA` (onde ficam referência, CSV e fila; padrão: esta pasta),
+`--criterios ARQUIVO` (padrão: `perfil/criterios.json`), `--porta 8766` (se a 8765 estiver
+ocupada) e `--sem-navegador`. Se a fila estiver ilegível, a tela não abre e nada é
+sobrescrito (código 6).
+
+### Resumo com até 5 vagas (`--resumo`)
 
 ```powershell
 python agente_vagas.py --criterios perfil/criterios.json --resumo resumo_vagas.md
@@ -260,13 +291,17 @@ Remove-Item teste_estado.json, teste_vagas.csv
   da API para o formato de vaga do app.
 - `regras.py`: regras puras (filtro de Produto, remoto e deduplicação).
 - `aderencia.py`: regra de aderência v2 (vale candidatar, pendências, força, bônus, ordem).
+- `servidor.py`: tela local (servidor só em 127.0.0.1) que usa o mesmo motor.
+- `web/index.html`: a tela (HTML, CSS e JavaScript num arquivo, sem nada externo).
+- `fila.py`: regras da fila (juntar a busca com suas marcações, marcar, gravar).
+- `fila_status.json`: suas marcações (fora do Git).
 - `resumo.py`: monta o resumo diário (`--resumo`) a partir do que o app já calculou.
 - `resumo_vagas.md`: o resumo gerado (fora do Git).
 - `criterios.exemplo.json`: formato dos critérios, com dados fictícios.
 - `perfil/` (fora do Git): critérios pessoais e cópias fixas de calibração.
 - `novidades.py`: referência por fonte e comparação para detectar vagas novas.
 - `tests/`: testes das regras, do fluxo completo, das vagas novas, do Lever, da
-  aderência e do resumo (dados fictícios), com uma busca falsa. `tests/dados/` tem as respostas fixas e o gabarito "antes".
+  aderência, do resumo, da fila e da tela (dados fictícios), com uma busca falsa. `tests/dados/` tem as respostas fixas e o gabarito "antes".
 - `estado_vagas.json`: referência local, gerada na primeira execução e fora do Git.
 - `SPEC.md`: escopo e decisões.
 - `PROJETO.md`: etapas, o que falta e o próximo passo.

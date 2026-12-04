@@ -1,4 +1,4 @@
-# SPEC: Agente de Vagas (protótipo v0.6)
+# SPEC: Agente de Vagas (protótipo v0.7)
 
 ## Objetivo
 
@@ -23,11 +23,14 @@ iFood, do Wellhub e da CI&T, a partir da fonte oficial de cada empresa (Greenhou
   ordem de preparo.
 - **Resumo diário** (v0.6, opcional com `--resumo`, exige `--criterios`): texto local com
   até 5 vagas para preparar.
+- **Tela local da fila** (v0.7, `python servidor.py`): todas as vagas elegíveis, com status
+  e observação que você marca e que sobrevivem às buscas.
 
 **Fora (de propósito)**
 - Credenciais ou endpoints autenticados do Greenhouse (Harvest, POST de candidatura).
 - Scraping do LinkedIn ou de qualquer HTML.
-- Interface gráfica, agendamento, banco de dados, notificações.
+- Hospedagem, login, acesso de outros computadores, agendamento, banco de dados,
+  notificações. A única interface é a tela local da v0.7.
 - Outras fontes além das três acima (Ashby/Nubank e Gupy/Boticário ficam na fila; a Gupy
   exige token da conta da empresa).
 - Filtro por país ou localidade.
@@ -249,6 +252,39 @@ iFood, do Wellhub e da CI&T, a partir da fonte oficial de cada empresa (Greenhou
     de uma vez. Se falhar, o app sai com código 5, o resumo anterior fica como estava e a
     referência não é atualizada, então as vagas novas continuam novas na próxima tentativa.
     O CSV já foi regravado nesse ponto, e isso não muda a detecção de novas.
+
+## Tela local da fila (v0.7)
+
+45. **Um motor só.** `agente_vagas.executar()` é o miolo que a linha de comando e a tela
+    usam. Coleta, filtro, ranking, vetos e vagas novas não mudaram, e o CSV continua igual,
+    só como exportação. Cada vaga passa a carregar a chave da sua fonte (não vai ao CSV).
+46. **Só biblioteca padrão e só no próprio computador.** `http.server` escutando em
+    `127.0.0.1`; a página não carrega nada externo (política de conteúdo `default-src
+    'none'`). Pedidos com outro `Host` são recusados, e os que mudam dados exigem o
+    cabeçalho `X-Fila-Vagas` com JSON, que outro site não consegue enviar. Sem login,
+    porque nada sai do computador.
+47. **Chave da vaga = fonte + ID** (ex.: `ifoodcarreiras:8882122002`).
+48. **Status:** `A revisar`, `Aplicado`, `Descartado`. `Aplicado` é sempre uma marcação
+    manual. Status fora da lista é recusado. Uma fila antiga com `Candidatado` é lida como
+    `Aplicado`. O arquivo e o servidor aceitam uma observação de até 2000 caracteres, mas a
+    tela não a mostra (decisão da pessoa, para deixá-la mais limpa); uma observação já
+    gravada é mantida quando o status muda.
+49. **Nenhuma busca apaga uma marcação.** Vaga elegível nova entra como `A revisar`. Vaga que
+    some fica na fila com "não apareceu na última busca" se a fonte respondeu, ou "fonte
+    falhou na última busca" se ela falhou ou veio vazia sem motivo. Nunca é dada como
+    fechada. Uma busca parcial aparece como tal no topo da tela.
+50. **Vetadas fora da fila.** Uma vaga que já estava na fila e passou a ser vetada fica
+    guardada com a marcação, mas escondida.
+51. **Primeira carga:** sem `fila_status.json`, a fila é montada com as vagas elegíveis do
+    `vagas_produto.csv` já coletado (com `--criterios`), todas como `A revisar`.
+52. **Gravação segura.** A fila é gravada num temporário e trocada de uma vez, e na busca
+    isso acontece antes de salvar a referência (decisão 44). Se falhar, as marcações e a
+    referência ficam como estavam. Uma fila ilegível impede a tela de abrir (código 6) e
+    nunca é sobrescrita.
+53. **Visual da tela** (ajustes da pessoa): sempre em modo escuro; cada vaga num cartão
+    separado; força com uma palavra (`Alta`, `Média`, `Baixa`); "Por que" e "A confirmar"
+    recolhidos em "Ver detalhes", cada um com título e um item por linha; o status é salvo
+    ao trocar a opção, sem botão.
 
 ## Próximos passos possíveis
 
