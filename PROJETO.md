@@ -3,7 +3,7 @@
 Registro de etapas, do que falta e do próximo passo. As decisões técnicas ficam no
 [SPEC.md](SPEC.md); os comandos, no [README.md](README.md).
 
-## Etapas (6 de 7 concluídas)
+## Etapas (7 de 8 concluídas)
 
 | # | Etapa | Status | Onde |
 |---|-------|--------|------|
@@ -11,9 +11,10 @@ Registro de etapas, do que falta e do próximo passo. As decisões técnicas fic
 | 2 | Git local e primeiro commit | concluída | `main` · `56839b4` |
 | 3 | Vagas novas desde a última consulta bem-sucedida | **concluída** (2026-12-04) | `main` · `cc065b6`, `02287b3` |
 | 4 | Ampliar a cobertura: conector Lever, piloto CI&T | **concluída** (2026-12-04) | `main` · `d6c4e81` |
-| 5 | Priorizar por aderência: separar "é vaga de Produto" de "vale minha candidatura" | **concluída** (2026-12-04; teste de utilidade 3 adiado) | `main` · `cb07359`, `f25335e` |
+| 5 | Priorizar por aderência: separar "é vaga de Produto" de "vale minha candidatura" | **concluída** (2026-12-04; teste de utilidade 3 cancelado) | `main` · `cb07359`, `f25335e` |
 | 6 | Preparar para uso diário: resumo local com até 5 vagas para preparar | **concluída** (2026-12-04) | `main` · `16bbda4` |
-| 7 | Usar e refinar: fila de vagas numa tela local | **em andamento** (tela no main em 2026-12-04) | `main` · `3792633`, `6095bd4` |
+| 7 | Usar e refinar: fila de vagas numa tela local | **concluída** (2026-12-04) | `main` · `3792633`, `6095bd4` |
+| 8 | Aumentar a cobertura de vagas, começando pelo Nubank | **próxima** | |
 
 ## Etapa 4: situação
 
@@ -199,7 +200,7 @@ limites e critérios pessoais ficam em `perfil/`, fora do Git.
   - Suíte: **101 testes OK**.
   - Juntado ao `main` por fast-forward (`a49e9ec` → `f25335e`); 101 testes OK no `main`.
 - [x] **Etapa 5 encerrada por decisão da pessoa** (2026-12-04). O teste de utilidade 3 foi
-      **adiado** para o teste do projeto como um todo. Limite conhecido: a regra atual ainda
+      **adiado** e depois **cancelado** (2026-12-04, ver etapa 7). Limite conhecido: a regra atual ainda
       não foi conferida com vagas que não participaram de nenhuma calibração.
 
 ## Etapa 6: preparar para uso diário (concluída)
@@ -224,7 +225,7 @@ IA ou envio de candidaturas.
 - [x] Commit `16bbda4` no `feat/resumo-diario` e junção ao main por fast-forward
       (2026-12-04); 112 testes passando no main. O branch foi mantido.
 
-## Etapa 7: usar e refinar (em andamento)
+## Etapa 7: usar e refinar (concluída)
 
 **Fila de vagas numa tela local.** Como a pessoa se candidata a todas as elegíveis, o que
 importa é a fila estar completa e guardar o que já foi feito, mais do que lapidar o top 5.
@@ -248,7 +249,6 @@ tela web local (nada dele tinha sido implementado; as regras foram reaproveitada
 - [x] Tela aprovada pela pessoa (2026-12-04).
 - [x] Commit `3792633` no `feat/fila-web` e junção ao main por fast-forward (2026-12-04);
       143 testes passando no main. O branch foi mantido.
-- [ ] Usar a tela no dia a dia (`python servidor.py`) e refinar a partir do uso.
 - [x] **Motivo ao descartar** (2026-12-04, `feat/motivo-descarte`): plano aprovado com os 7
       motivos definidos pela pessoa (SPEC, decisão 54); motivo e observação opcionais, só
       no descarte; voltar para `A revisar` apaga o motivo e mantém a observação. 9 testes
@@ -256,16 +256,31 @@ tela web local (nada dele tinha sido implementado; as regras foram reaproveitada
       cartão fica visível até salvar, e motivo e observação foram gravados.
 - [x] Commit `6095bd4` no `feat/motivo-descarte` e junção ao main por fast-forward
       (2026-12-04); 152 testes passando no main. O branch foi mantido.
+- [x] **Validação da pessoa com os dados reais** (2026-12-04): fila real aberta com
+      `python servidor.py`; status e motivos de descarte persistiram depois de atualizar a
+      busca e de reabrir a tela.
+- [x] **Etapa 7 encerrada** (2026-12-04), sem mudança no ranking.
+- [x] Teste de utilidade 3 (adiado na etapa 5): **cancelado** por decisão da pessoa
+      (2026-12-04). Como ela se candidata a todas as elegíveis, a ordem pesa pouco.
 
-## Etapa 7: anotações para refinar
+**Anotações que ficam para depois (não bloqueiam nada)**
+- **Multimercado por frase de comunicação.** No Wellhub Identity, o sinal "multimercado"
+  veio de uma frase sobre se comunicar em inglês com times de outros fusos ou países: os
+  termos "time zones"/"countries" casaram, mas a frase fala de comunicação, não de escopo
+  em vários mercados. Efeito: só a ordem (força `Alta` em vez de `Média`); a vaga é
+  elegível de qualquer jeito.
+- **Matriz de habilidades:** a pessoa decidiu que o "S0" (aquisição de novos usuários, nota
+  2) faz parte do S03 (marketplace e parceiros, nota 5), e não do S07. Ainda não aplicado
+  em `perfil/`, porque muda o ranking; a forma de aplicar está pendente de confirmação.
+  S24 (experimentos A/B, nota 5) segue sem confirmação.
 
-- **Inglês exigido, por si só, não prova escopo multimercado.** Hoje o domínio
-  "multimercado" pode virar sinal só por uma frase sobre comunicação em inglês (visto no
-  Wellhub Identity em 2026-12-04). Exigir menção a vários países, mercados ou regiões.
-- Teste de utilidade 3 (adiado na etapa 5).
+## Etapa 8: aumentar a cobertura (próxima)
+
+Como a pessoa se candidata a todas as vagas elegíveis, encontrar mais vagas tende a ajudar
+mais do que mudar a ordem das que já aparecem. Primeiro passo: verificar a fonte do
+Nubank (Ashby), só leitura e pela API pública, antes de qualquer código. Boticário (Gupy)
+continua na fila: a API exige token da conta da empresa.
 
 ## Próximo
 
-Etapa 7: usar a tela no dia a dia (`python servidor.py`), marcando só o que já foi feito. Depois, os outros itens de "Etapa 7: anotações para
-refinar" (multimercado e o teste de utilidade 3, adiado). Novas fontes (Ashby/Nubank,
-Gupy/Boticário) continuam na fila.
+Etapa 8: verificar a fonte de vagas do Nubank (Ashby) e propor o plano do conector.
