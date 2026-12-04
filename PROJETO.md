@@ -13,7 +13,7 @@ Registro de etapas, do que falta e do próximo passo. As decisões técnicas fic
 | 4 | Ampliar a cobertura: conector Lever, piloto CI&T | **concluída** (2026-12-04) | `main` · `d6c4e81` |
 | 5 | Priorizar por aderência: separar "é vaga de Produto" de "vale minha candidatura" | **concluída** (2026-12-04; teste de utilidade 3 adiado) | `main` · `cb07359`, `f25335e` |
 | 6 | Preparar para uso diário: resumo local com até 5 vagas para preparar | **concluída** (2026-12-04) | `main` · `16bbda4` |
-| 7 | Usar e refinar: fila de vagas numa tela local | **em andamento** | `feat/fila-web` |
+| 7 | Usar e refinar: fila de vagas numa tela local | **em andamento** (tela no main em 2026-12-04) | `main` · `3792633` |
 
 ## Etapa 4: situação
 
@@ -246,7 +246,9 @@ tela web local (nada dele tinha sido implementado; as regras foram reaproveitada
       "Ver detalhes", com título e um item por linha; caixa de observação removida e status
       salvo ao trocar; "Candidatado" renomeado para "Aplicado" (fila antiga é migrada).
 - [x] Tela aprovada pela pessoa (2026-12-04).
-- [ ] Commit e junção ao main (aguardando aprovação).
+- [x] Commit `3792633` no `feat/fila-web` e junção ao main por fast-forward (2026-12-04);
+      143 testes passando no main. O branch foi mantido.
+- [ ] Usar a tela no dia a dia (`python servidor.py`) e refinar a partir do uso.
 
 ## Etapa 7: anotações para refinar
 
@@ -259,7 +261,7 @@ tela web local (nada dele tinha sido implementado; as regras foram reaproveitada
 
 ## Próximo
 
-Etapa 7: aprovar o commit no `feat/fila-web` e passar a usar a tela no dia a dia
-(`python servidor.py`). Depois, refinar a partir do uso (ver "Etapa 7: anotações para
-refinar": motivo ao descartar, multimercado e o teste de utilidade 3, adiado). Novas fontes (Ashby/Nubank,
+Etapa 7: usar a tela no dia a dia (`python servidor.py`). Próximo refinamento: **motivo
+ao descartar** (lista de motivos ao marcar `Descartado`). Depois, os outros itens de
+"Etapa 7: anotações para refinar" (multimercado e o teste de utilidade 3, adiado). Novas fontes (Ashby/Nubank,
 Gupy/Boticário) continuam na fila.
