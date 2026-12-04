@@ -14,7 +14,7 @@ Registro de etapas, do que falta e do próximo passo. As decisões técnicas fic
 | 5 | Priorizar por aderência: separar "é vaga de Produto" de "vale minha candidatura" | **concluída** (2026-12-04; teste de utilidade 3 cancelado) | `main` · `cb07359`, `f25335e` |
 | 6 | Preparar para uso diário: resumo local com até 5 vagas para preparar | **concluída** (2026-12-04) | `main` · `16bbda4` |
 | 7 | Usar e refinar: fila de vagas numa tela local | **concluída** (2026-12-04) | `main` · `3792633`, `6095bd4` |
-| 8 | Aumentar a cobertura de vagas, começando pelo Nubank | **em andamento** (8A concluída em 2026-12-04; 8B pendente) | `main` · `59e494e` (8A) |
+| 8 | Aumentar a cobertura de vagas, começando pelo Nubank | **em andamento** (8A concluída; pesquisa 8B concluída; VTEX e QuintoAndar cadastrados em `feat/vtex-quintoandar`, aguardando revisão) | `main` · `59e494e` (8A) |
 
 ## Etapa 4: situação
 
@@ -308,11 +308,26 @@ exige token da conta da empresa.
   vagas são fora do Brasil (Cidade do México presencial; Bogotá híbrida). O app não filtra
   por local, então elas entram na fila; descartar é decisão da pessoa.
 
-**8B: mapa de empresas (pendente):** pesquisar portal, sistema de recrutamento e acesso
-documentado de cada empresa, sem integrar nada.
+**8B: mapa de empresas (pesquisa concluída em 2026-12-04; nada foi integrado nela)**
+- Mapa completo, com os links oficiais conferidos: [FONTES.md](FONTES.md).
+- VTEX e Grupo QuintoAndar usam Greenhouse: recomendação `integrar` com o conector que já
+  existe (próxima entrega).
+- Loggi usa InHire: próxima candidata a um conector novo, depois de verificar o acesso
+  documentado.
+- Nuvemshop, Mercado Livre, Amazon, Rappi e Shopee: consulta manual por enquanto.
+
+**VTEX e QuintoAndar (2026-12-04, branch `feat/vtex-quintoandar`)**
+- Os dois quadros responderam pela API pública do Greenhouse antes do cadastro (VTEX 30
+  vagas, QuintoAndar 97). Cadastro = duas linhas em `FONTES`, com chaves
+  `greenhouse:vtex` e `greenhouse:quintoandar`; ranking, filtros, vetos e tela sem mudança.
+- Testes fictícios (4 novos; 171 no total): primeira consulta sem "novas", status
+  preservados, falha de uma fonte isolada.
+- Execução real com cópias temporárias, duas vezes, arquivos reais intactos: VTEX com 1
+  vaga de Produto, 1 elegível, 1 adicional sem duplicata e **1 com localização compatível
+  confirmada** (Senior Product Manager, Content Management, Brasil); QuintoAndar com 0 de
+  Produto. Nenhuma marcada como nova.
 
 ## Próximo
 
-Etapa 8B: pesquisar o mapa de empresas (portal oficial, sistema de recrutamento, acesso
-documentado e recomendação), sem integrar nada. Prioridade: Mercado Livre, Amazon, VTEX,
-Nuvemshop, Shopee, QuintoAndar, Rappi e Loggi.
+Revisar e fazer o commit do cadastro de VTEX e QuintoAndar. Depois: descoberta por cargo
+(até 10 quadros oficiais de Greenhouse, Lever ou Ashby, sem integrar).

@@ -3,7 +3,7 @@
 ## Objetivo
 
 Gerar, pelo terminal no Windows, um CSV com as vagas abertas de **gestão de Produto** do
-iFood, do Wellhub, da CI&T e do Nubank, a partir da fonte oficial de cada empresa (Greenhouse,
+iFood, do Wellhub, da CI&T, do Nubank, da VTEX e do QuintoAndar, a partir da fonte oficial de cada empresa (Greenhouse,
 Lever e Ashby).
 
 ## Escopo
@@ -14,6 +14,8 @@ Lever e Ashby).
   (público, só leitura; desde a v0.4 traz a descrição na mesma consulta).
 - Fonte Lever (v0.3): `ciandt` (CI&T).
   Endpoint: `GET https://api.lever.co/v0/postings/ciandt?mode=json` (público, só leitura).
+- Fontes Greenhouse da etapa 8: `vtex` (VTEX) e `quintoandar` (QuintoAndar), no mesmo
+  endpoint do Greenhouse acima.
 - Fonte Ashby (v0.8): `nubank` (Nubank).
   Endpoint: `GET https://api.ashbyhq.com/posting-api/job-board/nubank` (público, só leitura).
 - Saída: CSV completo com
@@ -34,8 +36,8 @@ Lever e Ashby).
 - Scraping do LinkedIn ou de qualquer HTML.
 - Hospedagem, login, acesso de outros computadores, agendamento, banco de dados,
   notificações. A única interface é a tela local da v0.7.
-- Outras fontes além das quatro acima (Gupy/Boticário fica na fila: a Gupy exige token da
-  conta da empresa; o mapa de empresas da etapa 8B ainda não foi integrado).
+- Outras fontes além das seis acima (Gupy/Boticário fica na fila: a Gupy exige token da
+  conta da empresa; o resto do mapa da etapa 8B, em FONTES.md, não foi integrado).
 - Filtro por país ou localidade.
 - Envio de candidaturas.
 - IA ou qualquer API externa para ler a vaga ou o perfil: a aderência usa palavras-chave.
@@ -323,6 +325,11 @@ Lever e Ashby).
     do Nubank preserva a referência, a fila e os status. Filtro, ranking, vetos e tela não
     mudam. O app não filtra por local; no piloto de 2026-12-04, as 2 vagas de Produto do
     Nubank eram fora do Brasil (Cidade do México presencial e Bogotá híbrida).
+58. **VTEX e QuintoAndar** usam o conector Greenhouse sem mudança: duas linhas em `FONTES`,
+    com as chaves `greenhouse:vtex` e `greenhouse:quintoandar` (prefixo como Lever e
+    Ashby; iFood e Wellhub mantêm as chaves antigas da decisão 18). Valem as regras da
+    decisão 57: primeira consulta vira referência inicial, elegíveis entram como
+    `A revisar`, e falha de uma fonte preserva a referência e os status só dela.
 
 ## Próximos passos possíveis
 

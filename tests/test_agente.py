@@ -44,7 +44,9 @@ def buscar_falso(respostas):
 
 
 # Os testes da etapa 1-3 rodam só com as duas fontes Greenhouse, como antes.
-FONTES_GREENHOUSE = [f for f in agente_vagas.FONTES if f.plataforma == "greenhouse"]
+# iFood e Wellhub, as fontes Greenhouse das etapas 1 a 3 (VTEX e QuintoAndar, da etapa 8,
+# têm testes em test_vtex_quintoandar.py).
+FONTES_GREENHOUSE = [f for f in agente_vagas.FONTES if f.chave in ("ifoodcarreiras", "gympass")]
 
 
 class BaseFluxo:
