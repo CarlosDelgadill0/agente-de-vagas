@@ -223,6 +223,35 @@ class TestServidor(BaseServidor):
         _, tela, _ = self.pedir("GET", "/api/fila")
         self.assertEqual(self.status_de(tela, "um:1")["status"], "A revisar")
 
+    def rodar_main(self, porta):
+        crit = os.path.join(self.d, "crit.json")
+        with open(crit, "w", encoding="utf-8") as f:
+            json.dump(CRITERIOS, f, ensure_ascii=False)
+        err = io.StringIO()
+        with redirect_stderr(err), mock.patch("servidor.webbrowser.open") as abrir:
+            codigo = servidor.main(["--dados", self.d, "--criterios", crit, "--porta", str(porta)])
+        return codigo, err.getvalue(), abrir
+
+    def test_segundo_clique_com_a_tela_aberta_so_abre_o_navegador(self):
+        self.ligar()
+        codigo, saida, abrir = self.rodar_main(self.porta)
+        self.assertEqual(codigo, 0)
+        self.assertIn("já está aberta", saida)
+        abrir.assert_called_once_with(f"http://127.0.0.1:{self.porta}")
+
+    def test_porta_ocupada_por_outro_programa_e_erro(self):
+        import socket
+        outro = socket.socket()
+        outro.bind(("127.0.0.1", 0))
+        outro.listen(1)
+        try:
+            codigo, saida, abrir = self.rodar_main(outro.getsockname()[1])
+        finally:
+            outro.close()
+        self.assertEqual(codigo, 1)
+        self.assertIn("não foi possível usar a porta", saida)
+        abrir.assert_not_called()
+
     def test_fila_ilegivel_impede_abrir_sem_sobrescrever(self):
         caminho = os.path.join(self.d, "fila_status.json")
         with open(caminho, "w", encoding="utf-8") as f:

@@ -15,7 +15,9 @@ ranking, vetos e vagas novas. Na pasta de dados ficam estado_vagas.json, vagas_p
 import argparse
 import json
 import os
+import socket
 import sys
+import urllib.request
 import webbrowser
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
@@ -160,11 +162,36 @@ def criar_handler(app, porta):
     return Handler
 
 
+class ServidorExclusivo(HTTPServer):
+    """HTTPServer que não divide a porta com outro programa.
+
+    O padrão do Python liga SO_REUSEADDR, que no Windows deixa um segundo servidor usar a
+    mesma porta sem erro (e os dois ficam disputando os pedidos). Aqui a porta é exclusiva:
+    um segundo clique no atalho recebe erro e só abre o navegador na tela que já existe.
+    """
+    allow_reuse_address = False
+
+    def server_bind(self):
+        if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):  # só existe no Windows
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
 def criar_servidor(app, porta=8765):
     """Servidor só em 127.0.0.1. porta=0 escolhe uma livre (testes)."""
-    servidor = HTTPServer(("127.0.0.1", porta), None)
+    servidor = ServidorExclusivo(("127.0.0.1", porta), None)
     servidor.RequestHandlerClass = criar_handler(app, servidor.server_address[1])
     return servidor
+
+
+def tela_ja_aberta(url, timeout=2):
+    """True se nesse endereço já responde a tela da fila (e não outro programa)."""
+    try:
+        with urllib.request.urlopen(url + "/api/fila", timeout=timeout) as r:
+            dados = json.loads(r.read().decode("utf-8"))
+        return isinstance(dados, dict) and "vagas" in dados and "status" in dados
+    except Exception:  # noqa: BLE001 - qualquer falha = não é a nossa tela
+        return False
 
 
 def main(argv=None):
@@ -192,8 +219,14 @@ def main(argv=None):
     try:
         servidor = criar_servidor(app, args.porta)
     except OSError as exc:
+        url = f"http://127.0.0.1:{args.porta}"
+        if tela_ja_aberta(url):  # ex.: dois cliques no atalho com a fila já aberta
+            print(f"A tela da fila já está aberta: {url}", file=sys.stderr)
+            if not args.sem_navegador:
+                webbrowser.open(url)
+            return 0
         print(f"[ERRO] não foi possível usar a porta {args.porta} ({exc}). "
-              "A tela já está aberta em outro terminal? Ou use --porta 8766.", file=sys.stderr)
+              "Outro programa está usando essa porta? Use --porta 8766.", file=sys.stderr)
         return 1
     url = f"http://127.0.0.1:{servidor.server_address[1]}"
     print(f"Tela da fila: {url}\nDados: {args.dados}\nPara desligar: Ctrl+C", file=sys.stderr)

@@ -147,6 +147,14 @@ Opções: `--dados PASTA` (onde ficam referência, CSV e fila; padrão: esta pas
 ocupada) e `--sem-navegador`. Se a fila estiver ilegível, a tela não abre e nada é
 sobrescrito (código 6).
 
+**Atalho na Área de Trabalho.** O `Fila de Vagas.cmd`, nesta pasta, faz o mesmo que
+`python servidor.py` sem precisar abrir terminal: dê dois cliques nele (ou num atalho para
+ele na Área de Trabalho). A janela preta é o servidor: deixe-a aberta (pode minimizar) e
+feche-a para desligar a tela. Se a tela já estiver aberta, um novo clique só abre o
+navegador nela. Se der erro (Python não encontrado, porta ocupada por outro programa,
+fila ilegível), a janela fica parada mostrando a mensagem. O `.cmd` procura o Python em
+`%LOCALAPPDATA%\Programs\Python\Python312`; se instalar outra versão, ajuste essa linha.
+
 ### Resumo com até 5 vagas (`--resumo`)
 
 ```powershell
@@ -298,6 +306,7 @@ Remove-Item teste_estado.json, teste_vagas.csv
 - `regras.py`: regras puras (filtro de Produto, remoto e deduplicação).
 - `aderencia.py`: regra de aderência v2 (vale candidatar, pendências, força, bônus, ordem).
 - `servidor.py`: tela local (servidor só em 127.0.0.1) que usa o mesmo motor.
+- `Fila de Vagas.cmd`: abre a tela com dois cliques (sem terminal).
 - `web/index.html`: a tela (HTML, CSS e JavaScript num arquivo, sem nada externo).
 - `fila.py`: regras da fila (juntar a busca com suas marcações, marcar, gravar).
 - `fila_status.json`: suas marcações (fora do Git).

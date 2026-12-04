@@ -279,6 +279,15 @@ tela web local (nada dele tinha sido implementado; as regras foram reaproveitada
   (marketplace, nota 5) não mudou. Nenhuma vaga atual cita esse tema, então o ranking não
   mudou. Não há mais dúvidas pendentes na matriz.
 
+### Atalho para abrir a tela (2026-12-04)
+
+A pessoa pediu para abrir a fila sem passar pelo Claude. Agora há o `Fila de Vagas.cmd`
+na pasta do projeto e um atalho para ele na Área de Trabalho (o atalho fica no computador,
+fora do Git). Um segundo clique com a tela aberta só abre o navegador. Para isso o
+servidor passou a usar a porta com exclusividade: no Windows, o padrão do Python deixava
+um segundo servidor ocupar a mesma porta sem erro. Uma porta ocupada por outro programa
+continua dando erro. Testado com o atalho real; 154 testes OK.
+
 ## Etapa 8: aumentar a cobertura (próxima)
 
 Como a pessoa se candidata a todas as vagas elegíveis, encontrar mais vagas tende a ajudar
