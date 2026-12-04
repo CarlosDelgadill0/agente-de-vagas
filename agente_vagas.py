@@ -1,7 +1,10 @@
 """Agente de Vagas (protótipo): lê vagas públicas do Greenhouse e gera um CSV
 com as vagas de Produto.
 
-Uso:  python agente_vagas.py [--saida ARQUIVO.csv] [--somente-remoto]
+Uso:  python agente_vagas.py [--saida ARQUIVO.csv] [--estado ARQUIVO.json] [--somente-remoto]
+
+Saída: o CSV completo (coluna "nova" = sim/não), o relatório por fonte no stderr
+e a lista de vagas novas de Produto no stdout.
 
 API oficial de leitura (pública, sem credenciais):
   GET https://boards-api.greenhouse.io/v1/boards/{board_token}/jobs
@@ -14,7 +17,9 @@ import json
 import sys
 import urllib.error
 import urllib.request
+from datetime import datetime
 
+import novidades
 from regras import deduplicar, eh_remoto_explicito, eh_vaga_de_produto
 
 # (nome exibido, board token no Greenhouse)
@@ -24,7 +29,7 @@ FONTES = [
 ]
 
 URL_API = "https://boards-api.greenhouse.io/v1/boards/{token}/jobs"
-COLUNAS = ["empresa", "id_vaga", "cargo", "localidade", "remoto_explicito", "link"]
+COLUNAS = ["nova", "empresa", "id_vaga", "cargo", "localidade", "remoto_explicito", "link"]
 
 
 def buscar_json(token, timeout=20):
@@ -96,56 +101,117 @@ def processar(vagas, somente_remoto=False):
     return deduplicar(produto)
 
 
-def escrever_csv(caminho, vagas):
+def eh_nova(vaga, chaves_novas):
+    return (vaga["empresa"], str(vaga["id"])) in chaves_novas
+
+
+def escrever_csv(caminho, vagas, chaves_novas=frozenset()):
     # utf-8-sig: o Excel no Windows abre os acentos corretamente.
     with open(caminho, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
         w.writerow(COLUNAS)
         for v in vagas:
             w.writerow([
+                "sim" if eh_nova(v, chaves_novas) else "não",
                 v["empresa"], v["id"], v["cargo"], v["localidade"],
                 "sim" if eh_remoto_explicito(v["localidade"]) else "não declarado",
                 v["link"],
             ])
 
 
-def imprimir_relatorio(relatorio, vagas_finais, duplicadas, caminho, out=None):
+def _data(iso):
+    return iso[:16].replace("T", " ") if iso else "?"
+
+
+def descrever_situacao(s, novas_produto):
+    if s["tipo"] == novidades.INICIAL:
+        return (f"referência inicial salva ({s['vagas_na_referencia']} vagas); "
+                "nada marcado como novo nesta primeira consulta")
+    if s["tipo"] == novidades.COMPARADA:
+        return (f"comparado com a consulta de {_data(s['desde'])}: "
+                f"{s['novas_no_board']} vagas novas no board, {novas_produto} de Produto")
+    if s["tipo"] == novidades.PRESERVADA:
+        return f"referência anterior preservada (consulta de {_data(s['desde'])})"
+    return "ainda sem referência; será criada na próxima consulta bem-sucedida"
+
+
+def imprimir_relatorio(relatorio, vagas_finais, duplicadas, caminho, situacao,
+                       chaves_novas, caminho_estado, out=None):
     # Resolve sys.stderr na hora da chamada (um padrão "out=sys.stderr" seria fixado
     # na importação do módulo e ignoraria redirecionamentos feitos depois).
     out = out or sys.stderr
     print("\n=== Relatório por fonte ===", file=out)
     for r in relatorio:
+        da_fonte = [v for v in vagas_finais if v["empresa"] == r["empresa"]]
+        novas_produto = sum(1 for v in da_fonte if eh_nova(v, chaves_novas))
         if r["ok"]:
             extra = f", {r['incompletas']} ignoradas por dados incompletos" if r["incompletas"] else ""
-            n = sum(1 for v in vagas_finais if v["empresa"] == r["empresa"])
             print(f"[OK]    {r['empresa']} ({r['token']}): {r['total']} vagas lidas, "
-                  f"{n} de Produto no CSV{extra}", file=out)
+                  f"{len(da_fonte)} de Produto no CSV{extra}", file=out)
         else:
             print(f"[FALHA] {r['empresa']} ({r['token']}): {r['erro']}", file=out)
+        print(f"        {descrever_situacao(situacao[r['token']], novas_produto)}", file=out)
     print(f"Duplicatas removidas (empresa+ID): {duplicadas}", file=out)
     print(f"CSV: {caminho} ({len(vagas_finais)} vagas)", file=out)
+    print(f"Referência: {caminho_estado}", file=out)
     falhas = [r for r in relatorio if not r["ok"]]
     if falhas:
         print(f"ATENÇÃO: {len(falhas)} de {len(relatorio)} fonte(s) falharam; "
               "o CSV está INCOMPLETO.", file=out)
 
 
-def main(argv=None, buscar=buscar_json):
+def imprimir_novas(vagas_finais, situacao, chaves_novas, out=None):
+    """Lista separada das vagas novas de Produto (no stdout, para poder redirecionar)."""
+    out = out or sys.stdout
+    novas = [v for v in vagas_finais if eh_nova(v, chaves_novas)]
+    print(f"\n=== Vagas novas de Produto ({len(novas)}) ===", file=out)
+    if not any(s["tipo"] == novidades.COMPARADA for s in situacao.values()):
+        print("Nenhuma fonte tinha referência anterior: nada a comparar nesta execução.", file=out)
+        return
+    if not novas:
+        print("Nenhuma vaga nova de Produto desde a última consulta.", file=out)
+    for v in novas:
+        print(f"- {v['empresa']} | {v['cargo']} | {v['localidade'] or 'sem localidade'}\n"
+              f"  {v['link']}", file=out)
+
+
+def agora_iso():
+    return datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+def main(argv=None, buscar=buscar_json, agora=None):
     p = argparse.ArgumentParser(description="Gera CSV de vagas de Produto (iFood, Wellhub) via Greenhouse.")
     p.add_argument("--saida", default="vagas_produto.csv", help="caminho do CSV (padrão: vagas_produto.csv)")
+    p.add_argument("--estado", default="estado_vagas.json",
+                   help="arquivo de referência para detectar vagas novas (padrão: estado_vagas.json)")
     p.add_argument("--somente-remoto", action="store_true",
                    help="manter só vagas cuja localidade diz explicitamente remoto/remote")
     args = p.parse_args(argv)
 
+    # Lê a referência ANTES da rede: se estiver corrompida, paramos sem tocar em nada.
+    try:
+        estado = novidades.carregar_estado(args.estado)
+    except novidades.EstadoInvalido as exc:
+        print(f"[ERRO] referência inválida: {exc}\n"
+              "Nada foi alterado. Corrija ou renomeie o arquivo para recriar a referência.",
+              file=sys.stderr)
+        return 3
+
     vagas, relatorio = coletar(FONTES, buscar)
+    chaves_novas, novo_estado, situacao = novidades.comparar(
+        vagas, relatorio, estado, agora or agora_iso())
     finais, duplicadas = processar(vagas, args.somente_remoto)
-    escrever_csv(args.saida, finais)
-    imprimir_relatorio(relatorio, finais, duplicadas, args.saida)
+    escrever_csv(args.saida, finais, chaves_novas)
+    if novo_estado != estado:
+        novidades.salvar_estado(args.estado, novo_estado)
+    imprimir_relatorio(relatorio, finais, duplicadas, args.saida, situacao,
+                       chaves_novas, args.estado)
+    imprimir_novas(finais, situacao, chaves_novas)
 
     ok = sum(1 for r in relatorio if r["ok"])
     if ok == len(relatorio):
         return 0
-    return 1 if ok else 2  # 1 = parcial, 2 = todas as fontes falharam
+    return 1 if ok else 2  # 1 = parcial, 2 = todas falharam, 3 = referência inválida
 
 
 if __name__ == "__main__":

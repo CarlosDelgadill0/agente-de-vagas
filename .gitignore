@@ -1,5 +1,7 @@
 # Saída gerada a cada execução (dados, não código)
 vagas_produto.csv
+estado_vagas.json
+.estado_*.tmp
 
 # Python
 __pycache__/

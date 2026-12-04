@@ -6,7 +6,7 @@ import os
 import tempfile
 import unittest
 import urllib.error
-from contextlib import redirect_stderr
+from contextlib import redirect_stderr, redirect_stdout
 
 import agente_vagas
 
@@ -42,21 +42,32 @@ def buscar_falso(respostas):
     return buscar
 
 
-class TestFluxo(unittest.TestCase):
+class BaseFluxo:
+    """Pasta temporária + helper para rodar o main. Reutilizado em test_vagas_novas.py."""
+
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory()
         self.csv = os.path.join(self.dir.name, "saida.csv")
+        # Cada teste usa sua própria referência temporária (nunca o estado_vagas.json real).
+        self.estado = os.path.join(self.dir.name, "estado.json")
 
     def tearDown(self):
         self.dir.cleanup()
 
-    def rodar(self, respostas, *extra):
-        err = io.StringIO()
-        with redirect_stderr(err):
-            code = agente_vagas.main(["--saida", self.csv, *extra], buscar=buscar_falso(respostas))
-        with open(self.csv, encoding="utf-8-sig", newline="") as f:
-            linhas = list(csv.DictReader(f))
-        return code, linhas, err.getvalue()
+    def rodar(self, respostas, *extra, agora="2026-12-04T10:00:00-03:00"):
+        """Roda o main com respostas locais. Retorna (código, linhas do CSV, stderr+stdout)."""
+        err, out = io.StringIO(), io.StringIO()
+        with redirect_stderr(err), redirect_stdout(out):
+            code = agente_vagas.main(["--saida", self.csv, "--estado", self.estado, *extra],
+                                     buscar=buscar_falso(respostas), agora=agora)
+        linhas = []
+        if os.path.exists(self.csv):
+            with open(self.csv, encoding="utf-8-sig", newline="") as f:
+                linhas = list(csv.DictReader(f))
+        return code, linhas, err.getvalue() + out.getvalue()
+
+
+class TestFluxo(BaseFluxo, unittest.TestCase):
 
     def test_sucesso_filtra_e_deduplica(self):
         code, linhas, rel = self.rodar({"ifoodcarreiras": RESPOSTA_IFOOD, "gympass": RESPOSTA_WELLHUB})

@@ -1,4 +1,4 @@
-# SPEC: Agente de Vagas (protótipo v0.1)
+# SPEC: Agente de Vagas (protótipo v0.2)
 
 ## Objetivo
 
@@ -10,15 +10,17 @@ iFood e do Wellhub, a partir da fonte oficial de cada empresa no Greenhouse.
 **Dentro**
 - Fontes: boards `ifoodcarreiras` (iFood) e `gympass` (Wellhub).
 - Endpoint: `GET https://boards-api.greenhouse.io/v1/boards/{token}/jobs` (público, só leitura).
-- Saída: CSV com `empresa, id_vaga, cargo, localidade, remoto_explicito, link`.
+- Saída: CSV completo com `nova, empresa, id_vaga, cargo, localidade, remoto_explicito, link`.
 - Filtro de títulos de Produto em PT e EN.
 - Deduplicação por (empresa, ID).
 - Relatório de sucesso ou falha **por fonte** e código de saída que reflete falhas.
+- **Vagas novas** desde a última consulta bem-sucedida de cada fonte (v0.2).
 
 **Fora (de propósito)**
 - Credenciais ou endpoints autenticados do Greenhouse (Harvest, POST de candidatura).
 - Scraping do LinkedIn ou de qualquer HTML.
 - Interface gráfica, agendamento, banco de dados, notificações.
+- Outras fontes além das duas acima.
 - Envio de candidaturas.
 - Leitura da descrição da vaga (`?content=true`): o filtro usa só o título.
 
@@ -56,8 +58,31 @@ iFood e do Wellhub, a partir da fonte oficial de cada empresa no Greenhouse.
 7. **CSV em UTF-8 com BOM** (`utf-8-sig`) para o Excel no Windows mostrar os acentos.
 8. **Link oficial** = `absolute_url` devolvido pela API, sem montar a URL na mão.
 
+## Vagas novas (v0.2)
+
+9. **Referência por fonte** em `estado_vagas.json` (local, fora do Git), com o horário da
+   última consulta bem-sucedida e os IDs lidos.
+10. **Guardamos os IDs de todas as vagas lidas, não só as de Produto.** "Nova" quer dizer
+    "não estava no board", e não "não passou no filtro antes". Assim, ajustar o filtro não
+    faz vagas antigas parecerem novas.
+11. **Primeira consulta bem-sucedida de uma fonte = referência.** Nada é marcado como novo,
+    nem quando a fonte só funciona pela primeira vez numa execução posterior.
+12. **Comparação por (empresa, ID)**, sempre contra a última consulta *bem-sucedida* da
+    própria fonte. Uma fonte que falha mantém a referência intocada. Quando volta, as vagas
+    abertas no período aparecem como novas.
+13. **Saídas separadas:** o CSV continua completo, com a coluna `nova` (sim/não), e a
+    lista de novas de Produto sai no stdout, separada do relatório (stderr).
+14. **Segurança da referência:**
+    - A referência é lida antes de qualquer acesso à rede. Se estiver ilegível, o programa
+      para com código 3 e não altera nada.
+    - A gravação é atômica (arquivo temporário e depois `os.replace`).
+    - O CSV é escrito antes da referência: se o CSV falhar (por exemplo, aberto no Excel),
+      a referência não avança e as novas continuam aparecendo na próxima vez.
+15. **Vaga que sai e volta** com o mesmo ID **não** aparece como nova se estava na última
+    consulta bem-sucedida. Se ficou fora dela, aparece como nova.
+
 ## Próximos passos possíveis
 
 - Mais fontes (outros board tokens) num arquivo de configuração.
-- Histórico entre execuções (o que é novo desde ontem).
+- Agendamento diário (Agendador de Tarefas do Windows).
 - Usar `offices` além de `location.name` para a localidade.
