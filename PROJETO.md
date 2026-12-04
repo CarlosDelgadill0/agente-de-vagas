@@ -264,15 +264,20 @@ tela web local (nada dele tinha sido implementado; as regras foram reaproveitada
       (2026-12-04). Como ela se candidata a todas as elegíveis, a ordem pesa pouco.
 
 **Anotações que ficam para depois (não bloqueiam nada)**
-- **Multimercado por frase de comunicação.** No Wellhub Identity, o sinal "multimercado"
-  veio de uma frase sobre se comunicar em inglês com times de outros fusos ou países: os
-  termos "time zones"/"countries" casaram, mas a frase fala de comunicação, não de escopo
-  em vários mercados. Efeito: só a ordem (força `Alta` em vez de `Média`); a vaga é
-  elegível de qualquer jeito.
-- **Matriz de habilidades:** a pessoa decidiu que o "S0" (aquisição de novos usuários, nota
-  2) faz parte do S03 (marketplace e parceiros, nota 5), e não do S07. Ainda não aplicado
-  em `perfil/`, porque muda o ranking; a forma de aplicar está pendente de confirmação.
-  S24 (experimentos A/B, nota 5) segue sem confirmação.
+- **Multimercado por frase de comunicação.** A pessoa definiu o domínio (2026-12-04):
+  multimercado é ter atuado com vários produtos em vários mercados, ou seja, países
+  diferentes com necessidades diferentes do mesmo produto. No Wellhub Identity, o sinal
+  veio de uma frase sobre se comunicar em inglês com times de outros fusos ou países, que
+  fala de comunicação, não de mercados. Efeito: só a ordem (força `Alta` em vez de
+  `Média`). Refinar os termos do domínio fica para quando a ordem importar.
+- **Matriz de habilidades** (decisões da pessoa, 2026-12-04, aplicadas em `perfil/`):
+  aquisição de usuários virou o S00 com nota 3, saindo do S07; o S07 ficou só marketing
+  digital e tráfego, com nota 2; S24 confirmado com nota 5; inglês e espanhol avançados já
+  estavam com nota 5. Efeito no ranking ao vivo: nenhum na ordem nem na força (só o nome
+  de uma lacuna na vaga Advolve mudou). Suíte: 152 testes OK, com a calibração pessoal.
+  Aquisição de novos parceiros/lojistas virou uma habilidade nova (S42, nota 2); o S03
+  (marketplace, nota 5) não mudou. Nenhuma vaga atual cita esse tema, então o ranking não
+  mudou. Não há mais dúvidas pendentes na matriz.
 
 ## Etapa 8: aumentar a cobertura (próxima)
 
