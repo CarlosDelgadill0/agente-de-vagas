@@ -1,9 +1,10 @@
-# SPEC: Agente de Vagas (protótipo v0.7)
+# SPEC: Agente de Vagas (protótipo v0.8)
 
 ## Objetivo
 
 Gerar, pelo terminal no Windows, um CSV com as vagas abertas de **gestão de Produto** do
-iFood, do Wellhub e da CI&T, a partir da fonte oficial de cada empresa (Greenhouse e Lever).
+iFood, do Wellhub, da CI&T e do Nubank, a partir da fonte oficial de cada empresa (Greenhouse,
+Lever e Ashby).
 
 ## Escopo
 
@@ -13,6 +14,8 @@ iFood, do Wellhub e da CI&T, a partir da fonte oficial de cada empresa (Greenhou
   (público, só leitura; desde a v0.4 traz a descrição na mesma consulta).
 - Fonte Lever (v0.3): `ciandt` (CI&T).
   Endpoint: `GET https://api.lever.co/v0/postings/ciandt?mode=json` (público, só leitura).
+- Fonte Ashby (v0.8): `nubank` (Nubank).
+  Endpoint: `GET https://api.ashbyhq.com/posting-api/job-board/nubank` (público, só leitura).
 - Saída: CSV completo com
   `nova, empresa, id_vaga, cargo, localidade, remoto_explicito, link, modalidade`.
 - Filtro de títulos de Produto em PT e EN.
@@ -31,8 +34,8 @@ iFood, do Wellhub e da CI&T, a partir da fonte oficial de cada empresa (Greenhou
 - Scraping do LinkedIn ou de qualquer HTML.
 - Hospedagem, login, acesso de outros computadores, agendamento, banco de dados,
   notificações. A única interface é a tela local da v0.7.
-- Outras fontes além das três acima (Ashby/Nubank e Gupy/Boticário ficam na fila; a Gupy
-  exige token da conta da empresa).
+- Outras fontes além das quatro acima (Gupy/Boticário fica na fila: a Gupy exige token da
+  conta da empresa; o mapa de empresas da etapa 8B ainda não foi integrado).
 - Filtro por país ou localidade.
 - Envio de candidaturas.
 - IA ou qualquer API externa para ler a vaga ou o perfil: a aderência usa palavras-chave.
@@ -294,8 +297,35 @@ iFood, do Wellhub e da CI&T, a partir da fonte oficial de cada empresa (Greenhou
     desconhecido (pendência "a confirmar") e contratante bloqueada (veto automático). O
     ranking, a coleta e os vetos não mudam.
 
+## Ashby e Nubank (v0.8)
+
+55. **Conector Ashby** pela API pública documentada
+    (https://developers.ashbyhq.com/docs/public-job-posting-api), sem credencial e com a
+    identificação normal do app. Sem `includeCompensation`: salário não é usado.
+
+    | Nosso campo | Ashby | Regra |
+    |---|---|---|
+    | `id` | `id` | UUID como texto |
+    | `cargo` | `title` | título oficial |
+    | `localidade` | `location` + `secondaryLocations[].location` | unidas por `; `, sem repetir |
+    | `link` | `jobUrl` | página oficial da vaga (não o `applyUrl`) |
+    | `modalidade` | `workplaceType` | `Remote`→`remoto`, `Hybrid`→`híbrido`, `OnSite`→`presencial`; ausente ou desconhecido → vazio |
+    | `descricao` | `descriptionPlain` | se vier vazio, o `descriptionHtml` convertido em texto |
+
+    `isRemote` não é usado: na API do Nubank ele vinha `true` até em vagas híbridas. Sem
+    `id`, `title` ou `jobUrl`, a vaga conta como incompleta; resposta sem a lista `jobs`
+    vira `[FALHA]` com "formato inesperado".
+56. **Cadastro de empresas:** uma linha em `FONTES` (`agente_vagas.py`) com empresa,
+    plataforma, identificador no portal e chave. O Nubank usa a chave `ashby:nubank`. Outra
+    empresa no Ashby (ex.: Airwallex) seria só mais uma linha, sem mudar o conector.
+57. **Primeira consulta do Nubank** segue as regras de sempre: vira referência inicial
+    (nenhuma vaga marcada como nova), as elegíveis entram na fila como `A revisar`, e falha
+    do Nubank preserva a referência, a fila e os status. Filtro, ranking, vetos e tela não
+    mudam. O app não filtra por local; no piloto de 2026-12-04, as 2 vagas de Produto do
+    Nubank eram fora do Brasil (Cidade do México presencial e Bogotá híbrida).
+
 ## Próximos passos possíveis
 
-- Mais fontes num arquivo de configuração (Ashby/Nubank na fila).
+- Mais empresas (mapa da etapa 8B), em `FONTES` ou num arquivo de configuração.
 - Agendamento diário (Agendador de Tarefas do Windows).
 - Usar `offices` além de `location.name` para a localidade no Greenhouse.

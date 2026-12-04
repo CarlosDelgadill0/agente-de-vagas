@@ -13,6 +13,10 @@ APIs oficiais, públicas e só de leitura (sem credenciais):
               https://docs.greenhouse.io/job-board
   Lever:      GET https://api.lever.co/v0/postings/{slug}?mode=json
               https://github.com/lever/postings-api#get-a-list-of-job-postings
+  Ashby:      GET https://api.ashbyhq.com/posting-api/job-board/{slug}
+              https://developers.ashbyhq.com/docs/public-job-posting-api
+
+Empresa nova numa plataforma que já tem conector = só uma linha em agente_vagas.FONTES.
 """
 
 import html
@@ -23,7 +27,7 @@ from html.parser import HTMLParser
 @dataclass(frozen=True)
 class Fonte:
     empresa: str     # nome exibido no CSV e no relatório
-    plataforma: str  # "greenhouse" ou "lever"
+    plataforma: str  # "greenhouse", "lever" ou "ashby"
     slug: str        # identificador da empresa na plataforma
     chave: str       # chave da fonte na referência (estado_vagas.json) e no relatório
 
@@ -149,10 +153,53 @@ def descricao_lever(p):
     return "\n".join(x for x in partes if x)
 
 
+# --- Ashby -------------------------------------------------------------------
+# workplaceType do Ashby -> nossa modalidade. O campo isRemote NÃO é usado: na API do
+# Nubank (2026-12-04) ele vinha true até em vagas híbridas.
+MODALIDADE_ASHBY = {
+    "remote": "remoto",
+    "hybrid": "híbrido",
+    "onsite": "presencial",
+}  # ausente, null ou valor desconhecido -> None (não declarada)
+
+
+def ler_ashby(dados, empresa):
+    jobs = dados.get("jobs") if isinstance(dados, dict) else None
+    if not isinstance(jobs, list):
+        raise ValueError("resposta sem a lista 'jobs' do Ashby (formato inesperado)")
+    vagas, incompletas = [], 0
+    for job in jobs:
+        if not isinstance(job, dict):
+            incompletas += 1
+            continue
+        id_vaga = _texto(job.get("id"))
+        titulo = _texto(job.get("title"))
+        link = _texto(job.get("jobUrl"))  # página oficial da vaga (não o applyUrl)
+        if not id_vaga or not titulo or not link:
+            incompletas += 1
+            continue
+        # Local principal + secundários (ex.: vaga com sede no México e São Paulo como opção).
+        locais = [_texto(job.get("location"))]
+        for sec in job.get("secondaryLocations") or []:
+            if isinstance(sec, dict):
+                locais.append(_texto(sec.get("location")))
+        localidade = "; ".join(dict.fromkeys(l for l in locais if l))  # sem repetir, na ordem
+        tipo = _texto(job.get("workplaceType")).lower().replace("-", "")
+        descricao = _texto(job.get("descriptionPlain")) or html_para_texto(job.get("descriptionHtml"))
+        vagas.append({"empresa": empresa, "id": id_vaga, "cargo": titulo,
+                      "localidade": localidade, "link": link,
+                      "modalidade": MODALIDADE_ASHBY.get(tipo),
+                      "descricao": descricao})
+    return vagas, len(jobs), incompletas
+
+
 CONECTORES = {
     # content=true: a mesma consulta já traz a descrição de cada vaga (sem chamadas extras).
     "greenhouse": {"url": "https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true",
                    "ler": ler_greenhouse},
     "lever": {"url": "https://api.lever.co/v0/postings/{slug}?mode=json",
               "ler": ler_lever},
+    # Sem includeCompensation: salário não é usado pelo app.
+    "ashby": {"url": "https://api.ashbyhq.com/posting-api/job-board/{slug}",
+              "ler": ler_ashby},
 }

@@ -26,7 +26,8 @@ DADOS = os.path.join(os.path.dirname(__file__), "dados")
 ANTES = os.path.join(DADOS, "antes")
 AGORA = "2026-12-05T09:00:00-03:00"   # mesmo horário usado para gerar o gabarito
 DEPOIS = "2026-12-06T09:00:00-03:00"
-FONTES_TODAS = agente_vagas.FONTES
+# As três fontes da etapa 4 (o Nubank/Ashby, da etapa 8, tem testes em test_ashby.py).
+FONTES_TODAS = [f for f in agente_vagas.FONTES if f.plataforma != "ashby"]
 CI = next(f for f in FONTES_TODAS if f.plataforma == "lever")
 
 

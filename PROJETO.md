@@ -14,7 +14,7 @@ Registro de etapas, do que falta e do próximo passo. As decisões técnicas fic
 | 5 | Priorizar por aderência: separar "é vaga de Produto" de "vale minha candidatura" | **concluída** (2026-12-04; teste de utilidade 3 cancelado) | `main` · `cb07359`, `f25335e` |
 | 6 | Preparar para uso diário: resumo local com até 5 vagas para preparar | **concluída** (2026-12-04) | `main` · `16bbda4` |
 | 7 | Usar e refinar: fila de vagas numa tela local | **concluída** (2026-12-04) | `main` · `3792633`, `6095bd4` |
-| 8 | Aumentar a cobertura de vagas, começando pelo Nubank | **próxima** | |
+| 8 | Aumentar a cobertura de vagas, começando pelo Nubank | **em andamento** (8A feita em `feat/ashby-nubank`, aguardando aprovação) | |
 
 ## Etapa 4: situação
 
@@ -288,13 +288,29 @@ servidor passou a usar a porta com exclusividade: no Windows, o padrão do Pytho
 um segundo servidor ocupar a mesma porta sem erro. Uma porta ocupada por outro programa
 continua dando erro. Testado com o atalho real; 154 testes OK.
 
-## Etapa 8: aumentar a cobertura (próxima)
+## Etapa 8: aumentar a cobertura (em andamento)
 
 Como a pessoa se candidata a todas as vagas elegíveis, encontrar mais vagas tende a ajudar
-mais do que mudar a ordem das que já aparecem. Primeiro passo: verificar a fonte do
-Nubank (Ashby), só leitura e pela API pública, antes de qualquer código. Boticário (Gupy)
-continua na fila: a API exige token da conta da empresa.
+mais do que mudar a ordem das que já aparecem. Boticário (Gupy) continua na fila: a API
+exige token da conta da empresa.
+
+**8A: piloto Nubank pelo Ashby (2026-12-04, branch `feat/ashby-nubank`)**
+- Conferido antes do código: a API pública (`posting-api/job-board/nubank`) responde sem
+  credencial com a identificação normal do app; 98 vagas, o mesmo número do quadro
+  público; o `jobUrl` abre a página oficial com título, local e modalidade iguais.
+- Feito: conector Ashby em `conectores.py` e uma linha do Nubank em `FONTES`. Filtro,
+  ranking, vetos, tela e status da fila não mudaram. Detalhes no SPEC (decisões 55–57).
+- Testes fictícios (13 novos; 167 no total) e execução real com cópias temporárias,
+  duas vezes, sem tocar nos arquivos reais: Nubank com 98 lidas, 2 de Produto, 2
+  elegíveis, 2 adicionais sem duplicata, 0 marcadas como novas na primeira consulta e na
+  segunda. As outras fontes seguiram "comparadas", sem novas.
+- Localização compatível confirmada (Brasil, ou remoto que aceite o Brasil): **0**. As 2
+  vagas são fora do Brasil (Cidade do México presencial; Bogotá híbrida). O app não filtra
+  por local, então elas entram na fila; descartar é decisão da pessoa.
+
+**8B: mapa de empresas (pendente):** pesquisar portal, sistema de recrutamento e acesso
+documentado de cada empresa, sem integrar nada.
 
 ## Próximo
 
-Etapa 8: verificar a fonte de vagas do Nubank (Ashby) e propor o plano do conector.
+Aprovar o commit da 8A e, depois, a pesquisa da 8B (mapa de empresas).

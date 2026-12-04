@@ -1,11 +1,16 @@
 # Agente de Vagas (protótipo)
 
-Lê as vagas públicas de três empresas e gera um CSV com as vagas de Produto:
+Lê as vagas públicas de quatro empresas e gera um CSV com as vagas de Produto:
 
 - **iFood** (`ifoodcarreiras`) e **Wellhub** (`gympass`), pela
   [API de leitura do Greenhouse Job Board](https://docs.greenhouse.io/job-board);
 - **CI&T** (`ciandt`), pela
-  [API pública de postings do Lever](https://github.com/lever/postings-api#get-a-list-of-job-postings).
+  [API pública de postings do Lever](https://github.com/lever/postings-api#get-a-list-of-job-postings);
+- **Nubank** (`nubank`), pela
+  [API pública de publicação de vagas do Ashby](https://developers.ashbyhq.com/docs/public-job-posting-api).
+
+Para incluir outra empresa que use uma dessas plataformas, basta uma linha em `FONTES`
+(`agente_vagas.py`), por exemplo `Fonte("Empresa", "ashby", "slug-no-ashby", chave="ashby:slug")`.
 
 Não usa credenciais nem dependências externas, só a biblioteca padrão do Python.
 
@@ -90,6 +95,11 @@ Invoke-Item .\vagas_produto.csv
 | `remoto_explicito` | `sim` só se a localidade disser remoto/remote; senão `não declarado` | pela `modalidade` declarada (`remoto` → `sim`; `híbrido`/`presencial` → `não`); sem modalidade, igual ao Greenhouse |
 | `link`             | `jobs[].absolute_url`       | `hostedUrl` |
 | `modalidade`       | sempre vazio (o Greenhouse não informa) | `workplaceType`: `remoto`, `híbrido`, `presencial` ou vazio |
+
+No **Ashby (Nubank)**: `id_vaga` = `id` (UUID), `cargo` = `title`, `localidade` = `location`
+mais os `secondaryLocations` unidos por `; `, `link` = `jobUrl` e `modalidade` vem do
+`workplaceType` (`Remote`, `Hybrid`, `OnSite`), como no Lever. O campo `isRemote` é
+ignorado, porque vem `true` até em vagas híbridas.
 
 ### Aderência (opcional): `--criterios`
 
@@ -301,7 +311,7 @@ Remove-Item teste_estado.json, teste_vagas.csv
 ## Arquivos
 
 - `agente_vagas.py`: linha de comando, fontes, CSV e relatório.
-- `conectores.py`: um conector por plataforma (Greenhouse e Lever) que traduz a resposta
+- `conectores.py`: um conector por plataforma (Greenhouse, Lever e Ashby) que traduz a resposta
   da API para o formato de vaga do app.
 - `regras.py`: regras puras (filtro de Produto, remoto e deduplicação).
 - `aderencia.py`: regra de aderência v2 (vale candidatar, pendências, força, bônus, ordem).
@@ -315,7 +325,7 @@ Remove-Item teste_estado.json, teste_vagas.csv
 - `criterios.exemplo.json`: formato dos critérios, com dados fictícios.
 - `perfil/` (fora do Git): critérios pessoais e cópias fixas de calibração.
 - `novidades.py`: referência por fonte e comparação para detectar vagas novas.
-- `tests/`: testes das regras, do fluxo completo, das vagas novas, do Lever, da
+- `tests/`: testes das regras, do fluxo completo, das vagas novas, do Lever, do Ashby, da
   aderência, do resumo, da fila e da tela (dados fictícios), com uma busca falsa. `tests/dados/` tem as respostas fixas e o gabarito "antes".
 - `estado_vagas.json`: referência local, gerada na primeira execução e fora do Git.
 - `SPEC.md`: escopo e decisões.
