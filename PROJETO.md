@@ -14,7 +14,7 @@ Registro de etapas, do que falta e do próximo passo. As decisões técnicas fic
 | 5 | Priorizar por aderência: separar "é vaga de Produto" de "vale minha candidatura" | **concluída** (2026-12-04; teste de utilidade 3 cancelado) | `main` · `cb07359`, `f25335e` |
 | 6 | Preparar para uso diário: resumo local com até 5 vagas para preparar | **concluída** (2026-12-04) | `main` · `16bbda4` |
 | 7 | Usar e refinar: fila de vagas numa tela local | **concluída** (2026-12-04) | `main` · `3792633`, `6095bd4` |
-| 8 | Aumentar a cobertura de vagas, começando pelo Nubank | **em andamento** (8A feita em `feat/ashby-nubank`, aguardando aprovação) | |
+| 8 | Aumentar a cobertura de vagas, começando pelo Nubank | **em andamento** (8A concluída em 2026-12-04; 8B pendente) | `main` · `59e494e` (8A) |
 
 ## Etapa 4: situação
 
@@ -294,7 +294,7 @@ Como a pessoa se candidata a todas as vagas elegíveis, encontrar mais vagas ten
 mais do que mudar a ordem das que já aparecem. Boticário (Gupy) continua na fila: a API
 exige token da conta da empresa.
 
-**8A: piloto Nubank pelo Ashby (2026-12-04, branch `feat/ashby-nubank`)**
+**8A: piloto Nubank pelo Ashby (concluída em 2026-12-04; `main` · `59e494e`)**
 - Conferido antes do código: a API pública (`posting-api/job-board/nubank`) responde sem
   credencial com a identificação normal do app; 98 vagas, o mesmo número do quadro
   público; o `jobUrl` abre a página oficial com título, local e modalidade iguais.
@@ -313,4 +313,6 @@ documentado de cada empresa, sem integrar nada.
 
 ## Próximo
 
-Aprovar o commit da 8A e, depois, a pesquisa da 8B (mapa de empresas).
+Etapa 8B: pesquisar o mapa de empresas (portal oficial, sistema de recrutamento, acesso
+documentado e recomendação), sem integrar nada. Prioridade: Mercado Livre, Amazon, VTEX,
+Nuvemshop, Shopee, QuintoAndar, Rappi e Loggi.
