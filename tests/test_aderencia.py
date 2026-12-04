@@ -273,6 +273,97 @@ class TestTetoDeForca(unittest.TestCase):
                                                              "termos_titulo": ["x"]}]})
 
 
+class TestSecoes(unittest.TestCase):
+    DESC = ("Sobre nós:\nSomos uma empresa de marketplace e assinaturas.\n"
+            "Seu dia a dia:\n- Evoluir o produto.\n"
+            "REQUISITOS\n- Excel avançado.\n- Experiência com firmware.\n"
+            "Nice to have:\n- Marketplace.\n"
+            "WHAT WE OFFER\nPlano de saúde. Bônus anual. Salário R$ 9.000 por mês, CLT.\n"
+            "Diversity at Exemplo\nTexto de diversidade.")
+
+    def test_tipos(self):
+        tipos = dict(aderencia.secoes(self.DESC))
+        self.assertEqual(tipos["Somos uma empresa de marketplace e assinaturas."], "ignorada")
+        self.assertEqual(tipos["- Evoluir o produto."], "outra")
+        self.assertEqual(tipos["- Excel avançado."], "requisito")
+        self.assertEqual(tipos["- Marketplace."], "diferencial")
+        self.assertEqual(tipos["Plano de saúde."], "ignorada")
+        self.assertEqual(tipos["Texto de diversidade."], "ignorada")
+
+    def test_frase_com_diferencial_vira_diferencial(self):
+        tipos = dict(aderencia.secoes("Requisitos:\n- SQL.\n- Será um diferencial ter Excel."))
+        self.assertEqual(tipos["- SQL."], "requisito")
+        self.assertEqual(tipos["- Será um diferencial ter Excel."], "diferencial")
+
+    def test_titulo_generico_encerra_secao_ignorada(self):
+        tipos = dict(aderencia.secoes("ABOUT US\nInstitucional.\nTHE ROLE\nCuidar do marketplace."))
+        self.assertEqual(tipos["Institucional."], "ignorada")
+        self.assertEqual(tipos["Cuidar do marketplace."], "outra")
+
+    def test_secao_ignorada_nao_gera_sinal_mas_salario_e_lido(self):
+        a = avaliar(vaga(self.DESC))
+        self.assertEqual([s["dominio"] for s in a["sinais"]], ["marketplace"])  # só o "Nice to have"
+        self.assertFalse(any(p.startswith("salário a confirmar (anúncio") for p in a["pendencias"]))
+
+
+HABILIDADES = [
+    {"id": "H1", "nome": "Excel avançado", "nota": 1, "termos": ["excel"]},
+    {"id": "H2", "nome": "Experimentos", "nota": 5, "termos": ["experimentos"]},
+    {"id": "H3", "nome": "Stakeholders", "nota": 5, "termos": ["stakeholders"], "generica": True},
+    {"id": "H4", "nome": "Marketplace", "nota": 5, "termos": ["marketplace"], "mesmo_que": "marketplace"},
+    {"id": "H5", "nome": "SQL", "nota": 3, "termos": ["sql"]},
+]
+CRIT_HAB = dict(CRITERIOS, habilidades=HABILIDADES)
+
+
+def avaliar_hab(descricao, **kw):
+    return aderencia.avaliar(vaga(descricao, **kw), "não declarado", CRIT_HAB)
+
+
+class TestMatrizHabilidades(unittest.TestCase):
+    def test_forte_exigida_soma_sinal(self):
+        a = avaliar_hab("Requisitos:\n- Assinaturas.\n- Experimentos.")
+        self.assertEqual([s["origem"] for s in a["sinais"]], ["cv", "habilidade"])
+        self.assertEqual(a["forca"], "alta")
+
+    def test_forte_fora_dos_requisitos_nao_soma(self):
+        a = avaliar_hab("Seu dia a dia:\n- Assinaturas.\n- Rodar experimentos.")
+        self.assertEqual(len(a["sinais"]), 1)
+
+    def test_generica_e_mesmo_que_nao_somam(self):
+        a = avaliar_hab("Requisitos:\n- Marketplace.\n- Stakeholders.")
+        self.assertEqual([s["dominio"] for s in a["sinais"]], ["marketplace"])  # H4 não duplica, H3 genérica
+
+    def test_nota_intermediaria_nao_soma_nem_limita(self):
+        a = avaliar_hab("Requisitos:\n- Assinaturas e marketplace.\n- SQL.")
+        self.assertEqual((a["forca"], len(a["sinais"])), ("alta", 2))
+        self.assertFalse(any("H5" in p for p in a["pendencias"]))
+
+    def test_lacuna_exigida_limita_a_media_sem_descartar(self):
+        a = avaliar_hab("Requisitos:\n- Assinaturas e marketplace.\n- Excel avançado.")
+        self.assertEqual((a["forca"], a["vale"]), ("média", "sim"))
+        self.assertTrue(any(p.startswith("lacuna exigida: H1 Excel avançado (nota 1)") for p in a["pendencias"]))
+
+    def test_lacuna_nao_exigida_so_vira_pendencia(self):
+        a = avaliar_hab("Requisitos:\n- Assinaturas e marketplace.\nDiferenciais:\n- Excel.")
+        self.assertEqual(a["forca"], "alta")
+        self.assertTrue(any(p.startswith("lacuna possível (não exigida): H1") for p in a["pendencias"]))
+
+    def test_lacuna_nao_sobe_baixa(self):
+        a = avaliar_hab("Requisitos:\n- Excel.")
+        self.assertEqual(a["forca"], "baixa")
+
+    def test_sinal_do_cv_pesa_antes_de_habilidade_na_ordem(self):
+        cv = vaga("Requisitos:\n- Assinaturas e marketplace.")                 # 2 do CV
+        hab = vaga("Requisitos:\n- Assinaturas.\n- Experimentos.", empresa="Empresa Preferida")  # 1 CV + 1 hab
+        ordem = aderencia.ordenar([(v, aderencia.avaliar(v, "não declarado", CRIT_HAB)) for v in (hab, cv)])
+        self.assertEqual([v for v, _ in ordem], [cv, hab])
+
+    def test_nota_invalida(self):
+        with self.assertRaises(aderencia.CriteriosInvalidos):
+            aderencia.validar_criterios({"habilidades": [{"id": "H", "nome": "x", "nota": 6, "termos": ["x"]}]})
+
+
 class TestCriterios(unittest.TestCase):
     def test_exemplo_do_repositorio_e_valido(self):
         c = aderencia.carregar_criterios(os.path.join(RAIZ, "criterios.exemplo.json"))
@@ -397,7 +488,21 @@ class TestCalibracaoPessoal(unittest.TestCase):
     """Confere que o CÓDIGO reproduz a ordem de preparo B > A > C nas cópias fixas
     usadas para desenhar a regra. Não mede utilidade: isso se testa com vagas novas."""
 
-    def test_ordem_de_preparo_b_a_c(self):
+    def test_ordem_teste_utilidade_2(self):
+        caminho = os.path.join(RAIZ, "perfil", "calibracao", "vagas_xy.json")
+        if not os.path.exists(caminho):
+            self.skipTest("vagas_xy.json ausente")
+        criterios = aderencia.carregar_criterios(CRIT_REAL)
+        with open(caminho, encoding="utf-8") as f:
+            calib = json.load(f)
+        pares = [(v, aderencia.avaliar(v, agente_vagas.remoto_explicito(v), criterios)) for v in calib["vagas"]]
+        ordem = aderencia.ordenar(pares)
+        self.assertEqual([v["rotulo"] for v, _ in ordem], calib["ordem_esperada"])
+        self.assertEqual({v["rotulo"]: a["forca"] for v, a in pares}, calib["forca_esperada"])
+        chaves = [aderencia.chave_de_ordem(a) for _, a in ordem]
+        self.assertEqual(len(set(chaves)), len(chaves), f"empate decidido pela entrada: {chaves}")
+
+    def test_ordem_de_preparo_calibracao_abc(self):
         criterios = aderencia.carregar_criterios(CRIT_REAL)
         with open(CALIB, encoding="utf-8") as f:
             calib = json.load(f)

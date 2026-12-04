@@ -1,4 +1,4 @@
-# SPEC: Agente de Vagas (protótipo v0.4)
+# SPEC: Agente de Vagas (protótipo v0.5)
 
 ## Objetivo
 
@@ -160,8 +160,8 @@ iFood, do Wellhub e da CI&T, a partir da fonte oficial de cada empresa (Greenhou
     - As evidências são qualitativas, sem percentuais.
     - Termos casam a palavra inteira, ou o prefixo com `*`, sobre texto sem acento.
 27. **Bônus só desempatam.** Ordem: força (`alta` > `média` > `a confirmar` > `baixa`) >
-    nº de sinais > nº de bônus > posição em `preferencia_empresas` (fora da lista = depois;
-    decisão 33) > ordem de chegada. Um `não` não recebe ordem.
+    sinais (ver decisão 36) > nº de bônus > posição em `preferencia_empresas` (fora da lista
+    = depois; decisão 33) > ordem de chegada. Um `não` não recebe ordem.
 28. **Descrição na mesma consulta:**
     - Greenhouse: `content=true` (HTML escapado → texto, com `html.parser`).
     - Lever: `descriptionPlain`, as `lists` e `additionalPlain`.
@@ -198,6 +198,30 @@ iFood, do Wellhub e da CI&T, a partir da fonte oficial de cada empresa (Greenhou
 33. **Ordem de preferência entre empresas** (`preferencia_empresas`): é só o último
     desempate. Ela nunca vence força, sinais ou bônus e nunca veta. Entrou porque, sem ela,
     duas vagas da calibração empatavam em tudo e a ordem dependia do arquivo de entrada.
+
+## Matriz de habilidades (v0.5)
+
+34. **Seções do anúncio.** A regra reconhece os títulos de seção:
+    - **ignorada:** benefícios, "informações adicionais", institucional, diversidade;
+    - **requisito:** "Ingredientes que buscamos", "Who you are", "Requirements"…;
+    - **diferencial:** "Para realçar o sabor", "Nice to have"… Uma frase com
+      "diferencial", "nice to have" ou "is a plus" também vira diferencial.
+    - **comum:** um título curto em MAIÚSCULAS ou terminado em ":" abre uma seção comum,
+      o que encerra uma seção ignorada.
+
+    Sinais, bônus, tetos e lacunas **não leem** as seções ignoradas. Salário e contratante
+    continuam lendo o anúncio inteiro. Sem títulos reconhecíveis, tudo vira seção comum.
+35. **Habilidades com nota da pessoa** (`habilidades`: id, nome, nota 1–5, termos). A matriz
+    complementa as evidências do CV, não as substitui.
+    - **Forte exigida** (nota 4–5 numa seção de requisitos): soma um sinal. Não soma se for
+      `generica` (aparece em quase toda vaga) ou `mesmo_que` um domínio do CV já contado.
+    - **Lacuna exigida** (nota 1–2 nos requisitos): limita a força a `média`, com a frase
+      na pendência.
+    - **Lacuna fora dos requisitos:** só a pendência "lacuna possível".
+    - Nada aqui descarta, e uma força `baixa` nunca sobe.
+36. **Ordem de preparo:** força > nº de sinais **do CV** > nº total de sinais > nº de bônus >
+    preferência de empresa > ordem de chegada. O CV vem antes porque é experiência
+    comprovada, enquanto a nota é autoavaliação.
 
 ## Próximos passos possíveis
 

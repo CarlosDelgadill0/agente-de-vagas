@@ -30,6 +30,13 @@
     {"nome": "IA", "termos": ["llm", "agentes de ia", "machine learning"]},
     {"nome": "Dados", "termos": ["data platform", "plataforma de dados"]}
   ],
+  "_habilidades": "Notas 1–5 (5 = forte, 3 = intermediário, 1 = não tenho). Forte (4–5) EXIGIDA soma um sinal; lacuna (1–2) EXIGIDA limita a força a média. 'generica': não soma (aparece em quase toda vaga). 'mesmo_que': não duplica o domínio do CV com esse nome.",
+  "habilidades": [
+    {"id": "H01", "nome": "Planilhas avançadas", "nota": 1, "termos": ["excel", "planilhas avancadas"]},
+    {"id": "H02", "nome": "Pesquisa com usuários", "nota": 5, "termos": ["pesquisa com usuarios", "user research", "entrevistas"]},
+    {"id": "H03", "nome": "Gestão de stakeholders", "nota": 5, "generica": true, "termos": ["stakeholder*"]},
+    {"id": "H04", "nome": "Apps móveis", "nota": 4, "mesmo_que": "mobile", "termos": ["app movel", "mobile app"]}
+  ],
   "empresas_favoritas": ["Empresa Exemplo"],
   "bonus_remoto": true
 }

@@ -176,9 +176,29 @@ limites e critérios pessoais ficam em `perfil/`, fora do Git.
       (`e6af513` → `cb07359`, sem divergência). No `main`:
       `python -m unittest discover -s tests -v` → **Ran 87 tests, OK**, sem pulados. O branch
       `feat/aderencia` foi mantido.
-- [ ] Mais testes de utilidade com vagas novas, fora da calibração.
+- [x] Teste de utilidade 2 (2026-12-04): 2 vagas nunca avaliadas. A saída foi lacrada às
+      cegas (SHA-256 conferido antes de abrir).
+  - Só "vale candidatar" bateu (as duas sim). Força e ordem divergiram: a regra deu alta e
+    baixa, e a pessoa viu as duas parelhas, nenhuma alta.
+  - Causas:
+    - falso positivo em texto de benefícios;
+    - domínios do CV incompletos;
+    - a regra não enxergava as lacunas da pessoa.
+- [x] Nova abordagem, decidida pela pessoa: **matriz de habilidades**.
+  - 41 habilidades extraídas de 11 descritivos, com nota de 1 a 5 dada pela pessoa (em
+    `perfil/`).
+  - Implementada no `feat/matriz-habilidades` (SPEC v0.5, decisões 34–36):
+    - seções do anúncio, com benefícios e institucional ignorados;
+    - forte exigida soma um sinal;
+    - lacuna exigida limita a força a `média`;
+    - sinais do CV vêm antes na ordem;
+    - empresa continua só como último desempate.
+  - A pessoa aceitou as novas ordens esperadas da calibração: B > C > A e, no teste 2,
+    Y > X (as duas `média`).
+  - Suíte: **101 testes OK**.
+- [ ] Teste de utilidade 3, com vagas que não participaram de nenhuma calibração.
 
 ## Próximo
 
-Etapa 5: mais testes de utilidade com vagas novas, fora da calibração. Novas fontes
+Etapa 5: teste de utilidade 3 (vagas novas, saída lacrada antes da opinião da pessoa). Novas fontes
 (Ashby/Nubank, Gupy/Boticário) continuam na fila, fora da etapa 5.

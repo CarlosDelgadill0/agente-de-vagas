@@ -104,9 +104,9 @@ ganha 6 colunas no fim, e o stdout ganha a lista "Preparar primeiro" (top 10).
 | coluna | o que é |
 |---|---|
 | `vale_candidatar` | `sim`, ou `não: <motivo>` (hoje: contratante bloqueada, ou salário declarado, comparável e abaixo do seu mínimo) |
-| `pendencias` | o que falta confirmar (contratante, salário, modalidade, local, núcleo, teto de força aplicado); **não** impede o `sim` |
-| `forca` | `alta` (2+ domínios de evidência), `média` (1), `baixa` (0) ou `a confirmar` (sem descrição); um teto dos critérios (ex.: foco em dados) pode limitá-la |
-| `evidencias` | `domínio: «frase da vaga»`, uma por domínio, para você conferir |
+| `pendencias` | o que falta confirmar (contratante, salário, modalidade, local, núcleo, lacunas, teto de força aplicado); **não** impede o `sim` |
+| `forca` | `alta` (2+ sinais), `média` (1), `baixa` (0) ou `a confirmar` (sem descrição); um teto (ex.: foco em dados) ou uma lacuna exigida limita a `média` |
+| `evidencias` | `domínio ou habilidade: «frase da vaga»`, uma por domínio do CV ou habilidade forte exigida, para você conferir |
 | `bonus` | ex.: Growth, empresa favorita, remoto (o que conta é definido nos critérios); só desempatam |
 | `ordem_preparo` | 1, 2, 3… entre as que valem candidatura (força > sinais > bônus > sua ordem de empresas); vazio no `não` |
 

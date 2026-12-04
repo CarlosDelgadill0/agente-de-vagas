@@ -11,6 +11,9 @@
    Força = quantos DOMÍNIOS de evidência (do arquivo de critérios) o título/descrição
    acionam. Um sinal por domínio, não por ocorrência. Cada sinal é uma pista para
    conferir, não prova de que a pessoa atende a um requisito.
+   Matriz de habilidades (notas 1–5 da pessoa): habilidade forte EXIGIDA soma um sinal;
+   lacuna EXIGIDA limita a força a média. Seções de benefícios e institucionais não
+   contam para sinais, bônus, tetos ou lacunas (salário e contratante leem tudo).
    Teto de força (ex.: vaga focada em dados): limita a força, nunca descarta.
    Bônus (ex.: Growth, empresa favorita, remoto) só desempatam; nunca vetam.
 
@@ -67,6 +70,11 @@ def validar_criterios(dados):
                                      "('média' ou 'baixa')")
         if not item.get("termos_titulo") and not item.get("termos_descricao"):
             raise CriteriosInvalidos("tetos_de_forca: informe 'termos_titulo' e/ou 'termos_descricao'")
+    for h in dados.get("habilidades", []):
+        if not h.get("id") or not h.get("nome") or not h.get("termos"):
+            raise CriteriosInvalidos("habilidades: cada item precisa de 'id', 'nome' e 'termos'")
+        if not isinstance(h.get("nota"), int) or not 1 <= h["nota"] <= 5:
+            raise CriteriosInvalidos(f"habilidades: nota de {h['id']} deve ser um inteiro de 1 a 5")
     for campo in ("empresas_bloqueadas", "preferencia_empresas"):
         if not isinstance(dados.get(campo, []), list):
             raise CriteriosInvalidos(f"{campo} deve ser uma lista")
@@ -296,11 +304,115 @@ def avaliar_contratante(vaga, frases_desc, criterios):
     return None, [f"contratante a confirmar (quem publica pode não ser quem contrata{extra})"]
 
 
+# --- Seções do anúncio ---------------------------------------------------------------
+IGNORADA, REQUISITO, DIFERENCIAL, OUTRA = "ignorada", "requisito", "diferencial", "outra"
+
+# Títulos conhecidos (texto sem acento, minúsculo; casa o começo da linha).
+_TITULOS = {
+    IGNORADA: ["what we offer", "our benefits", "benefits", "beneficios", "nossos beneficios",
+               "informacoes adicionais", "nosso modo de fazer", "get to know us", "about us",
+               "sobre nos", "sobre a empresa", "quem somos", "diversity", "diversidade",
+               "why join us", "perks"],
+    REQUISITO: ["ingredientes que buscamos", "requisitos", "requirements", "who you are",
+                "what you ll need", "what you will need", "what we re looking for",
+                "what we are looking for", "qualifications", "minimum qualifications",
+                "o que buscamos", "o que esperamos", "o que voce precisa", "must have",
+                "you have", "you should have"],
+    DIFERENCIAL: ["para realcar o sabor", "diferenciais", "diferencial", "sera um diferencial",
+                  "nice to have", "preferred qualifications", "bonus points", "it s a plus",
+                  "plus"],
+}
+_RE_DIFERENCIAL_NA_FRASE = re.compile(
+    r"\b(diferencial|nice to have|is a plus|e um plus|sera um plus|preferred)\b")
+
+
+def _tipo_titulo(linha):
+    """Se a linha for um título de seção, devolve o tipo; senão None.
+
+    Conhecido: começa com um dos títulos acima (até 8 palavras).
+    Genérico: até 8 palavras, não é item de lista e termina com ':' ou está em MAIÚSCULAS
+    -> abre uma seção comum (OUTRA), o que encerra uma seção ignorada anterior.
+    """
+    texto = linha.strip()
+    if not texto or texto.startswith("-"):
+        return None
+    norm = normalizar(texto)
+    if len(norm.split()) > 8:
+        return None
+    for tipo, titulos in _TITULOS.items():
+        if any(norm == t or norm.startswith(t + " ") for t in titulos):
+            return tipo
+    letras = [c for c in texto if c.isalpha()]
+    if texto.endswith(":") or (letras and texto.upper() == texto):
+        return OUTRA
+    return None
+
+
+def secoes(descricao):
+    """Frases da descrição com o tipo de seção: [(frase, tipo)]. Títulos não entram."""
+    resultado, atual = [], OUTRA
+    for linha in (descricao or "").splitlines():
+        tipo = _tipo_titulo(linha)
+        if tipo:
+            atual = tipo
+            continue
+        for frase in frases(linha):
+            t = atual
+            if t != IGNORADA and _RE_DIFERENCIAL_NA_FRASE.search(normalizar(frase)):
+                t = DIFERENCIAL
+            resultado.append((frase, t))
+    return resultado
+
+
+def primeiro_trecho_com_secao(termos, pares):
+    """Como primeiro_trecho, mas sobre [(texto, tipo)]; devolve (trecho, tipo) ou (None, None).
+    Prefere um trecho em REQUISITO, se houver."""
+    regexes = [_regex_termo(t) for t in termos]
+    achados = [(texto, tipo) for texto, tipo in pares
+               if any(r.search(normalizar(texto)) for r in regexes)]
+    if not achados:
+        return None, None
+    texto, tipo = next((p for p in achados if p[1] == REQUISITO), achados[0])
+    return _trecho(texto), tipo
+
+
+# --- Matriz de habilidades (notas 1–5 da pessoa) ----------------------------------------
+FORTE, LACUNA = 4, 2  # nota >= 4: ponto forte; nota <= 2: lacuna
+
+
+def avaliar_habilidades(pares, criterios, dominios_ja_contados):
+    """Retorna (sinais_extras, teto, pendencias).
+
+    - Forte (nota >= 4) EXIGIDA (seção de requisitos) e não genérica -> sinal extra, a menos
+      que seja "mesmo_que" um domínio do CV já contado.
+    - Lacuna (nota <= 2) exigida -> força no máximo média + pendência com o trecho.
+    - Lacuna fora dos requisitos -> só pendência "lacuna possível".
+    """
+    sinais, pendencias, teto = [], [], None
+    for h in criterios.get("habilidades", []):
+        trecho, tipo = primeiro_trecho_com_secao(h["termos"], pares)
+        if not trecho:
+            continue
+        rotulo = f"{h['id']} {h['nome']} (nota {h['nota']})"
+        if h["nota"] >= FORTE and tipo == REQUISITO and not h.get("generica"):
+            if h.get("mesmo_que") not in dominios_ja_contados:
+                sinais.append({"dominio": rotulo, "evidencia": "", "trecho": trecho,
+                               "origem": "habilidade"})
+        elif h["nota"] <= LACUNA:
+            if tipo == REQUISITO:
+                teto = MEDIA
+                pendencias.append(f"lacuna exigida: {rotulo}, força limitada a média: «{trecho}»")
+            else:
+                pendencias.append(f"lacuna possível (não exigida): {rotulo}: «{trecho}»")
+    return sinais, teto, pendencias
+
+
 # --- Avaliação de uma vaga ----------------------------------------------------------
 def avaliar(vaga, remoto, criterios):
     """remoto = valor de classificar_remoto ("sim" / "não" / "não declarado")."""
     descricao = vaga.get("descricao") or ""
-    textos = [vaga["cargo"], *frases(descricao)]
+    pares = [(vaga["cargo"], OUTRA)] + [p for p in secoes(descricao) if p[1] != IGNORADA]
+    textos = [t for t, _ in pares]  # sinais, bônus e tetos ignoram benefícios e institucional
 
     motivo_nao, pendencias = avaliar_remuneracao(vaga["cargo"], frases(descricao), criterios)
     bloqueio, pend_contratante = avaliar_contratante(vaga, frases(descricao), criterios)
@@ -313,7 +425,11 @@ def avaliar(vaga, remoto, criterios):
     for d in criterios.get("dominios", []):
         trecho = primeiro_trecho(d["termos"], textos)
         if trecho:  # um sinal por domínio, por mais vezes que os termos apareçam
-            sinais.append({"dominio": d["nome"], "evidencia": d.get("evidencia", ""), "trecho": trecho})
+            sinais.append({"dominio": d["nome"], "evidencia": d.get("evidencia", ""), "trecho": trecho,
+                           "origem": "cv"})
+    extras, teto_hab, pend_hab = avaliar_habilidades(pares, criterios, {s["dominio"] for s in sinais})
+    sinais += extras
+    pendencias += pend_hab
 
     if not descricao.strip():
         forca = A_CONFIRMAR
@@ -326,8 +442,10 @@ def avaliar(vaga, remoto, criterios):
         forca = BAIXA
         pendencias.append("núcleo: revisar (nenhuma evidência encontrada por palavra-chave)")
 
-    teto, pend_teto = avaliar_tetos(vaga["cargo"], frases(descricao), criterios)
+    teto, pend_teto = avaliar_tetos(vaga["cargo"], textos[1:], criterios)
     pendencias += pend_teto
+    if teto_hab and (teto is None or _PESO_FORCA[teto_hab] < _PESO_FORCA[teto]):
+        teto = teto_hab
     if teto and forca in (ALTA, MEDIA) and _PESO_FORCA[forca] > _PESO_FORCA[teto]:
         forca = teto
 
@@ -349,9 +467,15 @@ def avaliar(vaga, remoto, criterios):
 
 
 def chave_de_ordem(a):
-    """Força > nº de sinais > nº de bônus > ordem de preferência da empresa.
-    Empate total mantém a ordem de chegada."""
-    return (-_PESO_FORCA[a["forca"]], -len(a["sinais"]), -len(a["bonus"]), a.get("preferencia", 0))
+    """Força > nº de sinais do CV > nº total de sinais (CV + habilidades fortes exigidas)
+    > nº de bônus > ordem de preferência da empresa. Empate total mantém a ordem de chegada.
+
+    Sinais do CV vêm antes porque são experiência comprovada num domínio; a nota da
+    habilidade é autoavaliação.
+    """
+    cv = sum(1 for s in a["sinais"] if s.get("origem", "cv") == "cv")
+    return (-_PESO_FORCA[a["forca"]], -cv, -len(a["sinais"]), -len(a["bonus"]),
+            a.get("preferencia", 0))
 
 
 def ordenar(avaliadas):
