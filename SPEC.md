@@ -1,16 +1,19 @@
-# SPEC: Agente de Vagas (protótipo v0.2)
+# SPEC: Agente de Vagas (protótipo v0.3)
 
 ## Objetivo
 
 Gerar, pelo terminal no Windows, um CSV com as vagas abertas de **gestão de Produto** do
-iFood e do Wellhub, a partir da fonte oficial de cada empresa no Greenhouse.
+iFood, do Wellhub e da CI&T, a partir da fonte oficial de cada empresa (Greenhouse e Lever).
 
 ## Escopo
 
 **Dentro**
-- Fontes: boards `ifoodcarreiras` (iFood) e `gympass` (Wellhub).
-- Endpoint: `GET https://boards-api.greenhouse.io/v1/boards/{token}/jobs` (público, só leitura).
-- Saída: CSV completo com `nova, empresa, id_vaga, cargo, localidade, remoto_explicito, link`.
+- Fontes Greenhouse: boards `ifoodcarreiras` (iFood) e `gympass` (Wellhub).
+  Endpoint: `GET https://boards-api.greenhouse.io/v1/boards/{token}/jobs` (público, só leitura).
+- Fonte Lever (v0.3): `ciandt` (CI&T).
+  Endpoint: `GET https://api.lever.co/v0/postings/ciandt?mode=json` (público, só leitura).
+- Saída: CSV completo com
+  `nova, empresa, id_vaga, cargo, localidade, remoto_explicito, link, modalidade`.
 - Filtro de títulos de Produto em PT e EN.
 - Deduplicação por (empresa, ID).
 - Relatório de sucesso ou falha **por fonte** e código de saída que reflete falhas.
@@ -20,7 +23,9 @@ iFood e do Wellhub, a partir da fonte oficial de cada empresa no Greenhouse.
 - Credenciais ou endpoints autenticados do Greenhouse (Harvest, POST de candidatura).
 - Scraping do LinkedIn ou de qualquer HTML.
 - Interface gráfica, agendamento, banco de dados, notificações.
-- Outras fontes além das duas acima.
+- Outras fontes além das três acima (Ashby/Nubank e Gupy/Boticário ficam na fila; a Gupy
+  exige token da conta da empresa).
+- Filtro por país ou localidade.
 - Envio de candidaturas.
 - Leitura da descrição da vaga (`?content=true`): o filtro usa só o título.
 
@@ -88,8 +93,39 @@ iFood e do Wellhub, a partir da fonte oficial de cada empresa no Greenhouse.
 16. **Vaga que sai e volta** com o mesmo ID **não** aparece como nova se estava na última
     consulta bem-sucedida. Se ficou fora dela, aparece como nova.
 
+## Conectores e Lever (v0.3)
+
+17. **Um conector por plataforma** (`conectores.py`). Cada conector sabe montar a URL e
+    traduzir a resposta para o formato de vaga do app:
+    `{empresa, id, cargo, localidade, link}`, mais `modalidade` opcional. Filtro,
+    deduplicação, CSV e vagas novas não sabem de que plataforma a vaga veio.
+18. **Chave da fonte na referência:** iFood e Wellhub mantêm as chaves antigas
+    (`ifoodcarreiras`, `gympass`), para que a referência existente não seja reiniciada.
+    A CI&T usa `lever:ciandt`; o prefixo evita colisão entre slugs de plataformas
+    diferentes. Cada referência avança normalmente quando a própria fonte responde.
+19. **Mapeamento do Lever:**
+
+    | Nosso campo | Lever | Regra |
+    |---|---|---|
+    | `id` | `id` | UUID como texto |
+    | `cargo` | `text` | título oficial intacto, inclusive o `[Job - N]` |
+    | `localidade` | `categories.allLocations` | unidas por `; `; se faltar, `categories.location` |
+    | `link` | `hostedUrl` | página oficial da vaga (não o `/apply`) |
+    | `modalidade` | `workplaceType` | `remote`→`remoto`, `hybrid`→`híbrido`, `onsite`/`on-site`→`presencial`; `unspecified`, ausente ou desconhecido → vazio |
+
+    Sem `id`, `text` ou `hostedUrl`, a vaga conta como "incompleta". Uma resposta que não
+    seja lista vira `[FALHA]` com "formato inesperado".
+20. **Modalidade declarada manda em `remoto_explicito`:** `remoto` → `sim`;
+    `híbrido`/`presencial` → `não`. Sem modalidade declarada, vale a decisão 4 (só o texto
+    da localidade; "Brazil" continua `não declarado`). O Greenhouse nunca declara
+    modalidade, então o iFood e o Wellhub não mudam.
+21. **"Não quebrou o antigo" com dados fixos:** a saída do Greenhouse é comparada com um
+    gabarito gerado pelo código do `ee5df8b` com os mesmos dados (`tests/dados/antes/`), e
+    não com duas consultas ao vivo. Assim, uma vaga que fecha entre consultas não parece
+    defeito.
+
 ## Próximos passos possíveis
 
-- Mais fontes (outros board tokens) num arquivo de configuração.
+- Mais fontes num arquivo de configuração (Ashby/Nubank na fila).
 - Agendamento diário (Agendador de Tarefas do Windows).
-- Usar `offices` além de `location.name` para a localidade.
+- Usar `offices` além de `location.name` para a localidade no Greenhouse.

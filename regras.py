@@ -48,6 +48,21 @@ def eh_remoto_explicito(localidade):
     return bool(_RE_REMOTO.search(normalizar(localidade)))
 
 
+def classificar_remoto(localidade, modalidade=None):
+    """Valor da coluna remoto_explicito: "sim", "não" ou "não declarado".
+
+    1. Se a fonte DECLAROU a modalidade (ex.: workplaceType do Lever), ela manda:
+       remoto -> "sim"; híbrido/presencial -> "não".
+    2. Senão, só o texto da localidade decide: remoto/remote -> "sim";
+       qualquer outra coisa (inclusive "Brasil"/"Brazil") -> "não declarado".
+    """
+    if modalidade == "remoto":
+        return "sim"
+    if modalidade in ("híbrido", "presencial"):
+        return "não"
+    return "sim" if eh_remoto_explicito(localidade) else "não declarado"
+
+
 # --- Deduplicação ------------------------------------------------------------
 def deduplicar(vagas):
     """Remove duplicatas por (empresa, id), mantendo a primeira ocorrência.

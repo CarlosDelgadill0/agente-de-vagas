@@ -1,0 +1,14 @@
+codigo_saida=0
+
+=== Relatório por fonte ===
+[OK]    iFood (ifoodcarreiras): 6 vagas lidas, 3 de Produto no CSV, 1 ignoradas por dados incompletos
+        comparado com a consulta de 2026-12-04 09:00: 1 vagas novas no board, 1 de Produto
+[OK]    Wellhub (gympass): 2 vagas lidas, 1 de Produto no CSV
+        comparado com a consulta de 2026-12-04 09:00: 0 vagas novas no board, 0 de Produto
+Duplicatas removidas (empresa+ID): 1
+CSV: vagas.csv (4 vagas)
+Referência: estado.json
+
+=== Vagas novas de Produto (1) ===
+- iFood | Group Product Manager | São Paulo, Brasil
+  https://job-boards.greenhouse.io/ifoodcarreiras/jobs/9004

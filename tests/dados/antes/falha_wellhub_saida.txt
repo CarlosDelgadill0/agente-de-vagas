@@ -1,0 +1,15 @@
+codigo_saida=1
+
+=== Relatório por fonte ===
+[OK]    iFood (ifoodcarreiras): 6 vagas lidas, 3 de Produto no CSV, 1 ignoradas por dados incompletos
+        comparado com a consulta de 2026-12-04 09:00: 1 vagas novas no board, 1 de Produto
+[FALHA] Wellhub (gympass): HTTP 503 Service Unavailable
+        referência anterior preservada (consulta de 2026-12-04 09:00)
+Duplicatas removidas (empresa+ID): 1
+CSV: vagas.csv (3 vagas)
+Referência: estado.json
+ATENÇÃO: 1 de 2 fonte(s) falharam ou vieram vazias; o CSV está INCOMPLETO.
+
+=== Vagas novas de Produto (1) ===
+- iFood | Group Product Manager | São Paulo, Brasil
+  https://job-boards.greenhouse.io/ifoodcarreiras/jobs/9004

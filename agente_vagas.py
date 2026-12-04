@@ -1,14 +1,12 @@
-"""Agente de Vagas (protótipo): lê vagas públicas do Greenhouse e gera um CSV
-com as vagas de Produto.
+"""Agente de Vagas (protótipo): lê vagas públicas (Greenhouse e Lever) e gera um
+CSV com as vagas de Produto.
 
 Uso:  python agente_vagas.py [--saida ARQUIVO.csv] [--estado ARQUIVO.json] [--somente-remoto]
 
 Saída: o CSV completo (coluna "nova" = sim/não), o relatório por fonte no stderr
 e a lista de vagas novas de Produto no stdout.
 
-API oficial de leitura (pública, sem credenciais):
-  GET https://boards-api.greenhouse.io/v1/boards/{board_token}/jobs
-  https://docs.greenhouse.io/job-board
+Cada plataforma tem um conector em conectores.py (APIs oficiais, públicas, só leitura).
 """
 
 import argparse
@@ -19,27 +17,34 @@ import urllib.error
 import urllib.request
 from datetime import datetime
 
+import conectores
 import novidades
-from regras import deduplicar, eh_remoto_explicito, eh_vaga_de_produto
+from conectores import Fonte
+from regras import classificar_remoto, deduplicar, eh_vaga_de_produto
 
-# (nome exibido, board token no Greenhouse)
+# A "chave" é o nome da fonte na referência (estado_vagas.json). iFood e Wellhub
+# mantêm a chave antiga (o token) para a referência existente continuar valendo.
 FONTES = [
-    ("iFood", "ifoodcarreiras"),
-    ("Wellhub", "gympass"),
+    Fonte("iFood", "greenhouse", "ifoodcarreiras", chave="ifoodcarreiras"),
+    Fonte("Wellhub", "greenhouse", "gympass", chave="gympass"),
+    Fonte("CI&T", "lever", "ciandt", chave="lever:ciandt"),
 ]
 
-URL_API = "https://boards-api.greenhouse.io/v1/boards/{token}/jobs"
-COLUNAS = ["nova", "empresa", "id_vaga", "cargo", "localidade", "remoto_explicito", "link"]
+COLUNAS = ["nova", "empresa", "id_vaga", "cargo", "localidade", "remoto_explicito", "link",
+           "modalidade"]
 
 
-def buscar_json(token, timeout=20):
-    """Baixa a lista de vagas de um board. Lança exceção em qualquer falha."""
+def buscar_json(url, timeout=20):
+    """Baixa um JSON. Lança exceção em qualquer falha."""
     req = urllib.request.Request(
-        URL_API.format(token=token),
-        headers={"User-Agent": "agente-vagas-prototipo/0.1", "Accept": "application/json"},
-    )
+        url, headers={"User-Agent": "agente-vagas-prototipo/0.1", "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))
+
+
+def buscar_fonte(fonte):
+    """Busca a resposta bruta de uma fonte na API oficial da plataforma dela."""
+    return buscar_json(fonte.url)
 
 
 def descrever_erro(exc):
@@ -52,52 +57,38 @@ def descrever_erro(exc):
     return f"{type(exc).__name__}: {exc}"
 
 
-def coletar(fontes, buscar=buscar_json):
+def coletar(fontes, buscar=buscar_fonte):
     """Busca cada fonte de forma independente: a falha de uma não derruba as outras.
 
+    buscar(fonte) devolve a resposta bruta; o conector da plataforma a converte.
     Retorna (vagas, relatorio). Cada item do relatório descreve uma fonte:
-    {empresa, token, ok, total, incompletas, erro}.
+    {empresa, token (= chave da fonte), plataforma, ok, total, incompletas, erro}.
     """
     vagas, relatorio = [], []
-    for empresa, token in fontes:
-        item = {"empresa": empresa, "token": token, "ok": False,
-                "total": 0, "incompletas": 0, "erro": None}
+    for fonte in fontes:
+        item = {"empresa": fonte.empresa, "token": fonte.chave, "plataforma": fonte.plataforma,
+                "ok": False, "total": 0, "incompletas": 0, "erro": None}
         try:
-            dados = buscar(token)
-            jobs = dados.get("jobs") if isinstance(dados, dict) else None
-            if not isinstance(jobs, list):
-                raise ValueError("resposta sem a lista 'jobs' (formato inesperado)")
+            vagas_da_fonte, total, incompletas = conectores.ler(fonte, buscar(fonte))
         except Exception as exc:  # noqa: BLE001 - queremos reportar qualquer falha
             item["erro"] = descrever_erro(exc)
             relatorio.append(item)
             continue
-
-        for job in jobs:
-            id_vaga = job.get("id")
-            titulo = (job.get("title") or "").strip()
-            link = job.get("absolute_url")
-            if not id_vaga or not titulo or not link:
-                item["incompletas"] += 1  # contado e reportado, não escondido
-                continue
-            localidade = ((job.get("location") or {}).get("name") or "").strip()
-            vagas.append({
-                "empresa": empresa,
-                "id": id_vaga,
-                "cargo": titulo,
-                "localidade": localidade,
-                "link": link,
-            })
-        item["ok"] = True
-        item["total"] = len(jobs)
+        vagas.extend(vagas_da_fonte)
+        item.update(ok=True, total=total, incompletas=incompletas)
         relatorio.append(item)
     return vagas, relatorio
+
+
+def remoto_explicito(vaga):
+    return classificar_remoto(vaga["localidade"], vaga.get("modalidade"))
 
 
 def processar(vagas, somente_remoto=False):
     """Aplica filtro de Produto, filtro opcional de remoto e deduplicação."""
     produto = [v for v in vagas if eh_vaga_de_produto(v["cargo"])]
     if somente_remoto:
-        produto = [v for v in produto if eh_remoto_explicito(v["localidade"])]
+        produto = [v for v in produto if remoto_explicito(v) == "sim"]
     return deduplicar(produto)
 
 
@@ -114,8 +105,9 @@ def escrever_csv(caminho, vagas, chaves_novas=frozenset()):
             w.writerow([
                 "sim" if eh_nova(v, chaves_novas) else "não",
                 v["empresa"], v["id"], v["cargo"], v["localidade"],
-                "sim" if eh_remoto_explicito(v["localidade"]) else "não declarado",
+                remoto_explicito(v),
                 v["link"],
+                v.get("modalidade") or "",  # vazio = a fonte não declarou
             ])
 
 
@@ -192,8 +184,9 @@ def agora_iso():
     return datetime.now().astimezone().isoformat(timespec="seconds")
 
 
-def main(argv=None, buscar=buscar_json, agora=None):
-    p = argparse.ArgumentParser(description="Gera CSV de vagas de Produto (iFood, Wellhub) via Greenhouse.")
+def main(argv=None, buscar=buscar_fonte, agora=None, fontes=None):
+    """fontes: lista de Fonte (padrão: FONTES). Os testes passam respostas locais em buscar."""
+    p = argparse.ArgumentParser(description="Gera CSV de vagas de Produto (iFood, Wellhub, CI&T) via APIs públicas.")
     p.add_argument("--saida", default="vagas_produto.csv", help="caminho do CSV (padrão: vagas_produto.csv)")
     p.add_argument("--estado", default="estado_vagas.json",
                    help="arquivo de referência para detectar vagas novas (padrão: estado_vagas.json)")
@@ -210,7 +203,7 @@ def main(argv=None, buscar=buscar_json, agora=None):
               file=sys.stderr)
         return 3
 
-    vagas, relatorio = coletar(FONTES, buscar)
+    vagas, relatorio = coletar(FONTES if fontes is None else fontes, buscar)
     chaves_novas, novo_estado, situacao = novidades.comparar(
         vagas, relatorio, estado, agora or agora_iso())
     finais, duplicadas = processar(vagas, args.somente_remoto)

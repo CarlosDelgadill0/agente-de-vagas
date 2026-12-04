@@ -3,15 +3,85 @@
 Registro de etapas, do que falta e do próximo passo. As decisões técnicas ficam no
 [SPEC.md](SPEC.md); os comandos, no [README.md](README.md).
 
-## Etapas (3 de 7 concluídas)
+## Etapas (3 de 7 concluídas; etapa 4 em validação)
 
 | # | Etapa | Status | Onde |
 |---|-------|--------|------|
 | 1 | Protótipo: Greenhouse → CSV de vagas de Produto (iFood, Wellhub) | concluída | `main` · `56839b4` |
 | 2 | Git local e primeiro commit | concluída | `main` · `56839b4` |
 | 3 | Vagas novas desde a última consulta bem-sucedida | **concluída** (2026-12-04) | `main` · `cc065b6`, `02287b3` |
-| 4 | Ampliar para uma fonte nova | **próximo** | (a definir) |
+| 4 | Ampliar a cobertura: conector Lever, piloto CI&T | **em validação** | `feat/conector-lever` (a partir de `ee5df8b`) |
 | 5–7 | (a definir) | | |
+
+## Etapa 4: situação
+
+**Por que Lever + CI&T primeiro:** a API de postings é pública e só de leitura, e traz
+título, localidade, link e modalidade (`workplaceType`). Ashby (Nubank) fica na fila. A
+Gupy (Boticário) exige um token da conta da empresa, então não começamos por ela.
+
+**Feito (2026-12-04)**
+- `conectores.py`: o Greenhouse foi extraído sem mudar o comportamento, e o conector Lever
+  foi criado. Filtro, deduplicação, CSV e vagas novas não mudaram.
+- CI&T entrou como fonte `lever:ciandt`. iFood e Wellhub mantêm as chaves antigas da
+  referência: não são reiniciados e avançam quando a própria fonte responde.
+- Nova coluna `modalidade` no fim do CSV (vazia no Greenhouse). `remoto_explicito` usa a
+  modalidade quando a fonte a declara. "Brazil" sozinho continua `não declarado`.
+- O filtro de Produto **não** mudou.
+
+**Teste 1: "não quebrou o antigo" (dados fixos, sem rede)**
+- Gabarito gerado com o código do `ee5df8b`, sem alterações, a partir dos dados de
+  `tests/dados/` (cenários: sucesso, e Wellhub com HTTP 503).
+- O código novo, com os **mesmos dados**, produz relatório, lista de novas, referência e
+  CSV idênticos. A única diferença é a coluna `modalidade` vazia no fim do CSV.
+- Suíte: **44 testes, todos OK** (25 antigos sem mudar nenhuma verificação + 19 novos em
+  `tests/test_lever.py`).
+  - Gabarito antes/depois do Greenhouse (2).
+  - Referências antigas com a CI&T junto: não reiniciam, avançam e são preservadas na
+    falha (3).
+  - Falha isolada da CI&T: HTTP 500, rede, formato inesperado, falha com referência e
+    retorno vazio (5).
+  - Mapeamento do Lever e regra de remoto (9).
+
+**Teste 2: "o novo funciona" (ao vivo, arquivos temporários, 2026-12-04 13:25)**
+- 1ª consulta: iFood 83 / 5 de Produto, Wellhub 75 / 3, CI&T 104 / 1. As três com
+  "referência inicial salva". Código 0.
+- 2ª consulta: as três "comparado com a consulta de 13:25", 0 novas. Código 0.
+- Vaga da CI&T no CSV, conferida no portal oficial:
+
+  | CSV | Portal oficial | Bate? |
+  |---|---|---|
+  | `[Job -  32762] Data Product Manager, Brazil` | `[Job - 32762] Data Product Manager, Brazil` | sim (ver diferença 1) |
+  | `https://jobs.lever.co/ciandt/b79eb96a-f11e-4c59-9d5d-48b582557486` | o mesmo link abre essa vaga | sim |
+  | modalidade `remoto`, `remoto_explicito = sim` | página da vaga: "Remote" | sim |
+  | localidade `Brazil` | "Brazil" | sim |
+
+**Diferenças observadas entre o CSV e o portal (sem mudar o filtro)**
+1. **Espaço duplo no título:** a API devolve `[Job -  32762]` com dois espaços; o portal
+   mostra um, porque o HTML junta espaços. É a mesma vaga, e o filtro não é afetado.
+2. **O portal com `?location=Brazil` lista 77 vagas de todas as áreas.** O CSV traz só as
+   de Produto: 1. Outras duas com "Product/Owner" no título aparecem no portal e ficam
+   fora pela regra do filtro (decisão 3 do SPEC): `Senior BA / Product Solution Lead` e
+   `AI Governance Owner`.
+3. **O filtro de localização do portal olha `allLocations`, e não só a localidade
+   principal.** 77 vagas têm "Brazil" em `allLocations`; 75 têm `location = Brazil`. A
+   suposição do plano ("só a localidade exatamente igual a Brazil") estava errada.
+   Exemplo: `Senior Data Engineer … Campinas` tem `Campinas, SP; Brazil` e aparece no
+   portal. Como o CSV usa `allLocations`, a localidade dele mostra as mesmas cidades.
+4. **O CSV não filtra por país** (igual ao iFood/Wellhub). Uma vaga de Produto só em
+   "London" ou "Colombia" apareceria no CSV, mas não no portal filtrado. Hoje não existe
+   nenhuma.
+5. `Product Analyst, São Paulo` existe na API, mas fica fora do CSV pelo filtro e fora do
+   portal filtrado, porque a localidade dela é só "São Paulo, SP".
+
+**Falta**
+- [x] Validação reduzida combinada com Carlos (2026-12-04):
+      `python -m unittest discover -s tests -v` → **Ran 44 tests, OK**. A linha
+      `Data Product Manager` do CSV foi conferida com a página oficial: mesmo link/UUID
+      `b79eb96a-…`, mesmo título, localidade "Brazil" e "Remote" = modalidade `remoto`.
+- [x] `tests/dados/` conferido: só exemplos (5 + LEIA-ME) e gabaritos (`antes/`, 6), sem
+      CSV de execução, estado real, IDs reais ou credenciais.
+- [x] Commit no `feat/conector-lever`.
+- [ ] Juntar ao `main` e marcar a etapa 4 (piloto Lever) como concluída.
 
 ## Etapa 3: situação
 
@@ -53,4 +123,5 @@ Registro de etapas, do que falta e do próximo passo. As decisões técnicas fic
 
 ## Próximo
 
-Etapa 4: ampliar para uma fonte nova. A etapa 3 já está fechada no `main`.
+Fechar a etapa 4: sua validação, commit e junção ao `main`. Depois, decidir a próxima
+fonte (Ashby/Nubank está na fila).

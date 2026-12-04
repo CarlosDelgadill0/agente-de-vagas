@@ -34,12 +34,17 @@ RESPOSTA_WELLHUB = {
 
 
 def buscar_falso(respostas):
-    def buscar(token):
-        r = respostas[token]
+    """respostas: {chave da fonte: resposta bruta ou exceção}."""
+    def buscar(fonte):
+        r = respostas[fonte.chave]
         if isinstance(r, Exception):
             raise r
         return r
     return buscar
+
+
+# Os testes da etapa 1-3 rodam só com as duas fontes Greenhouse, como antes.
+FONTES_GREENHOUSE = [f for f in agente_vagas.FONTES if f.plataforma == "greenhouse"]
 
 
 class BaseFluxo:
@@ -54,12 +59,13 @@ class BaseFluxo:
     def tearDown(self):
         self.dir.cleanup()
 
-    def rodar(self, respostas, *extra, agora="2026-12-04T10:00:00-03:00"):
+    def rodar(self, respostas, *extra, agora="2026-12-04T10:00:00-03:00", fontes=None):
         """Roda o main com respostas locais. Retorna (código, linhas do CSV, stderr+stdout)."""
         err, out = io.StringIO(), io.StringIO()
         with redirect_stderr(err), redirect_stdout(out):
             code = agente_vagas.main(["--saida", self.csv, "--estado", self.estado, *extra],
-                                     buscar=buscar_falso(respostas), agora=agora)
+                                     buscar=buscar_falso(respostas), agora=agora,
+                                     fontes=FONTES_GREENHOUSE if fontes is None else fontes)
         linhas = []
         if os.path.exists(self.csv):
             with open(self.csv, encoding="utf-8-sig", newline="") as f:

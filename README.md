@@ -1,9 +1,13 @@
 # Agente de Vagas (protótipo)
 
-Lê as vagas públicas do **iFood** (`ifoodcarreiras`) e do **Wellhub** (`gympass`) pela
-[API de leitura do Greenhouse Job Board](https://docs.greenhouse.io/job-board), filtra
-as vagas de Produto e gera um CSV. Não usa credenciais nem dependências externas, só a
-biblioteca padrão do Python.
+Lê as vagas públicas de três empresas e gera um CSV com as vagas de Produto:
+
+- **iFood** (`ifoodcarreiras`) e **Wellhub** (`gympass`), pela
+  [API de leitura do Greenhouse Job Board](https://docs.greenhouse.io/job-board);
+- **CI&T** (`ciandt`), pela
+  [API pública de postings do Lever](https://github.com/lever/postings-api#get-a-list-of-job-postings).
+
+Não usa credenciais nem dependências externas, só a biblioteca padrão do Python.
 
 ## Requisitos
 
@@ -76,15 +80,16 @@ Invoke-Item .\vagas_produto.csv
 
 ### Colunas do CSV
 
-| coluna             | origem no Greenhouse      |
-|--------------------|---------------------------|
-| `nova`             | `sim` se a vaga não estava na última consulta bem-sucedida da fonte; senão `não` |
-| `empresa`          | iFood / Wellhub           |
-| `id_vaga`          | `jobs[].id`               |
-| `cargo`            | `jobs[].title`            |
-| `localidade`       | `jobs[].location.name`    |
-| `remoto_explicito` | `sim` só se a localidade disser remoto/remote; caso contrário `não declarado` |
-| `link`             | `jobs[].absolute_url` (link oficial da vaga) |
+| coluna             | Greenhouse (iFood, Wellhub) | Lever (CI&T) |
+|--------------------|-----------------------------|--------------|
+| `nova`             | `sim` se a vaga não estava na última consulta bem-sucedida da fonte; senão `não` | igual |
+| `empresa`          | iFood / Wellhub             | CI&T |
+| `id_vaga`          | `jobs[].id` (número)        | `id` (UUID) |
+| `cargo`            | `jobs[].title`              | `text` (título oficial, com o `[Job - N]`) |
+| `localidade`       | `jobs[].location.name`      | `categories.allLocations` unidas por `; ` |
+| `remoto_explicito` | `sim` só se a localidade disser remoto/remote; senão `não declarado` | pela `modalidade` declarada (`remoto` → `sim`; `híbrido`/`presencial` → `não`); sem modalidade, igual ao Greenhouse |
+| `link`             | `jobs[].absolute_url`       | `hostedUrl` |
+| `modalidade`       | sempre vazio (o Greenhouse não informa) | `workplaceType`: `remoto`, `híbrido`, `presencial` ou vazio |
 
 ### Relatório e código de saída
 
@@ -125,7 +130,7 @@ python -m unittest -v
 Rode na pasta do projeto, num PowerShell novo. Os passos 2 a 5 usam arquivos `teste_*`
 e não tocam na sua referência real (`estado_vagas.json`).
 
-1. Testes automáticos (esperado: `Ran 25 tests ... OK`):
+1. Testes automáticos (esperado: `OK` no fim; eram 25 testes na etapa 3, hoje são 44):
 
 ```powershell
 python -m unittest -v
@@ -165,12 +170,52 @@ Remove-Item teste_estado.json, teste_vagas.csv
 O retorno vazio não dá para provocar contra a API real. Ele é coberto pelo teste
 `test_retorno_vazio_preserva_referencia_e_volta_sem_novas` (passo 1).
 
+## Validar a etapa 4 (conector Lever / CI&T)
+
+São dois testes: "não quebrou o antigo" e "o novo funciona de verdade".
+
+**1. Não quebrou o antigo** (offline, com os mesmos dados fixos de antes):
+
+```powershell
+python -m unittest tests.test_lever -v
+```
+
+Esperado: `OK`, incluindo `test_sucesso_igual_ao_gabarito` e
+`test_falha_do_wellhub_igual_ao_gabarito`. Eles comparam a saída atual do Greenhouse com
+o gabarito gerado pelo código do commit `ee5df8b` (ver `tests/dados/LEIA-ME.md`).
+
+**2. O novo funciona** (ao vivo, com arquivos de teste):
+
+```powershell
+python agente_vagas.py --estado teste_estado.json --saida teste_vagas.csv
+```
+
+Esperado: `[OK]` nas três fontes e, na CI&T, `referência inicial salva`. Depois liste as
+vagas da CI&T:
+
+```powershell
+Import-Csv teste_vagas.csv | Where-Object empresa -eq 'CI&T' | Format-List cargo, localidade, modalidade, remoto_explicito, link
+```
+
+Abra cada `link` no navegador e confira o título e a modalidade (na página da vaga, logo
+abaixo do título: Remote, Hybrid ou On-site). Para comparar com a lista do portal, use
+https://jobs.lever.co/ciandt?location=Brazil.
+
+Limpar:
+
+```powershell
+Remove-Item teste_estado.json, teste_vagas.csv
+```
+
 ## Arquivos
 
-- `agente_vagas.py`: linha de comando, chamada à API, CSV e relatório.
+- `agente_vagas.py`: linha de comando, fontes, CSV e relatório.
+- `conectores.py`: um conector por plataforma (Greenhouse e Lever) que traduz a resposta
+  da API para o formato de vaga do app.
 - `regras.py`: regras puras (filtro de Produto, remoto e deduplicação).
 - `novidades.py`: referência por fonte e comparação para detectar vagas novas.
-- `tests/`: testes das regras, do fluxo completo e das vagas novas, com uma busca falsa.
+- `tests/`: testes das regras, do fluxo completo, das vagas novas e do Lever, com uma
+  busca falsa. `tests/dados/` tem as respostas fixas e o gabarito "antes".
 - `estado_vagas.json`: referência local, gerada na primeira execução e fora do Git.
 - `SPEC.md`: escopo e decisões.
 - `PROJETO.md`: etapas, o que falta e o próximo passo.

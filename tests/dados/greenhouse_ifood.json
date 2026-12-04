@@ -1,0 +1,16 @@
+{
+  "jobs": [
+    {"id": 9001, "title": "Senior Product Manager - Logística", "location": {"name": "Osasco, Brasil"},
+     "absolute_url": "https://job-boards.greenhouse.io/ifoodcarreiras/jobs/9001"},
+    {"id": 9002, "title": "Gerente de Produto Sênior", "location": {"name": "Remoto - Brasil"},
+     "absolute_url": "https://job-boards.greenhouse.io/ifoodcarreiras/jobs/9002"},
+    {"id": 9003, "title": "Product Designer", "location": {"name": "Brasil"},
+     "absolute_url": "https://job-boards.greenhouse.io/ifoodcarreiras/jobs/9003"},
+    {"id": 9004, "title": "Group Product Manager", "location": {"name": "São Paulo, Brasil"},
+     "absolute_url": "https://job-boards.greenhouse.io/ifoodcarreiras/jobs/9004"},
+    {"id": 9001, "title": "Senior Product Manager - Logística", "location": {"name": "Osasco, Brasil"},
+     "absolute_url": "https://job-boards.greenhouse.io/ifoodcarreiras/jobs/9001"},
+    {"id": 9005, "title": "Product Manager", "location": {"name": "Brasil"},
+     "absolute_url": null}
+  ]
+}
