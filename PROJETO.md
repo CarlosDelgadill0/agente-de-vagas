@@ -11,9 +11,14 @@ Registro de etapas, do que falta e do próximo passo. As decisões técnicas fic
 | 2 | Git local e primeiro commit | concluída | `main` · `56839b4` |
 | 3 | Vagas novas desde a última consulta bem-sucedida | **concluída** (2026-12-04) | `main` · `cc065b6`, `02287b3` |
 | 4 | Ampliar a cobertura: conector Lever, piloto CI&T | **concluída** (2026-12-04) | `main` · `d6c4e81` |
-| 5–7 | (a definir) | | |
+| 5 | Priorizar por aderência: separar "é vaga de Produto" de "vale minha candidatura" | **próximo** (não iniciada) | — |
+| 6–7 | (a definir) | | |
 
 ## Etapa 4: situação
+
+**O que a etapa 4 prova (e o que não prova):** o app recebe um segundo portal sem quebrar
+o primeiro. Ela **não** significa que já cobrimos todas as empresas-alvo: Nubank (Ashby)
+e Boticário (Gupy) continuam de fora.
 
 **Por que Lever + CI&T primeiro:** a API de postings é pública e só de leitura, e traz
 título, localidade, link e modalidade (`workplaceType`). Ashby (Nubank) fica na fila. A
@@ -83,7 +88,10 @@ Gupy (Boticário) exige um token da conta da empresa, então não começamos por
 - [x] Commit no `feat/conector-lever`.
 - [x] Juntar ao `main` (fast-forward até `d6c4e81`), rodar os testes lá
       (`python -m unittest discover -s tests -v` → Ran 44 tests, OK) e marcar a etapa 4
-      (piloto Lever) como concluída.
+      (piloto Lever) como concluída. Commit do conector no `main`: `d6c4e81`; registro
+      no PROJETO.md: `ad6c0ca`. Reconfirmado depois: `merge --ff-only` → "Already up to
+      date" (sem divergência) e 44 testes OK de novo. O branch `feat/conector-lever` foi
+      mantido.
 
 ## Etapa 3: situação
 
@@ -125,5 +133,6 @@ Gupy (Boticário) exige um token da conta da empresa, então não começamos por
 
 ## Próximo
 
-Etapa 4 fechada no `main`. Próximo: decidir a etapa 5 (por exemplo, a próxima fonte;
-Ashby/Nubank está na fila).
+Etapa 4 fechada no `main`. **Próximo: etapa 5, priorizar por aderência**, para separar
+"é uma vaga de Produto" (o filtro atual) de "vale minha candidatura". Ainda não foi
+iniciada. Novas fontes (Ashby/Nubank, Gupy/Boticário) continuam na fila, fora da etapa 5.
