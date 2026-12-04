@@ -3,14 +3,14 @@
 Registro de etapas, do que falta e do próximo passo. As decisões técnicas ficam no
 [SPEC.md](SPEC.md); os comandos, no [README.md](README.md).
 
-## Etapas (3 de 7 concluídas; etapa 4 em validação)
+## Etapas (4 de 7 concluídas)
 
 | # | Etapa | Status | Onde |
 |---|-------|--------|------|
 | 1 | Protótipo: Greenhouse → CSV de vagas de Produto (iFood, Wellhub) | concluída | `main` · `56839b4` |
 | 2 | Git local e primeiro commit | concluída | `main` · `56839b4` |
 | 3 | Vagas novas desde a última consulta bem-sucedida | **concluída** (2026-12-04) | `main` · `cc065b6`, `02287b3` |
-| 4 | Ampliar a cobertura: conector Lever, piloto CI&T | **em validação** | `feat/conector-lever` (a partir de `ee5df8b`) |
+| 4 | Ampliar a cobertura: conector Lever, piloto CI&T | **concluída** (2026-12-04) | `main` · `d6c4e81` |
 | 5–7 | (a definir) | | |
 
 ## Etapa 4: situação
@@ -81,7 +81,9 @@ Gupy (Boticário) exige um token da conta da empresa, então não começamos por
 - [x] `tests/dados/` conferido: só exemplos (5 + LEIA-ME) e gabaritos (`antes/`, 6), sem
       CSV de execução, estado real, IDs reais ou credenciais.
 - [x] Commit no `feat/conector-lever`.
-- [ ] Juntar ao `main` e marcar a etapa 4 (piloto Lever) como concluída.
+- [x] Juntar ao `main` (fast-forward até `d6c4e81`), rodar os testes lá
+      (`python -m unittest discover -s tests -v` → Ran 44 tests, OK) e marcar a etapa 4
+      (piloto Lever) como concluída.
 
 ## Etapa 3: situação
 
@@ -123,5 +125,5 @@ Gupy (Boticário) exige um token da conta da empresa, então não começamos por
 
 ## Próximo
 
-Fechar a etapa 4: sua validação, commit e junção ao `main`. Depois, decidir a próxima
-fonte (Ashby/Nubank está na fila).
+Etapa 4 fechada no `main`. Próximo: decidir a etapa 5 (por exemplo, a próxima fonte;
+Ashby/Nubank está na fila).
