@@ -2,9 +2,11 @@
 CSV com as vagas de Produto.
 
 Uso:  python agente_vagas.py [--saida ARQUIVO.csv] [--estado ARQUIVO.json] [--somente-remoto]
+                            [--criterios perfil/criterios.json]
 
 Saída: o CSV completo (coluna "nova" = sim/não), o relatório por fonte no stderr
-e a lista de vagas novas de Produto no stdout.
+e a lista de vagas novas de Produto no stdout. Com --criterios, o CSV ganha as
+colunas de aderência (aderencia.py) e o stdout ganha a lista "Preparar primeiro".
 
 Cada plataforma tem um conector em conectores.py (APIs oficiais, públicas, só leitura).
 """
@@ -17,6 +19,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime
 
+import aderencia
 import conectores
 import novidades
 from conectores import Fonte
@@ -96,19 +99,50 @@ def eh_nova(vaga, chaves_novas):
     return (vaga["empresa"], str(vaga["id"])) in chaves_novas
 
 
-def escrever_csv(caminho, vagas, chaves_novas=frozenset()):
+def escrever_csv(caminho, vagas, chaves_novas=frozenset(), avaliacoes=None):
+    """avaliacoes: lista paralela a vagas (aderencia.avaliar) ou None (sem --criterios).
+
+    Sem avaliações, o CSV é exatamente o de antes (as colunas de aderência nem aparecem).
+    """
     # utf-8-sig: o Excel no Windows abre os acentos corretamente.
     with open(caminho, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
-        w.writerow(COLUNAS)
-        for v in vagas:
-            w.writerow([
+        w.writerow(COLUNAS + (aderencia.COLUNAS_ADERENCIA if avaliacoes is not None else []))
+        for i, v in enumerate(vagas):
+            linha = [
                 "sim" if eh_nova(v, chaves_novas) else "não",
                 v["empresa"], v["id"], v["cargo"], v["localidade"],
                 remoto_explicito(v),
                 v["link"],
                 v.get("modalidade") or "",  # vazio = a fonte não declarou
-            ])
+            ]
+            if avaliacoes is not None:
+                linha += aderencia.colunas_csv(avaliacoes[i])
+            w.writerow(linha)
+
+
+def avaliar_aderencia(vagas, criterios):
+    """Avalia cada vaga e calcula a ordem de preparo. Retorna (avaliacoes, candidatas)."""
+    pares = [(v, aderencia.avaliar(v, remoto_explicito(v), criterios)) for v in vagas]
+    candidatas = aderencia.ordenar(pares)
+    return [a for _, a in pares], candidatas
+
+
+def imprimir_preparo(candidatas, total, out=None, limite=10):
+    """Lista "Preparar primeiro" (stdout). Pendências não impedem o "sim"."""
+    out = out or sys.stdout
+    print(f"\n=== Preparar primeiro ({len(candidatas)} de {total} valem candidatura; "
+          f"top {min(limite, len(candidatas))}) ===", file=out)
+    for v, a in candidatas[:limite]:
+        sinais = ", ".join(s["dominio"] for s in a["sinais"]) or "nenhum"
+        print(f"{a['ordem']}. {v['empresa']} | {v['cargo']} | força {a['forca']}\n"
+              f"   sinais para conferir: {sinais}\n"
+              f"   bônus: {', '.join(a['bonus']) or 'nenhum'}\n"
+              f"   pendências: {'; '.join(a['pendencias']) or 'nenhuma'}\n"
+              f"   {v['link']}", file=out)
+    if total > len(candidatas):
+        print(f"{total - len(candidatas)} vaga(s) com 'não' (motivo na coluna vale_candidatar do CSV).",
+              file=out)
 
 
 def _data(iso):
@@ -192,7 +226,19 @@ def main(argv=None, buscar=buscar_fonte, agora=None, fontes=None):
                    help="arquivo de referência para detectar vagas novas (padrão: estado_vagas.json)")
     p.add_argument("--somente-remoto", action="store_true",
                    help="manter só vagas cuja localidade diz explicitamente remoto/remote")
+    p.add_argument("--criterios", default=None,
+                   help="JSON de critérios pessoais (ex.: perfil/criterios.json). Sem ele, "
+                        "não há colunas de aderência. Formato: criterios.exemplo.json")
     args = p.parse_args(argv)
+
+    # Critérios também são lidos ANTES da rede: se estiverem errados, nada é tocado.
+    criterios = None
+    if args.criterios:
+        try:
+            criterios = aderencia.carregar_criterios(args.criterios)
+        except aderencia.CriteriosInvalidos as exc:
+            print(f"[ERRO] critérios inválidos: {exc}\nNada foi alterado.", file=sys.stderr)
+            return 4
 
     # Lê a referência ANTES da rede: se estiver corrompida, paramos sem tocar em nada.
     try:
@@ -207,18 +253,23 @@ def main(argv=None, buscar=buscar_fonte, agora=None, fontes=None):
     chaves_novas, novo_estado, situacao = novidades.comparar(
         vagas, relatorio, estado, agora or agora_iso())
     finais, duplicadas = processar(vagas, args.somente_remoto)
-    escrever_csv(args.saida, finais, chaves_novas)
+    avaliacoes, candidatas = (avaliar_aderencia(finais, criterios) if criterios is not None
+                              else (None, None))
+    escrever_csv(args.saida, finais, chaves_novas, avaliacoes)
     if novo_estado != estado:
         novidades.salvar_estado(args.estado, novo_estado)
     imprimir_relatorio(relatorio, finais, duplicadas, args.saida, situacao,
                        chaves_novas, args.estado)
     imprimir_novas(finais, situacao, chaves_novas)
+    if criterios is not None:
+        imprimir_preparo(candidatas, len(finais))
 
     # Resposta vazia suspeita conta como problema, igual a uma falha.
     ok = len(relatorio) - len(fontes_com_problema(relatorio, situacao))
     if ok == len(relatorio):
         return 0
-    return 1 if ok else 2  # 1 = parcial, 2 = todas com problema, 3 = referência inválida
+    # 1 = parcial, 2 = todas com problema, 3 = referência inválida, 4 = critérios inválidos
+    return 1 if ok else 2
 
 
 if __name__ == "__main__":

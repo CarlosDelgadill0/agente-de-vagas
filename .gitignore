@@ -9,3 +9,6 @@ __pycache__/
 
 # Segredos e variáveis locais (nunca versionar)
 .env
+
+# Dados pessoais: currículo, pitch, matriz de valor (nunca versionar)
+perfil/

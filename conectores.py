@@ -1,20 +1,23 @@
 """Conectores: traduzem a resposta de cada portal para o formato de vaga do app.
 
 Formato de vaga (o resto do app só conhece isto):
-    {"empresa", "id", "cargo", "localidade", "link"}  + opcional "modalidade"
+    {"empresa", "id", "cargo", "localidade", "link"}  + opcionais "modalidade", "descricao"
     modalidade: "remoto" | "híbrido" | "presencial" | None (não declarada)
+    descricao:  texto puro da descrição pública ("" se a fonte não mandou)
 
 Filtro, deduplicação, CSV e vagas novas não sabem se a vaga veio do Greenhouse ou
 do Lever. Para uma plataforma nova, basta um conector (URL + função de leitura).
 
 APIs oficiais, públicas e só de leitura (sem credenciais):
-  Greenhouse: GET https://boards-api.greenhouse.io/v1/boards/{token}/jobs
+  Greenhouse: GET https://boards-api.greenhouse.io/v1/boards/{token}/jobs?content=true
               https://docs.greenhouse.io/job-board
   Lever:      GET https://api.lever.co/v0/postings/{slug}?mode=json
               https://github.com/lever/postings-api#get-a-list-of-job-postings
 """
 
+import html
 from dataclasses import dataclass
+from html.parser import HTMLParser
 
 
 @dataclass(frozen=True)
@@ -41,6 +44,43 @@ def _texto(valor):
     return (valor or "").strip() if isinstance(valor, str) else ""
 
 
+# --- HTML da descrição -> texto puro (só biblioteca padrão) -------------------
+_BLOCOS = {"p", "br", "li", "ul", "ol", "div", "h1", "h2", "h3", "h4", "h5", "h6", "tr"}
+
+
+class _ExtratorTexto(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.partes = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in _BLOCOS:
+            self.partes.append("\n")
+        if tag == "li":
+            self.partes.append("- ")
+
+    def handle_endtag(self, tag):
+        if tag in _BLOCOS:
+            self.partes.append("\n")
+
+    def handle_data(self, data):
+        self.partes.append(data)
+
+
+def html_para_texto(conteudo):
+    """Converte o HTML de uma descrição em texto, uma linha por bloco.
+
+    O Greenhouse manda o HTML "escapado" (&lt;p&gt;...), então desescapamos antes.
+    """
+    if not isinstance(conteudo, str) or not conteudo.strip():
+        return ""
+    extrator = _ExtratorTexto()
+    extrator.feed(html.unescape(conteudo))
+    extrator.close()
+    linhas = (" ".join(l.split()) for l in "".join(extrator.partes).splitlines())
+    return "\n".join(l for l in linhas if l)
+
+
 # --- Greenhouse --------------------------------------------------------------
 def ler_greenhouse(dados, empresa):
     jobs = dados.get("jobs") if isinstance(dados, dict) else None
@@ -56,7 +96,8 @@ def ler_greenhouse(dados, empresa):
             continue
         localidade = ((job.get("location") or {}).get("name") or "").strip()
         vagas.append({"empresa": empresa, "id": id_vaga, "cargo": titulo,
-                      "localidade": localidade, "link": link})
+                      "localidade": localidade, "link": link,
+                      "descricao": html_para_texto(job.get("content"))})
         # Greenhouse não declara modalidade: o app usa a regra do texto da localidade.
     return vagas, len(jobs), incompletas
 
@@ -92,12 +133,25 @@ def ler_lever(dados, empresa):
         tipo = _texto(p.get("workplaceType")).lower()
         vagas.append({"empresa": empresa, "id": id_vaga, "cargo": titulo,
                       "localidade": localidade, "link": link,
-                      "modalidade": MODALIDADE_LEVER.get(tipo)})
+                      "modalidade": MODALIDADE_LEVER.get(tipo),
+                      "descricao": descricao_lever(p)})
     return vagas, len(dados), incompletas
 
 
+def descricao_lever(p):
+    """Junta descrição, listas (requisitos, responsabilidades) e texto adicional."""
+    partes = [_texto(p.get("descriptionPlain"))]
+    for lista in p.get("lists") or []:
+        if isinstance(lista, dict):
+            partes.append(_texto(lista.get("text")))
+            partes.append(html_para_texto(lista.get("content")))
+    partes.append(_texto(p.get("additionalPlain")))
+    return "\n".join(x for x in partes if x)
+
+
 CONECTORES = {
-    "greenhouse": {"url": "https://boards-api.greenhouse.io/v1/boards/{slug}/jobs",
+    # content=true: a mesma consulta já traz a descrição de cada vaga (sem chamadas extras).
+    "greenhouse": {"url": "https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true",
                    "ler": ler_greenhouse},
     "lever": {"url": "https://api.lever.co/v0/postings/{slug}?mode=json",
               "ler": ler_lever},

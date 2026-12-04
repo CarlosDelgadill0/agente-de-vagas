@@ -91,6 +91,25 @@ Invoke-Item .\vagas_produto.csv
 | `link`             | `jobs[].absolute_url`       | `hostedUrl` |
 | `modalidade`       | sempre vazio (o Greenhouse não informa) | `workplaceType`: `remoto`, `híbrido`, `presencial` ou vazio |
 
+### Aderência (opcional): `--criterios`
+
+```powershell
+python agente_vagas.py --criterios perfil/criterios.json
+```
+
+Copie `criterios.exemplo.json` (fictício) para `perfil/criterios.json` e troque pelos seus
+dados. A pasta `perfil/` fica fora do Git. Sem `--criterios`, nada muda. Com a opção, o CSV
+ganha 6 colunas no fim, e o stdout ganha a lista "Preparar primeiro" (top 10).
+
+| coluna | o que é |
+|---|---|
+| `vale_candidatar` | `sim`, ou `não: <motivo>` (hoje: contratante bloqueada, ou salário declarado, comparável e abaixo do seu mínimo) |
+| `pendencias` | o que falta confirmar (contratante, salário, modalidade, local, núcleo, teto de força aplicado); **não** impede o `sim` |
+| `forca` | `alta` (2+ domínios de evidência), `média` (1), `baixa` (0) ou `a confirmar` (sem descrição); um teto dos critérios (ex.: foco em dados) pode limitá-la |
+| `evidencias` | `domínio: «frase da vaga»`, uma por domínio, para você conferir |
+| `bonus` | ex.: Growth, empresa favorita, remoto (o que conta é definido nos critérios); só desempatam |
+| `ordem_preparo` | 1, 2, 3… entre as que valem candidatura (força > sinais > bônus > sua ordem de empresas); vazio no `não` |
+
 ### Relatório e código de saída
 
 O relatório sai no **stderr** e a lista de vagas novas no **stdout**. Exemplo
@@ -117,7 +136,8 @@ $LASTEXITCODE
 ```
 
 `0` = todas as fontes OK · `1` = alguma fonte falhou (CSV parcial) · `2` = todas falharam ·
-`3` = `estado_vagas.json` ilegível (nada foi alterado).
+`3` = `estado_vagas.json` ilegível (nada foi alterado) · `4` = arquivo de `--criterios`
+ausente ou inválido (nada foi alterado).
 
 ## Testes (offline, com exemplos locais)
 
@@ -213,9 +233,12 @@ Remove-Item teste_estado.json, teste_vagas.csv
 - `conectores.py`: um conector por plataforma (Greenhouse e Lever) que traduz a resposta
   da API para o formato de vaga do app.
 - `regras.py`: regras puras (filtro de Produto, remoto e deduplicação).
+- `aderencia.py`: regra de aderência v2 (vale candidatar, pendências, força, bônus, ordem).
+- `criterios.exemplo.json`: formato dos critérios, com dados fictícios.
+- `perfil/` (fora do Git): critérios pessoais e cópias fixas de calibração.
 - `novidades.py`: referência por fonte e comparação para detectar vagas novas.
-- `tests/`: testes das regras, do fluxo completo, das vagas novas e do Lever, com uma
-  busca falsa. `tests/dados/` tem as respostas fixas e o gabarito "antes".
+- `tests/`: testes das regras, do fluxo completo, das vagas novas, do Lever e da
+  aderência (dados fictícios), com uma busca falsa. `tests/dados/` tem as respostas fixas e o gabarito "antes".
 - `estado_vagas.json`: referência local, gerada na primeira execução e fora do Git.
 - `SPEC.md`: escopo e decisões.
 - `PROJETO.md`: etapas, o que falta e o próximo passo.

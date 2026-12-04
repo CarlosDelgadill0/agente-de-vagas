@@ -1,4 +1,4 @@
-# SPEC: Agente de Vagas (protótipo v0.3)
+# SPEC: Agente de Vagas (protótipo v0.4)
 
 ## Objetivo
 
@@ -9,7 +9,8 @@ iFood, do Wellhub e da CI&T, a partir da fonte oficial de cada empresa (Greenhou
 
 **Dentro**
 - Fontes Greenhouse: boards `ifoodcarreiras` (iFood) e `gympass` (Wellhub).
-  Endpoint: `GET https://boards-api.greenhouse.io/v1/boards/{token}/jobs` (público, só leitura).
+  Endpoint: `GET https://boards-api.greenhouse.io/v1/boards/{token}/jobs?content=true`
+  (público, só leitura; desde a v0.4 traz a descrição na mesma consulta).
 - Fonte Lever (v0.3): `ciandt` (CI&T).
   Endpoint: `GET https://api.lever.co/v0/postings/ciandt?mode=json` (público, só leitura).
 - Saída: CSV completo com
@@ -18,6 +19,8 @@ iFood, do Wellhub e da CI&T, a partir da fonte oficial de cada empresa (Greenhou
 - Deduplicação por (empresa, ID).
 - Relatório de sucesso ou falha **por fonte** e código de saída que reflete falhas.
 - **Vagas novas** desde a última consulta bem-sucedida de cada fonte (v0.2).
+- **Aderência v2** (v0.4, opcional com `--criterios`): "vale candidatar?" + pendências e
+  ordem de preparo.
 
 **Fora (de propósito)**
 - Credenciais ou endpoints autenticados do Greenhouse (Harvest, POST de candidatura).
@@ -27,7 +30,8 @@ iFood, do Wellhub e da CI&T, a partir da fonte oficial de cada empresa (Greenhou
   exige token da conta da empresa).
 - Filtro por país ou localidade.
 - Envio de candidaturas.
-- Leitura da descrição da vaga (`?content=true`): o filtro usa só o título.
+- IA ou qualquer API externa para ler a vaga ou o perfil: a aderência usa palavras-chave.
+- O filtro de Produto continua usando só o título (a descrição serve só à aderência).
 
 ## Decisões
 
@@ -123,6 +127,77 @@ iFood, do Wellhub e da CI&T, a partir da fonte oficial de cada empresa (Greenhou
     gabarito gerado pelo código do `ee5df8b` com os mesmos dados (`tests/dados/antes/`), e
     não com duas consultas ao vivo. Assim, uma vaga que fecha entre consultas não parece
     defeito.
+
+## Aderência v2 (v0.4)
+
+22. **Duas perguntas separadas** (`aderencia.py`):
+    - **"Vale candidatar?"** → `sim` ou `não`. Pendências ("a confirmar") **não** impedem
+      o `sim`.
+    - **"Qual preparar primeiro?"** → força + bônus → `ordem_preparo`.
+23. **Só liga com `--criterios ARQUIVO`.** Sem a opção, CSV e relatório são idênticos aos
+    da v0.3 (as colunas novas nem aparecem). Os critérios pessoais ficam em
+    `perfil/criterios.json`, fora do Git. O formato está em `criterios.exemplo.json`
+    (fictício). Um arquivo inválido para tudo antes da rede, com código de saída `4`.
+24. **`não` por salário só com valor claramente comparável:**
+    - O piso precisa estar nos critérios.
+    - A mesma frase do anúncio precisa ter a moeda (`R$`/`BRL`), o período (mês) e um
+      único regime (`CLT` ou `PJ`) que tenha piso.
+    - Numa faixa, vale o teto.
+    - Um `R$` solto, um valor anual, outra moeda, regime ambíguo ou um valor comparável
+      ao lado de outro ambíguo viram a pendência "salário a confirmar".
+    - Abaixo da referência do nível (ex.: gestão) é só aviso.
+25. **Local nunca descarta.** Modalidade não declarada vira "modalidade a confirmar".
+    Presencial ou híbrido sem sinal de Brasil na localidade (nome do país ou sigla de
+    estado depois de vírgula) vira "local a confirmar". Limite: "ES" também é a sigla da
+    Espanha.
+26. **Força = domínios de evidência acionados**, no título ou na descrição.
+    - Um sinal por domínio, não por ocorrência.
+    - 2 ou mais domínios: `alta`; 1: `média`; 0: `baixa`, com a pendência
+      "núcleo: revisar" (o código nunca descarta por núcleo).
+    - Descrição ausente: `a confirmar`, não `baixa`.
+    - Cada sinal traz a frase que o acionou: é uma pista para conferir, não prova de
+      requisito atendido.
+    - As evidências são qualitativas, sem percentuais.
+    - Termos casam a palavra inteira, ou o prefixo com `*`, sobre texto sem acento.
+27. **Bônus só desempatam.** Ordem: força (`alta` > `média` > `a confirmar` > `baixa`) >
+    nº de sinais > nº de bônus > posição em `preferencia_empresas` (fora da lista = depois;
+    decisão 33) > ordem de chegada. Um `não` não recebe ordem.
+28. **Descrição na mesma consulta:**
+    - Greenhouse: `content=true` (HTML escapado → texto, com `html.parser`).
+    - Lever: `descriptionPlain`, as `lists` e `additionalPlain`.
+    - Nenhuma chamada extra.
+29. **Teste de código ≠ teste de utilidade.** As vagas que desenharam a regra são
+    guardadas como cópias fixas em `perfil/calibracao/`, fora do Git. Um teste confere
+    que o código reproduz a ordem de preparo esperada **sem empate decidido pela
+    entrada**, e é pulado quando `perfil/` não existe. A utilidade se mede depois, com
+    vagas que não participaram da calibração. A consulta ao vivo não precisa reproduzir
+    uma ordem fixa.
+
+30. **Empresa bloqueada** (`empresas_bloqueadas`): vale só para a **contratante**.
+    - Quando ela é a contratante, a vaga vira `não: empresa bloqueada por você`, mesmo com
+      força alta, e esse motivo vem antes do salário. A contratante é o campo `empresa` da
+      fonte. O nome bloqueado precisa aparecer inteiro: "Fulana S.A." casa "Fulana".
+    - Citada só como cliente, parceira ou projeto de **outra** contratante (ex.: uma
+      consultoria): não bloqueia.
+    - Contratante incerta (empresa vazia ou "confidencial", ou texto de recrutadora como
+      "contratando para nosso cliente" ou "hiring for our client"): vira a pendência
+      `contratante a confirmar`, sem excluir. Se o texto citar uma bloqueada, a pendência
+      diz qual.
+    - A vaga bloqueada continua no CSV, para dar para auditar, mas fica fora de "Preparar
+      primeiro".
+31. **Teto de força** (`tetos_de_forca`, ex.: "foco em dados" → no máximo `média`). Limita a
+    força, nunca descarta nem sobe. Para não concluir só pelo título, o teto vale quando:
+    - o título casa **e** a descrição confirma com pelo menos 1 termo; ou
+    - a descrição sozinha tem `minimo_descricao` termos distintos (padrão 2).
+
+    Um título que casa sem confirmação na descrição vira só a pendência "conferir". Os
+    sinais continuam visíveis, e a pendência mostra quais termos acionaram o teto.
+32. **O que é bônus é decisão dos critérios, não do código.** Ex.: a pessoa pode tirar "IA"
+    dos bônus quando o considera requisito comum, e não diferencial.
+
+33. **Ordem de preferência entre empresas** (`preferencia_empresas`): é só o último
+    desempate. Ela nunca vence força, sinais ou bônus e nunca veta. Entrou porque, sem ela,
+    duas vagas da calibração empatavam em tudo e a ordem dependia do arquivo de entrada.
 
 ## Próximos passos possíveis
 

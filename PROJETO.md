@@ -11,7 +11,7 @@ Registro de etapas, do que falta e do próximo passo. As decisões técnicas fic
 | 2 | Git local e primeiro commit | concluída | `main` · `56839b4` |
 | 3 | Vagas novas desde a última consulta bem-sucedida | **concluída** (2026-12-04) | `main` · `cc065b6`, `02287b3` |
 | 4 | Ampliar a cobertura: conector Lever, piloto CI&T | **concluída** (2026-12-04) | `main` · `d6c4e81` |
-| 5 | Priorizar por aderência: separar "é vaga de Produto" de "vale minha candidatura" | **próximo** (não iniciada) | — |
+| 5 | Priorizar por aderência: separar "é vaga de Produto" de "vale minha candidatura" | **em andamento** (regra v2 aprovada) | — |
 | 6–7 | (a definir) | | |
 
 ## Etapa 4: situação
@@ -131,8 +131,50 @@ Gupy (Boticário) exige um token da conta da empresa, então não começamos por
 - Execuções simultâneas gravando a referência ao mesmo tempo.
 - A mesma vaga republicada com outro ID (aparece como nova).
 
+## Etapa 5: situação
+
+**Etapa 5: priorizar por aderência (em andamento).** A regra v1 foi substituída pela v2
+depois do Teste 1, que coincidiu na ordem (3 de 3) mas divergiu nos motivos. A v2 separa
+duas perguntas: "vale candidatar?" (descarta só por limite confirmado pela pessoa ou por
+núcleo do trabalho muito distante; o que não está claro fica "a confirmar") e "qual
+preparar primeiro?" (força da candidatura com evidência, com bônus que não vetam). Os
+limites e critérios pessoais ficam em `perfil/`, fora do Git.
+
+- [x] Regra v2 aprovada (2026-12-04).
+- [x] Plano de implementação aprovado, com ajustes: pendência ≠ "não"; salário só com valor
+      comparável; evidências qualitativas, um sinal por domínio; calibração ≠ utilidade.
+- [x] Implementação no `feat/aderencia` (sem commit): `aderencia.py`, `--criterios`,
+      descrição na mesma consulta (Greenhouse `content=true`; Lever já mandava).
+- [x] Suíte: **73 testes OK**.
+  - Os 44 antigos não mudaram nenhuma linha.
+  - 29 novos em `tests/test_aderencia.py`, com dados fictícios.
+  - Um deles é a calibração pessoal: ele lê `perfil/`, é pulado sem ela e reproduziu a
+    ordem de preparo esperada sem empate.
+- **Gabarito:** nenhuma coluna nova muda o gabarito de `tests/dados/antes/`, porque as 6
+  colunas de aderência (`vale_candidatar`, `pendencias`, `forca`, `evidencias`, `bonus`,
+  `ordem_preparo`) só aparecem com `--criterios`.
+- [x] Teste de utilidade 1 (2026-12-04): 2 vagas avulsas, fora da calibração, avaliadas com
+      a regra v2 sem recalibrar. A saída foi lacrada (SHA-256) antes das escolhas da pessoa.
+  - Ordem divergiu: a regra pôs em 1º uma vaga que a pessoa descarta.
+  - Motivos: (1) empresa em que a pessoa não pode trabalhar; (2) vaga focada em dados
+    marcada como `alta`; (3) um bônus que a pessoa considera requisito comum.
+  - Um sinal de "integrações" foi falso positivo ("seamless integration").
+- [x] Refinamentos aprovados pela pessoa e implementados: `empresas_bloqueadas` (decisão
+      30), `tetos_de_forca` (31, ex.: foco em dados → no máximo `média`), bônus definidos só
+      pelos critérios (32).
+  - Com eles, as 2 vagas avulsas batem com a escolha da pessoa.
+- [x] **Empate na calibração resolvido:** sem aquele bônus, 2 das 3 vagas empatavam. A
+      pessoa aprovou a ordem de preferência entre empresas como último desempate
+      (decisão 33). A calibração voltou a reproduzir a ordem esperada, sem empate.
+- [x] Bloqueio passou a valer só para a **contratante** (decisão 30). Citada como cliente,
+      parceira ou projeto de outra empresa: não bloqueia. Contratante incerta: pendência
+      "contratante a confirmar", sem excluir. Os casos com os nomes reais ficam em `perfil/`;
+      os testes do repositório usam nomes fictícios.
+- [x] Suíte: **87 testes OK**. Numa cópia sem `perfil/`: 87, com 2 pulados (calibração e
+      casos pessoais de contratante).
+- [ ] Commit, juntar ao `main`.
+
 ## Próximo
 
-Etapa 4 fechada no `main`. **Próximo: etapa 5, priorizar por aderência**, para separar
-"é uma vaga de Produto" (o filtro atual) de "vale minha candidatura". Ainda não foi
-iniciada. Novas fontes (Ashby/Nubank, Gupy/Boticário) continuam na fila, fora da etapa 5.
+Etapa 5: mais testes de utilidade com vagas novas, fora da calibração. Novas fontes
+(Ashby/Nubank, Gupy/Boticário) continuam na fila, fora da etapa 5.

@@ -1,0 +1,35 @@
+{
+  "_leia_me": "EXEMPLO FICTÍCIO. Copie para perfil/criterios.json (fora do Git) e troque pelos seus dados. Valores em salário fixo mensal. Termos sem acento ou com acento tanto faz; 'palavra*' casa o prefixo. 'evidencia' é uma frase qualitativa do seu currículo, sem números em disputa.",
+  "remuneracao": {
+    "minimos": [
+      {"regime": "CLT", "moeda": "BRL", "periodo": "mes", "valor": 8000},
+      {"regime": "PJ", "moeda": "BRL", "periodo": "mes", "valor": 11000}
+    ],
+    "referencias": [
+      {"regime": "CLT", "moeda": "BRL", "periodo": "mes", "valor": 12000,
+       "niveis": ["group product manager", "head of product", "gerente de produto"]}
+    ]
+  },
+  "dominios": [
+    {"nome": "assinaturas", "evidencia": "Cuidou de planos e cobrança recorrente de um app",
+     "termos": ["assinatura*", "subscription*", "cobranca recorrente", "billing"]},
+    {"nome": "marketplace", "evidencia": "Trabalhou com vendedores parceiros num marketplace",
+     "termos": ["marketplace", "sellers", "vendedores parceiros"]},
+    {"nome": "mobile", "evidencia": "Lançou um app móvel do zero",
+     "termos": ["app movel", "aplicativo", "mobile app", "ios", "android"]}
+  ],
+  "empresas_bloqueadas": ["Empresa Bloqueada Exemplo"],
+  "preferencia_empresas": ["Empresa Exemplo", "Outra Empresa Exemplo"],
+  "tetos_de_forca": [
+    {"nome": "foco em hardware", "maximo": "média",
+     "termos_titulo": ["hardware"],
+     "termos_descricao": ["firmware", "eletronica embarcada", "supply chain de componentes"],
+     "minimo_descricao": 2}
+  ],
+  "bonus": [
+    {"nome": "IA", "termos": ["llm", "agentes de ia", "machine learning"]},
+    {"nome": "Dados", "termos": ["data platform", "plataforma de dados"]}
+  ],
+  "empresas_favoritas": ["Empresa Exemplo"],
+  "bonus_remoto": true
+}
