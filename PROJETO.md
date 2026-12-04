@@ -14,7 +14,7 @@ Registro de etapas, do que falta e do próximo passo. As decisões técnicas fic
 | 5 | Priorizar por aderência: separar "é vaga de Produto" de "vale minha candidatura" | **concluída** (2026-12-04; teste de utilidade 3 cancelado) | `main` · `cb07359`, `f25335e` |
 | 6 | Preparar para uso diário: resumo local com até 5 vagas para preparar | **concluída** (2026-12-04) | `main` · `16bbda4` |
 | 7 | Usar e refinar: fila de vagas numa tela local | **concluída** (2026-12-04) | `main` · `3792633`, `6095bd4` |
-| 8 | Aumentar a cobertura de vagas, começando pelo Nubank | **em andamento** (8A concluída; pesquisa 8B concluída; VTEX e QuintoAndar cadastrados em `feat/vtex-quintoandar`, aguardando revisão) | `main` · `59e494e` (8A) |
+| 8 | Aumentar a cobertura de vagas, começando pelo Nubank | **em andamento** (8A concluída; pesquisa 8B concluída; VTEX e QuintoAndar cadastrados) | `main` · `59e494e` (8A), `1c7e172` (8B + VTEX/QuintoAndar) |
 
 ## Etapa 4: situação
 
@@ -316,7 +316,8 @@ exige token da conta da empresa.
   documentado.
 - Nuvemshop, Mercado Livre, Amazon, Rappi e Shopee: consulta manual por enquanto.
 
-**VTEX e QuintoAndar (2026-12-04, branch `feat/vtex-quintoandar`)**
+**VTEX e QuintoAndar (concluído em 2026-12-04; `main` · `1c7e172`; 171 testes OK no main
+depois do merge)**
 - Os dois quadros responderam pela API pública do Greenhouse antes do cadastro (VTEX 30
   vagas, QuintoAndar 97). Cadastro = duas linhas em `FONTES`, com chaves
   `greenhouse:vtex` e `greenhouse:quintoandar`; ranking, filtros, vetos e tela sem mudança.
@@ -329,5 +330,8 @@ exige token da conta da empresa.
 
 ## Próximo
 
-Revisar e fazer o commit do cadastro de VTEX e QuintoAndar. Depois: descoberta por cargo
-(até 10 quadros oficiais de Greenhouse, Lever ou Ashby, sem integrar).
+A pessoa reabre a tela pelo atalho e clica em "Atualizar" na fila real (Nubank, VTEX e
+QuintoAndar entram como referência inicial). Próxima rodada: descoberta por cargo, sem
+lista prévia de empresas (PM Sênior, Staff/Principal, GPM, Lead e Head de Produto, no
+Brasil ou remoto que aceite o Brasil): até 10 quadros oficiais de Greenhouse, Lever ou
+Ashby, sem integrar e sem automatizar a busca.
