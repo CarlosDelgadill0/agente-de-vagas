@@ -3,7 +3,7 @@
 Registro de etapas, do que falta e do próximo passo. As decisões técnicas ficam no
 [SPEC.md](SPEC.md); os comandos, no [README.md](README.md).
 
-## Etapas (5 de 7 concluídas)
+## Etapas (6 de 7 concluídas)
 
 | # | Etapa | Status | Onde |
 |---|-------|--------|------|
@@ -12,8 +12,8 @@ Registro de etapas, do que falta e do próximo passo. As decisões técnicas fic
 | 3 | Vagas novas desde a última consulta bem-sucedida | **concluída** (2026-12-04) | `main` · `cc065b6`, `02287b3` |
 | 4 | Ampliar a cobertura: conector Lever, piloto CI&T | **concluída** (2026-12-04) | `main` · `d6c4e81` |
 | 5 | Priorizar por aderência: separar "é vaga de Produto" de "vale minha candidatura" | **concluída** (2026-12-04; teste de utilidade 3 adiado) | `main` · `cb07359`, `f25335e` |
-| 6 | Preparar para uso diário: resumo local com até 5 vagas para preparar | **em andamento** | `feat/resumo-diario` |
-| 7 | Usar e refinar | | |
+| 6 | Preparar para uso diário: resumo local com até 5 vagas para preparar | **concluída** (2026-12-04) | `main` · `16bbda4` |
+| 7 | Usar e refinar | **próxima** | |
 
 ## Etapa 4: situação
 
@@ -202,7 +202,7 @@ limites e critérios pessoais ficam em `perfil/`, fora do Git.
       **adiado** para o teste do projeto como um todo. Limite conhecido: a regra atual ainda
       não foi conferida com vagas que não participaram de nenhuma calibração.
 
-## Etapa 6: preparar para uso diário (em andamento)
+## Etapa 6: preparar para uso diário (concluída)
 
 Objetivo: numa execução manual, um resumo local e legível com até 5 vagas elegíveis para
 preparar, separando as novas das já vistas. Sem agendamento, interface, fontes novas, API de
@@ -219,8 +219,10 @@ IA ou envio de candidaturas.
       o resumo passou a ser gravado antes da referência (código 5 se falhar).
 - [x] Validação ao vivo com arquivos temporários (2026-12-04): a 1ª execução avisou a
       referência inicial (3 fontes) e listou 5 de 9 elegíveis; a 2ª mostrou 0 novas e as 5
-      já vistas; os CSVs das duas execuções ficaram idênticos.
-- [ ] Commit, revisão e junção ao main (aguardando aprovação).
+      já vistas; os CSVs das duas execuções ficaram idênticos. Essa validação foi feita
+      antes dos ajustes da revisão; o primeiro uso real na etapa 7 confere o novo top 5.
+- [x] Commit `16bbda4` no `feat/resumo-diario` e junção ao main por fast-forward
+      (2026-12-04); 112 testes passando no main. O branch foi mantido.
 
 ## Etapa 7: anotações para refinar
 
@@ -231,6 +233,8 @@ IA ou envio de candidaturas.
 
 ## Próximo
 
-Etapa 6: revisar os arquivos e aprovar o commit no `feat/resumo-diario`. Depois, etapa 7:
-usar no dia a dia e refinar (inclui o teste de utilidade 3, adiado). Novas fontes (Ashby/Nubank,
+Etapa 7: usar no dia a dia com
+`python agente_vagas.py --criterios perfil/criterios.json --resumo resumo_vagas.md` e
+refinar a partir do uso (ver "Etapa 7: anotações para refinar", incluindo o teste de
+utilidade 3, adiado). Novas fontes (Ashby/Nubank,
 Gupy/Boticário) continuam na fila.
