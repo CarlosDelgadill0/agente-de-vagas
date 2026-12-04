@@ -1,0 +1,63 @@
+# SPEC: Agente de Vagas (protótipo v0.1)
+
+## Objetivo
+
+Gerar, pelo terminal no Windows, um CSV com as vagas abertas de **gestão de Produto** do
+iFood e do Wellhub, a partir da fonte oficial de cada empresa no Greenhouse.
+
+## Escopo
+
+**Dentro**
+- Fontes: boards `ifoodcarreiras` (iFood) e `gympass` (Wellhub).
+- Endpoint: `GET https://boards-api.greenhouse.io/v1/boards/{token}/jobs` (público, só leitura).
+- Saída: CSV com `empresa, id_vaga, cargo, localidade, remoto_explicito, link`.
+- Filtro de títulos de Produto em PT e EN.
+- Deduplicação por (empresa, ID).
+- Relatório de sucesso ou falha **por fonte** e código de saída que reflete falhas.
+
+**Fora (de propósito)**
+- Credenciais ou endpoints autenticados do Greenhouse (Harvest, POST de candidatura).
+- Scraping do LinkedIn ou de qualquer HTML.
+- Interface gráfica, agendamento, banco de dados, notificações.
+- Envio de candidaturas.
+- Leitura da descrição da vaga (`?content=true`): o filtro usa só o título.
+
+## Decisões
+
+1. **Só biblioteca padrão** (`urllib`, `json`, `csv`, `unittest`): nada para instalar além
+   do Python, e o código fica fácil de ler para quem está aprendendo.
+2. **Regras separadas da rede.** `regras.py` não faz I/O. `agente_vagas.main()` recebe a
+   função de busca como parâmetro, e os testes injetam respostas falsas.
+3. **Filtro de Produto = gestão de produto.** Normaliza o título (minúsculas, sem acento,
+   pontuação vira espaço) e procura:
+   - EN: `product manager|management|owner|lead|director`; `head|director|vp of product`
+     (exceto quando seguido de *design* ou *marketing*).
+   - PT: `gerente|coordenador(a)|diretor(a)|head|líder` + até uma palavra + `de produto(s)`.
+   - Tolera erros de digitação em "manager" (`product man\w{0,3}ger`), porque o iFood
+     publicou uma vaga real como "PRODUCT MANANGER SPECIALIST".
+   - A senioridade fica livre em qualquer posição: Associate, Senior, Sr., Staff,
+     Principal, Group, Lead, Technical, II/III, Sênior.
+   - **Ficam de fora:** Product Designer, Product Marketing Manager, Product Analyst /
+     Analista de Produto, engenharia, Project Manager. Esses cargos têm "produto" no
+     nome, mas não são gestão de produto. Para incluí-los, basta editar
+     `PADROES_PRODUTO`.
+4. **"Brasil" não é remoto.** `remoto_explicito = sim` só quando a localidade contém
+   remote/remoto/remota/home office/anywhere/wfh. "Brasil", "Brazil" ou uma cidade geram
+   `não declarado` (e não "não", porque a vaga pode ser híbrida e o Greenhouse não informa).
+   `--somente-remoto` mantém só as vagas com `sim`.
+5. **Deduplicação por (empresa, ID)**, mantendo a primeira ocorrência. O mesmo ID numérico
+   em empresas diferentes **não** é duplicata. `101` e `"101"` contam como o mesmo ID.
+6. **Falhas visíveis, nunca engolidas.**
+   - Cada fonte é buscada isoladamente: se uma falhar, a outra continua.
+   - Erros de HTTP, de rede, JSON inválido ou formato inesperado viram `[FALHA]` com o motivo.
+   - Vagas sem id, título ou link são contadas como "ignoradas por dados incompletos".
+   - Com falha, o relatório avisa que o CSV está INCOMPLETO e o código de saída é 1
+     (parcial) ou 2 (tudo falhou).
+7. **CSV em UTF-8 com BOM** (`utf-8-sig`) para o Excel no Windows mostrar os acentos.
+8. **Link oficial** = `absolute_url` devolvido pela API, sem montar a URL na mão.
+
+## Próximos passos possíveis
+
+- Mais fontes (outros board tokens) num arquivo de configuração.
+- Histórico entre execuções (o que é novo desde ontem).
+- Usar `offices` além de `location.name` para a localidade.

@@ -1,0 +1,9 @@
+# Saída gerada a cada execução (dados, não código)
+vagas_produto.csv
+
+# Python
+__pycache__/
+.venv/
+
+# Segredos e variáveis locais (nunca versionar)
+.env
