@@ -11,7 +11,7 @@ Registro de etapas, do que falta e do próximo passo. As decisões técnicas fic
 | 2 | Git local e primeiro commit | concluída | `main` · `56839b4` |
 | 3 | Vagas novas desde a última consulta bem-sucedida | **concluída** (2026-12-04) | `main` · `cc065b6`, `02287b3` |
 | 4 | Ampliar a cobertura: conector Lever, piloto CI&T | **concluída** (2026-12-04) | `main` · `d6c4e81` |
-| 5 | Priorizar por aderência: separar "é vaga de Produto" de "vale minha candidatura" | **em andamento** (regra v2 aprovada) | — |
+| 5 | Priorizar por aderência: separar "é vaga de Produto" de "vale minha candidatura" | **em andamento** (regra v2 no `main`; faltam testes de utilidade) | `main` · `cb07359` |
 | 6–7 | (a definir) | | |
 
 ## Etapa 4: situação
@@ -172,7 +172,11 @@ limites e critérios pessoais ficam em `perfil/`, fora do Git.
       os testes do repositório usam nomes fictícios.
 - [x] Suíte: **87 testes OK**. Numa cópia sem `perfil/`: 87, com 2 pulados (calibração e
       casos pessoais de contratante).
-- [ ] Commit, juntar ao `main`.
+- [x] Commit no `feat/aderencia` (`cb07359`). Juntado ao `main` por fast-forward
+      (`e6af513` → `cb07359`, sem divergência). No `main`:
+      `python -m unittest discover -s tests -v` → **Ran 87 tests, OK**, sem pulados. O branch
+      `feat/aderencia` foi mantido.
+- [ ] Mais testes de utilidade com vagas novas, fora da calibração.
 
 ## Próximo
 
