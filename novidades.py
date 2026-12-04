@@ -9,6 +9,9 @@ A referência fica num JSON (padrão: estado_vagas.json), por fonte:
 
 Guardamos os IDs de TODAS as vagas lidas da fonte (não só as de Produto). Assim,
 se o filtro de Produto mudar, uma vaga antiga não passa a aparecer como "nova".
+
+Uma fonte que tinha vagas e de repente responde com zero NÃO atualiza a referência
+(ver VAZIA_SUSPEITA): o relatório avisa e a última lista válida é preservada.
 """
 
 import copy
@@ -23,6 +26,8 @@ INICIAL = "inicial"            # 1ª consulta bem-sucedida: salva referência, n
 COMPARADA = "comparada"        # comparada com a referência anterior
 PRESERVADA = "preservada"      # fonte falhou: referência anterior mantida intacta
 SEM_REFERENCIA = "sem_referencia"  # fonte falhou e ainda não havia referência
+VAZIA_SUSPEITA = "vazia_suspeita"  # respondeu com 0 vagas, mas a referência tinha vagas:
+                                   # provável instabilidade do board -> referência preservada
 
 
 class EstadoInvalido(Exception):
@@ -42,7 +47,8 @@ def carregar_estado(caminho):
     if not os.path.exists(caminho):
         return estado_vazio()
     try:
-        with open(caminho, encoding="utf-8") as f:
+        # utf-8-sig aceita o BOM que o PowerShell 5.1 grava ao editar o arquivo à mão.
+        with open(caminho, encoding="utf-8-sig") as f:
             estado = json.load(f)
     except (OSError, json.JSONDecodeError) as exc:
         raise EstadoInvalido(f"não consegui ler {caminho}: {exc}") from exc
@@ -104,6 +110,17 @@ def comparar(vagas, relatorio, estado, agora):
             continue
 
         ids_atuais = {str(v["id"]) for v in vagas if v["empresa"] == empresa}
+
+        # Zero vagas válidas numa fonte que tinha vagas: não confiamos. Se gravássemos
+        # essa lista vazia, na volta ao normal TODAS as vagas antigas pareceriam novas.
+        if not ids_atuais and anterior and anterior["ids"]:
+            situacao[token] = {
+                "tipo": VAZIA_SUSPEITA,
+                "desde": anterior["consultado_em"],
+                "novas_no_board": 0,
+                "vagas_na_referencia": len(anterior["ids"]),
+            }
+            continue  # novo_estado já contém a referência anterior intacta
 
         if anterior is None:
             tipo, desde, novos = INICIAL, None, set()

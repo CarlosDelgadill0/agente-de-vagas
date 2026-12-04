@@ -78,7 +78,14 @@ iFood e do Wellhub, a partir da fonte oficial de cada empresa no Greenhouse.
     - A gravação é atômica (arquivo temporário e depois `os.replace`).
     - O CSV é escrito antes da referência: se o CSV falhar (por exemplo, aberto no Excel),
       a referência não avança e as novas continuam aparecendo na próxima vez.
-15. **Vaga que sai e volta** com o mesmo ID **não** aparece como nova se estava na última
+15. **Retorno vazio suspeito:** se uma fonte responde sem erro, mas com 0 vagas válidas,
+    e a referência dela tinha vagas, o app mostra `[AVISO]`, **preserva a última lista
+    válida** e trata a fonte como problema (CSV INCOMPLETO, código de saída 1 ou 2). Sem
+    isso, a lista vazia viraria referência e, na volta ao normal, todas as vagas antigas
+    seriam anunciadas como novas. Uma fonte cuja referência já era vazia segue normal.
+    Limite conhecido: se a empresa de fato fechar todas as vagas, o aviso se repete a cada
+    execução até alguma vaga abrir (ou até você apagar a referência da fonte).
+16. **Vaga que sai e volta** com o mesmo ID **não** aparece como nova se estava na última
     consulta bem-sucedida. Se ficou fora dela, aparece como nova.
 
 ## Próximos passos possíveis

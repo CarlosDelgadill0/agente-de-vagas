@@ -132,6 +132,9 @@ def descrever_situacao(s, novas_produto):
                 f"{s['novas_no_board']} vagas novas no board, {novas_produto} de Produto")
     if s["tipo"] == novidades.PRESERVADA:
         return f"referência anterior preservada (consulta de {_data(s['desde'])})"
+    if s["tipo"] == novidades.VAZIA_SUSPEITA:
+        return (f"referência anterior preservada (consulta de {_data(s['desde'])}, "
+                f"{s['vagas_na_referencia']} vagas); resposta vazia ignorada")
     return "ainda sem referência; será criada na próxima consulta bem-sucedida"
 
 
@@ -144,20 +147,30 @@ def imprimir_relatorio(relatorio, vagas_finais, duplicadas, caminho, situacao,
     for r in relatorio:
         da_fonte = [v for v in vagas_finais if v["empresa"] == r["empresa"]]
         novas_produto = sum(1 for v in da_fonte if eh_nova(v, chaves_novas))
-        if r["ok"]:
+        s = situacao[r["token"]]
+        if s["tipo"] == novidades.VAZIA_SUSPEITA:
+            print(f"[AVISO] {r['empresa']} ({r['token']}): respondeu com 0 vagas válidas, "
+                  f"mas a última consulta válida tinha {s['vagas_na_referencia']}", file=out)
+        elif r["ok"]:
             extra = f", {r['incompletas']} ignoradas por dados incompletos" if r["incompletas"] else ""
             print(f"[OK]    {r['empresa']} ({r['token']}): {r['total']} vagas lidas, "
                   f"{len(da_fonte)} de Produto no CSV{extra}", file=out)
         else:
             print(f"[FALHA] {r['empresa']} ({r['token']}): {r['erro']}", file=out)
-        print(f"        {descrever_situacao(situacao[r['token']], novas_produto)}", file=out)
+        print(f"        {descrever_situacao(s, novas_produto)}", file=out)
     print(f"Duplicatas removidas (empresa+ID): {duplicadas}", file=out)
     print(f"CSV: {caminho} ({len(vagas_finais)} vagas)", file=out)
     print(f"Referência: {caminho_estado}", file=out)
-    falhas = [r for r in relatorio if not r["ok"]]
-    if falhas:
-        print(f"ATENÇÃO: {len(falhas)} de {len(relatorio)} fonte(s) falharam; "
-              "o CSV está INCOMPLETO.", file=out)
+    problemas = fontes_com_problema(relatorio, situacao)
+    if problemas:
+        print(f"ATENÇÃO: {len(problemas)} de {len(relatorio)} fonte(s) falharam ou vieram "
+              "vazias; o CSV está INCOMPLETO.", file=out)
+
+
+def fontes_com_problema(relatorio, situacao):
+    """Fontes que falharam OU responderam vazias sem motivo aparente."""
+    return [r for r in relatorio
+            if not r["ok"] or situacao[r["token"]]["tipo"] == novidades.VAZIA_SUSPEITA]
 
 
 def imprimir_novas(vagas_finais, situacao, chaves_novas, out=None):
@@ -208,10 +221,11 @@ def main(argv=None, buscar=buscar_json, agora=None):
                        chaves_novas, args.estado)
     imprimir_novas(finais, situacao, chaves_novas)
 
-    ok = sum(1 for r in relatorio if r["ok"])
+    # Resposta vazia suspeita conta como problema, igual a uma falha.
+    ok = len(relatorio) - len(fontes_com_problema(relatorio, situacao))
     if ok == len(relatorio):
         return 0
-    return 1 if ok else 2  # 1 = parcial, 2 = todas falharam, 3 = referência inválida
+    return 1 if ok else 2  # 1 = parcial, 2 = todas com problema, 3 = referência inválida
 
 
 if __name__ == "__main__":

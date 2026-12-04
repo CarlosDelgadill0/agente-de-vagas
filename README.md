@@ -38,6 +38,8 @@ lista separadamente as **vagas novas** desde a última consulta bem-sucedida.
   consulta **bem-sucedida dela**. O que não existia lá aparece como novo.
 - **Se uma fonte falhar:** a referência dela fica intocada, e a vaga nova aparece quando
   a fonte voltar a responder.
+- **Se uma fonte que tinha vagas responder com zero:** aparece um `[AVISO]`, a última
+  lista válida é preservada e, quando a fonte volta, nada antigo é anunciado como novo.
 - Para recomeçar do zero, apague ou renomeie `estado_vagas.json`. A próxima execução
   cria uma nova referência.
 
@@ -118,6 +120,51 @@ $LASTEXITCODE
 python -m unittest -v
 ```
 
+## Validar a etapa 3 (vagas novas)
+
+Rode na pasta do projeto, num PowerShell novo. Os passos 2 a 5 usam arquivos `teste_*`
+e não tocam na sua referência real (`estado_vagas.json`).
+
+1. Testes automáticos (esperado: `Ran 25 tests ... OK`):
+
+```powershell
+python -m unittest -v
+```
+
+2. Primeira consulta real (esperado: "referência inicial salva" nas duas fontes e
+   "nada a comparar"):
+
+```powershell
+python agente_vagas.py --estado teste_estado.json --saida teste_vagas.csv
+```
+
+3. Segunda consulta (esperado: "comparado com a consulta de ...", em geral 0 novas):
+
+```powershell
+python agente_vagas.py --estado teste_estado.json --saida teste_vagas.csv
+```
+
+4. Simular uma vaga nova. Este comando apaga **só do arquivo de teste** o ID da primeira
+   vaga de Produto do iFood. A próxima consulta deve listá-la em "Vagas novas de Produto
+   (1)", com `nova = sim` no CSV:
+
+```powershell
+$id = (Import-Csv teste_vagas.csv | Where-Object empresa -eq 'iFood' | Select-Object -First 1).id_vaga; $e = Get-Content teste_estado.json -Raw | ConvertFrom-Json; $e.fontes.ifoodcarreiras.ids = @($e.fontes.ifoodcarreiras.ids | Where-Object { $_ -ne $id }); $e | ConvertTo-Json -Depth 5 | Set-Content teste_estado.json -Encoding utf8
+```
+
+```powershell
+python agente_vagas.py --estado teste_estado.json --saida teste_vagas.csv
+```
+
+5. Limpar os arquivos de teste:
+
+```powershell
+Remove-Item teste_estado.json, teste_vagas.csv
+```
+
+O retorno vazio não dá para provocar contra a API real. Ele é coberto pelo teste
+`test_retorno_vazio_preserva_referencia_e_volta_sem_novas` (passo 1).
+
 ## Arquivos
 
 - `agente_vagas.py`: linha de comando, chamada à API, CSV e relatório.
@@ -126,3 +173,4 @@ python -m unittest -v
 - `tests/`: testes das regras, do fluxo completo e das vagas novas, com uma busca falsa.
 - `estado_vagas.json`: referência local, gerada na primeira execução e fora do Git.
 - `SPEC.md`: escopo e decisões.
+- `PROJETO.md`: etapas, o que falta e o próximo passo.

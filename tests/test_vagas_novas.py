@@ -95,6 +95,35 @@ class TestVagasNovas(BaseFluxo, unittest.TestCase):
         self.assertEqual(novas(linhas), [])  # 1ª consulta bem-sucedida do Wellhub = referência
         self.assertIn("referência inicial salva (2 vagas)", saida)
 
+    # 5) Retorno vazio: vagas -> zero -> mesmas vagas. Na volta, nada é anunciado como novo.
+    def test_retorno_vazio_preserva_referencia_e_volta_sem_novas(self):
+        self.rodar({"ifoodcarreiras": IFOOD_V2, "gympass": WELLHUB_V1}, agora=T1)
+
+        code, linhas, saida = self.rodar({"ifoodcarreiras": {"jobs": []}, "gympass": WELLHUB_V1},
+                                         agora=T2)
+        self.assertEqual(code, 1)  # resposta vazia suspeita conta como problema
+        self.assertIn("[AVISO] iFood (ifoodcarreiras): respondeu com 0 vagas válidas, "
+                      "mas a última consulta válida tinha 4", saida)
+        self.assertIn("resposta vazia ignorada", saida)
+        self.assertIn("o CSV está INCOMPLETO", saida)
+        self.assertEqual(novas(linhas), [])
+        ifood = self.ler_estado()["fontes"]["ifoodcarreiras"]
+        self.assertEqual(ifood["consultado_em"], T1)                   # não avançou
+        self.assertEqual(ifood["ids"], ["101", "103", "104", "105"])   # lista válida intacta
+
+        code, linhas, saida = self.rodar({"ifoodcarreiras": IFOOD_V2, "gympass": WELLHUB_V1},
+                                         agora=T3)
+        self.assertEqual(code, 0)
+        self.assertEqual(novas(linhas), [])  # nenhuma vaga antiga anunciada como nova
+        self.assertIn("comparado com a consulta de 2026-12-04 10:00: 0 vagas novas no board", saida)
+        self.assertNotIn("[AVISO]", saida)
+
+    def test_fonte_sem_vagas_desde_o_inicio_nao_gera_aviso(self):
+        self.rodar({"ifoodcarreiras": {"jobs": []}, "gympass": WELLHUB_V1}, agora=T1)
+        code, _, saida = self.rodar({"ifoodcarreiras": {"jobs": []}, "gympass": WELLHUB_V1}, agora=T2)
+        self.assertEqual(code, 0)
+        self.assertNotIn("[AVISO]", saida)
+
     def test_referencia_corrompida_para_sem_alterar_nada(self):
         with open(self.estado, "w", encoding="utf-8") as f:
             f.write("{isto não é json")
