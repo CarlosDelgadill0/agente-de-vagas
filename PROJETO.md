@@ -13,7 +13,7 @@ Registro de etapas, do que falta e do próximo passo. As decisões técnicas fic
 | 4 | Ampliar a cobertura: conector Lever, piloto CI&T | **concluída** (2026-12-04) | `main` · `d6c4e81` |
 | 5 | Priorizar por aderência: separar "é vaga de Produto" de "vale minha candidatura" | **concluída** (2026-12-04; teste de utilidade 3 adiado) | `main` · `cb07359`, `f25335e` |
 | 6 | Preparar para uso diário: resumo local com até 5 vagas para preparar | **concluída** (2026-12-04) | `main` · `16bbda4` |
-| 7 | Usar e refinar: fila de vagas numa tela local | **em andamento** (tela no main em 2026-12-04) | `main` · `3792633` |
+| 7 | Usar e refinar: fila de vagas numa tela local | **em andamento** (tela no main em 2026-12-04) | `main` · `3792633`, `6095bd4` |
 
 ## Etapa 4: situação
 
@@ -254,7 +254,8 @@ tela web local (nada dele tinha sido implementado; as regras foram reaproveitada
       no descarte; voltar para `A revisar` apaga o motivo e mantém a observação. 9 testes
       novos (152 no total). Validado numa pasta de teste: o painel aparece ao descartar, o
       cartão fica visível até salvar, e motivo e observação foram gravados.
-- [ ] Commit e junção ao main do motivo ao descartar (aguardando aprovação).
+- [x] Commit `6095bd4` no `feat/motivo-descarte` e junção ao main por fast-forward
+      (2026-12-04); 152 testes passando no main. O branch foi mantido.
 
 ## Etapa 7: anotações para refinar
 
@@ -265,7 +266,6 @@ tela web local (nada dele tinha sido implementado; as regras foram reaproveitada
 
 ## Próximo
 
-Etapa 7: aprovar o commit do motivo ao descartar no `feat/motivo-descarte` e usar a tela
-no dia a dia (`python servidor.py`). Depois, os outros itens de "Etapa 7: anotações para
+Etapa 7: usar a tela no dia a dia (`python servidor.py`), marcando só o que já foi feito. Depois, os outros itens de "Etapa 7: anotações para
 refinar" (multimercado e o teste de utilidade 3, adiado). Novas fontes (Ashby/Nubank,
 Gupy/Boticário) continuam na fila.
