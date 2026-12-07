@@ -53,6 +53,9 @@
   .descarte input { flex: 1; min-width: 200px; }
   .descarte input::placeholder { color: var(--suave); }
   .vazio { padding: 24px 16px; text-align: center; color: var(--suave); }
+  #fora { margin-top: 28px; border-top: 1px solid var(--borda); padding-top: 16px; }
+  #fora > summary { font-size: 15px; color: var(--texto); }
+  #fora > p { margin: 8px 0 16px; }
   a { color: var(--azul); }
 </style>
 </head>
@@ -68,6 +71,14 @@
   <div id="avisos"></div>
   <nav id="filtros" aria-label="Filtrar por status"></nav>
   <ol id="lista"></ol>
+  <details id="fora">
+    <summary id="fora-titulo">Fora do Brasil (0)</summary>
+    <p class="suave">Só vagas presenciais ou híbridas com todos os locais claramente no exterior.
+      Nada foi descartado: o status, o motivo e o histórico continuam valendo, e você pode marcar
+      daqui. Remoto sem país, remoto ligado a outro país, cidade desconhecida ou modalidade não
+      informada ficam na lista principal.</p>
+    <ol id="lista-fora"></ol>
+  </details>
   <p class="suave">"Aplicado" é uma marcação sua, feita depois de enviar a candidatura no site da empresa. Esta tela não envia nada.</p>
 </main>
 <script>
@@ -160,6 +171,7 @@ function itemDaVaga(v) {
     etiquetaSituacao(v));
   const url = linkSeguro(v.link);
   const empresa = el("div", {class: "suave"}, v.empresa,
+    v.localidade ? " · " + v.localidade : "",
     v.modalidade ? " · " + v.modalidade : "", " · ",
     url ? el("a", {href: url, target: "_blank", rel: "noopener noreferrer"}, "abrir vaga oficial") : "link indisponível");
   const sel = el("select", {"aria-label": "Status da vaga"});
@@ -254,8 +266,18 @@ function mostrar(erro) {
   const lista = document.getElementById("lista");
   lista.replaceChildren();
   const vagas = dados.vagas.filter(v => filtro === "Todas" || v.status === filtro);
-  if (!vagas.length) lista.append(el("li", {class: "vazio"}, "Nenhuma vaga com status “" + filtro + "”."));
-  for (const v of vagas) lista.append(itemDaVaga(v));
+  // Recolhe só o que a regra do servidor marcou como claramente fora do Brasil.
+  const principais = vagas.filter(v => v.grupo_local !== "fora_do_brasil");
+  const fora = vagas.filter(v => v.grupo_local === "fora_do_brasil");
+  if (!principais.length) lista.append(el("li", {class: "vazio"},
+    fora.length ? "Nenhuma vaga com status “" + filtro + "” na lista principal."
+                : "Nenhuma vaga com status “" + filtro + "”."));
+  for (const v of principais) lista.append(itemDaVaga(v));
+  // A seção fica sempre visível com a contagem; aberta ou fechada como a pessoa deixou.
+  document.getElementById("fora-titulo").textContent = "Fora do Brasil (" + fora.length + ")";
+  const listaFora = document.getElementById("lista-fora");
+  listaFora.replaceChildren();
+  for (const v of fora) listaFora.append(itemDaVaga(v));
 }
 
 document.getElementById("atualizar").addEventListener("click", async (ev) => {

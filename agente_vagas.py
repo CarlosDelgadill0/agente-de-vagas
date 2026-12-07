@@ -39,6 +39,8 @@ FONTES = [
     Fonte("QuintoAndar", "greenhouse", "quintoandar", chave="greenhouse:quintoandar"),
     Fonte("EBANX", "greenhouse", "ebanx", chave="greenhouse:ebanx"),
     Fonte("Jusbrasil", "greenhouse", "jusbrasil", chave="greenhouse:jusbrasil"),
+    Fonte("Jeeves", "lever", "tryjeeves", chave="lever:tryjeeves"),
+    Fonte("Airwallex", "ashby", "airwallex", chave="ashby:airwallex"),
 ]
 
 COLUNAS = ["nova", "empresa", "id_vaga", "cargo", "localidade", "remoto_explicito", "link",
@@ -264,7 +266,7 @@ def executar(caminho_estado, caminho_csv, criterios=None, buscar=buscar_fonte, f
 
 def main(argv=None, buscar=buscar_fonte, agora=None, fontes=None):
     """fontes: lista de Fonte (padrão: FONTES). Os testes passam respostas locais em buscar."""
-    p = argparse.ArgumentParser(description="Gera CSV de vagas de Produto (iFood, Wellhub, CI&T, Nubank, VTEX, QuintoAndar, EBANX, Jusbrasil) via APIs públicas.")
+    p = argparse.ArgumentParser(description="Gera CSV de vagas de Produto (iFood, Wellhub, CI&T, Nubank, VTEX, QuintoAndar, EBANX, Jusbrasil, Jeeves, Airwallex) via APIs públicas.")
     p.add_argument("--saida", default="vagas_produto.csv", help="caminho do CSV (padrão: vagas_produto.csv)")
     p.add_argument("--estado", default="estado_vagas.json",
                    help="arquivo de referência para detectar vagas novas (padrão: estado_vagas.json)")

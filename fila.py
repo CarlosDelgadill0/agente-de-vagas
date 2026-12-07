@@ -17,6 +17,7 @@ import csv
 import json
 import os
 
+import localizacao
 import novidades
 from aderencia import SIM
 from resumo import _curto, _pendencia_curta
@@ -235,8 +236,10 @@ def marcar(fila, k, status, observacao, agora, motivo=None):
 
 def listar(fila):
     """Vagas visíveis (sem as vetadas): as que apareceram na última busca na ordem de
-    preparo; depois as que não apareceram. Cada item leva a sua chave."""
-    itens = [dict(v, chave=k) for k, v in fila["vagas"].items() if not v.get("vetada")]
+    preparo; depois as que não apareceram. Cada item leva a sua chave e o grupo de
+    localização (calculado aqui, nunca gravado; só organiza a tela)."""
+    itens = [dict(v, chave=k, grupo_local=localizacao.grupo(v.get("localidade"), v.get("modalidade")))
+             for k, v in fila["vagas"].items() if not v.get("vetada")]
     itens.sort(key=lambda v: (v["situacao_busca"] != PRESENTE, v.get("ordem") or 10**6, v["chave"]))
     return itens
 

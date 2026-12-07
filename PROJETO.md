@@ -14,7 +14,7 @@ Registro de etapas, do que falta e do próximo passo. As decisões técnicas fic
 | 5 | Priorizar por aderência: separar "é vaga de Produto" de "vale minha candidatura" | **concluída** (2026-12-04; teste de utilidade 3 cancelado) | `main` · `cb07359`, `f25335e` |
 | 6 | Preparar para uso diário: resumo local com até 5 vagas para preparar | **concluída** (2026-12-04) | `main` · `16bbda4` |
 | 7 | Usar e refinar: fila de vagas numa tela local | **concluída** (2026-12-04) | `main` · `3792633`, `6095bd4` |
-| 8 | Aumentar a cobertura de vagas, começando pelo Nubank | **em andamento** (8A concluída; pesquisa 8B concluída; VTEX e QuintoAndar cadastrados; EBANX e Jusbrasil cadastrados) | `main` · `59e494e` (8A), `1c7e172` (8B + VTEX/QuintoAndar), `bc76c65` (EBANX/Jusbrasil) |
+| 8 | Aumentar a cobertura de vagas, começando pelo Nubank | **em andamento** (8A concluída; pesquisa 8B concluída; VTEX e QuintoAndar cadastrados; EBANX e Jusbrasil cadastrados; Jeeves, Airwallex e seção "Fora do Brasil" em `feat/jeeves-airwallex-fora`, aguardando revisão) | `main` · `59e494e` (8A), `1c7e172` (8B + VTEX/QuintoAndar), `bc76c65` (EBANX/Jusbrasil) |
 
 ## Etapa 4: situação
 
@@ -135,7 +135,8 @@ Gupy (Boticário) exige um token da conta da empresa, então não começamos por
 
 ## Etapa 5: situação
 
-**Etapa 5: priorizar por aderência (em andamento).** A regra v1 foi substituída pela v2
+**Etapa 5: priorizar por aderência (concluída em 2026-12-04; teste de utilidade 3
+cancelado, como na tabela).** A regra v1 foi substituída pela v2
 depois do Teste 1, que coincidiu na ordem (3 de 3) mas divergiu nos motivos. A v2 separa
 duas perguntas: "vale candidatar?" (descarta só por limite confirmado pela pessoa ou por
 núcleo do trabalho muito distante; o que não está claro fica "a confirmar") e "qual
@@ -349,9 +350,27 @@ testes OK no main depois do merge)**
   (sem API pública documentada confirmada; sem scraping). Melhoria futura anotada:
   adicionar à fila uma vaga pelo link oficial.
 
+**Jeeves, Airwallex e seção "Fora do Brasil" (2026-12-07, branch `feat/jeeves-airwallex-fora`)**
+- Cadastro: Jeeves (`lever:tryjeeves`) e Airwallex (`ashby:airwallex`), duas linhas em
+  `FONTES`. Filtros, ranking, vetos, status, histórico e CSV sem mudança.
+- Tela: seção recolhida "Fora do Brasil (N)", sempre visível com a contagem. Só recolhe
+  presencial ou híbrido com todos os locais claramente no exterior. Remoto fora do Brasil
+  fica "a confirmar" nesta versão (os campos atuais não provam restrição de país). O
+  cartão passa a mostrar a localidade. Regra em `localizacao.py`, calculada na hora de
+  mostrar e nunca gravada (SPEC, decisões 61 e 62).
+- 189 testes OK (14 novos), inclusive "remoto apenas nos EUA", "Buenos Aires, Remote",
+  local misto com Brasil e cidade desconhecida.
+- Execução real com cópias temporárias, duas vezes, fila real intacta (hash conferido);
+  nenhuma vaga marcada como nova, nenhuma duplicada:
+  - Jeeves, 13 adicionais: local no Brasil 2, remoto confirmado para o Brasil 1, a
+    confirmar 6, recolhidas 4.
+  - Airwallex, 20 adicionais: local no Brasil 1, a confirmar 1, recolhidas 18.
+  - Fila inteira (cópia): 29 na lista principal e 25 recolhidas (Airwallex 18, Jeeves 4,
+    Nubank 2, EBANX 1).
+- Tela conferida na porta 8766 com as cópias: seção fechada com a contagem, e uma vaga
+  recolhida marcada como Descartado salvou normalmente.
+
 ## Próximo
 
-A pessoa reabre a tela pelo atalho e clica em "Atualizar" na fila real (EBANX e
-Jusbrasil entram como referência inicial). Próxima entrega: Jeeves e Airwallex, junto
-com uma seção recolhida "Fora do Brasil" na tela (só vagas claramente fora, sem descartar
-nem apagar histórico; falta de informação nunca esconde uma vaga).
+Revisar e fazer o commit de Jeeves, Airwallex e da seção "Fora do Brasil". Depois, a
+pessoa reabre a tela pelo atalho e clica em "Atualizar" na fila real.

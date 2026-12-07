@@ -17,6 +17,8 @@ de login, credencial da empresa, contornar bloqueio, LinkedIn ou Glassdoor.
 | Grupo QuintoAndar | https://job-boards.greenhouse.io/quintoandar | Greenhouse | API pública do Job Board (etapa 8, depois da 8B) |
 | EBANX | https://job-boards.greenhouse.io/ebanx | Greenhouse | API pública do Job Board (etapa 8, descoberta por cargo) |
 | Jusbrasil | https://job-boards.greenhouse.io/jusbrasil | Greenhouse | API pública do Job Board (etapa 8, descoberta por cargo) |
+| Jeeves | https://jobs.lever.co/tryjeeves | Lever | API pública de postings (etapa 8, descoberta por cargo) |
+| Airwallex | https://jobs.ashbyhq.com/airwallex | Ashby | API pública de publicação de vagas (etapa 8, descoberta por cargo) |
 
 ## Monitoramento pelo portal oficial
 
@@ -65,7 +67,7 @@ Ashby, se houver vagas com localização compatível).
 Busca pública por cargo (PM Sênior, Staff/Principal, GPM, Lead, Head de Produto), validada
 na API oficial. EBANX e Jusbrasil foram cadastrados. Ficaram para a próxima entrega:
 Jeeves (Lever, `tryjeeves`) e Airwallex (Ashby, `airwallex`), porque a maior parte das
-vagas de Produto deles é fora do Brasil; antes, a tela precisa de uma forma de recolher
-vagas claramente fora do Brasil sem descartá-las (falta de informação nunca esconde vaga).
+vagas de Produto deles é fora do Brasil; elas entraram depois, junto com a seção recolhida
+"Fora do Brasil" da tela (falta de informação nunca esconde vaga).
 LatamCent (Ashby, `latamcent`) tem um PM remoto que inclui o Brasil, mas abaixo do nível
 de foco.

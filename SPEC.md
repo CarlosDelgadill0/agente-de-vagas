@@ -3,7 +3,7 @@
 ## Objetivo
 
 Gerar, pelo terminal no Windows, um CSV com as vagas abertas de **gestão de Produto** do
-iFood, do Wellhub, da CI&T, do Nubank, da VTEX, do QuintoAndar, da EBANX e do Jusbrasil, a partir da fonte oficial de cada empresa (Greenhouse,
+iFood, do Wellhub, da CI&T, do Nubank, da VTEX, do QuintoAndar, da EBANX, do Jusbrasil, da Jeeves e da Airwallex, a partir da fonte oficial de cada empresa (Greenhouse,
 Lever e Ashby).
 
 ## Escopo
@@ -12,12 +12,12 @@ Lever e Ashby).
 - Fontes Greenhouse: boards `ifoodcarreiras` (iFood) e `gympass` (Wellhub).
   Endpoint: `GET https://boards-api.greenhouse.io/v1/boards/{token}/jobs?content=true`
   (público, só leitura; desde a v0.4 traz a descrição na mesma consulta).
-- Fonte Lever (v0.3): `ciandt` (CI&T).
+- Fontes Lever: `ciandt` (CI&T, v0.3) e `tryjeeves` (Jeeves, etapa 8).
   Endpoint: `GET https://api.lever.co/v0/postings/ciandt?mode=json` (público, só leitura).
 - Fontes Greenhouse da etapa 8: `vtex` (VTEX), `quintoandar` (QuintoAndar), `ebanx` (EBANX) e
   `jusbrasil` (Jusbrasil), no mesmo
   endpoint do Greenhouse acima.
-- Fonte Ashby (v0.8): `nubank` (Nubank).
+- Fontes Ashby: `nubank` (Nubank, v0.8) e `airwallex` (Airwallex, etapa 8).
   Endpoint: `GET https://api.ashbyhq.com/posting-api/job-board/nubank` (público, só leitura).
 - Saída: CSV completo com
   `nova, empresa, id_vaga, cargo, localidade, remoto_explicito, link, modalidade`.
@@ -37,7 +37,7 @@ Lever e Ashby).
 - Scraping do LinkedIn ou de qualquer HTML.
 - Hospedagem, login, acesso de outros computadores, agendamento, banco de dados,
   notificações. A única interface é a tela local da v0.7.
-- Outras fontes além das oito acima (Gupy/Boticário fica na fila: a Gupy exige token da
+- Outras fontes além das dez acima (Gupy/Boticário fica na fila: a Gupy exige token da
   conta da empresa; o resto do mapa da etapa 8B, em FONTES.md, não foi integrado).
 - Filtro por país ou localidade.
 - Envio de candidaturas.
@@ -340,6 +340,24 @@ Lever e Ashby).
 60. **Monitoramento pelo portal oficial** (Amazon, Google, Meta, Apple, Netflix): sem API
     pública documentada confirmada, a pessoa consulta o portal; o app não lê essas páginas
     (sem scraping nem endpoints internos). Lista em FONTES.md.
+61. **Jeeves e Airwallex** entram como as outras (chaves `lever:tryjeeves` e
+    `ashby:airwallex`, regras da decisão 57). Como a maior parte das vagas de Produto
+    delas é fora do Brasil, entram junto com a seção recolhida da decisão 62.
+62. **Seção recolhida "Fora do Brasil"** na tela (`localizacao.py`). Cada vaga ganha um
+    grupo, calculado na hora de mostrar e nunca gravado: local no Brasil, remoto
+    confirmado para o Brasil, a confirmar ou fora do Brasil.
+    - Só vai para a seção recolhida o que é claramente incompatível: presencial ou
+      híbrido declarado, com todos os locais reconhecidos como exterior.
+    - Remoto fora do Brasil nunca é recolhido nesta versão: localidade e modalidade não
+      dizem com segurança se a contratação se restringe a um país, e uma lista de
+      cidades ou países, sozinha, não prova restrição. Fica "a confirmar".
+    - Cidade desconhecida, modalidade não declarada, local vazio ou local misto com o
+      Brasil ficam na lista principal. Um falso "Brasil" só deixa a vaga visível; um
+      falso "exterior" a esconderia, por isso a lista do exterior só tem nomes inequívocos.
+    - A seção fica sempre visível com a contagem e começa fechada. Dentro dela, status,
+      motivo e observação funcionam igual. Nada é descartado; status, motivos, histórico,
+      vetos, ordem de preparo, contagens por status e CSV não mudam.
+    - O cartão passa a mostrar a localidade ao lado da modalidade.
 
 ## Próximos passos possíveis
 

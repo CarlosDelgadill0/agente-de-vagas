@@ -1,13 +1,13 @@
 # Agente de Vagas (protótipo)
 
-Lê as vagas públicas de oito empresas e gera um CSV com as vagas de Produto:
+Lê as vagas públicas de dez empresas e gera um CSV com as vagas de Produto:
 
 - **iFood** (`ifoodcarreiras`), **Wellhub** (`gympass`), **VTEX** (`vtex`) e
   **QuintoAndar** (`quintoandar`), **EBANX** (`ebanx`) e **Jusbrasil** (`jusbrasil`), pela
   [API de leitura do Greenhouse Job Board](https://docs.greenhouse.io/job-board);
-- **CI&T** (`ciandt`), pela
+- **CI&T** (`ciandt`) e **Jeeves** (`tryjeeves`), pela
   [API pública de postings do Lever](https://github.com/lever/postings-api#get-a-list-of-job-postings);
-- **Nubank** (`nubank`), pela
+- **Nubank** (`nubank`) e **Airwallex** (`airwallex`), pela
   [API pública de publicação de vagas do Ashby](https://developers.ashbyhq.com/docs/public-job-posting-api).
 
 Para incluir outra empresa que use uma dessas plataformas, basta uma linha em `FONTES`
@@ -149,6 +149,11 @@ desligar: Ctrl+C no terminal. Fechar a aba não perde nada.
   busca apaga uma marcação. Vaga que some fica com o aviso "não apareceu na última busca";
   fonte que falha deixa o aviso "fonte falhou na última busca". Nada é dado como fechado.
 - Vagas vetadas ficam fora da fila.
+- Cada cartão mostra a localidade e a modalidade. Vagas **claramente** fora do Brasil
+  (presencial ou híbrido com todos os locais no exterior) ficam numa seção recolhida no
+  fim, **"Fora do Brasil (N)"**, que abre com um clique. Nada é descartado: status, motivo
+  e observação funcionam igual lá dentro. Remoto sem país, remoto ligado a outro país,
+  cidade desconhecida e modalidade não informada ficam na lista principal.
 - Na primeira abertura, a fila é montada com as vagas elegíveis do `vagas_produto.csv` já
   coletado (com `--criterios`), todas como `A revisar`.
 - O `vagas_produto.csv` continua sendo gravado a cada busca, só como exportação.
@@ -320,13 +325,14 @@ Remove-Item teste_estado.json, teste_vagas.csv
 - `Fila de Vagas.cmd`: abre a tela com dois cliques (sem terminal).
 - `web/index.html`: a tela (HTML, CSS e JavaScript num arquivo, sem nada externo).
 - `fila.py`: regras da fila (juntar a busca com suas marcações, marcar, gravar).
+- `localizacao.py`: grupo de localização de cada vaga, só para organizar a tela.
 - `fila_status.json`: suas marcações (fora do Git).
 - `resumo.py`: monta o resumo diário (`--resumo`) a partir do que o app já calculou.
 - `resumo_vagas.md`: o resumo gerado (fora do Git).
 - `criterios.exemplo.json`: formato dos critérios, com dados fictícios.
 - `perfil/` (fora do Git): critérios pessoais e cópias fixas de calibração.
 - `novidades.py`: referência por fonte e comparação para detectar vagas novas.
-- `tests/`: testes das regras, do fluxo completo, das vagas novas, do Lever, do Ashby, de VTEX, QuintoAndar, EBANX e Jusbrasil, da
+- `tests/`: testes das regras, do fluxo completo, das vagas novas, do Lever, do Ashby, de VTEX, QuintoAndar, EBANX, Jusbrasil, Jeeves e Airwallex, da localização, da
   aderência, do resumo, da fila e da tela (dados fictícios), com uma busca falsa. `tests/dados/` tem as respostas fixas e o gabarito "antes".
 - `estado_vagas.json`: referência local, gerada na primeira execução e fora do Git.
 - `SPEC.md`: escopo e decisões.
