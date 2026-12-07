@@ -37,8 +37,8 @@ Lever e Ashby).
 - Scraping do LinkedIn ou de qualquer HTML.
 - Hospedagem, login, acesso de outros computadores, agendamento, banco de dados,
   notificações. A única interface é a tela local da v0.7.
-- Outras fontes além das dez acima (Gupy/Boticário fica na fila: a Gupy exige token da
-  conta da empresa; o resto do mapa da etapa 8B, em FONTES.md, não foi integrado).
+- Fontes fora de `agente_vagas.FONTES` (lista e motivos em FONTES.md). Gupy, InHire,
+  Workday e afins ficam de fora: sem acesso público documentado.
 - Filtro por país ou localidade.
 - Envio de candidaturas.
 - IA ou qualquer API externa para ler a vaga ou o perfil: a aderência usa palavras-chave.
@@ -378,6 +378,24 @@ Lever e Ashby).
       vindo só do motor (detecção de vagas novas não muda). Se a coleta vier vetada, a
       vaga fica guardada com a marcação e escondida, como as outras vetadas. URLs
       diferentes nunca são tratadas como a mesma vaga.
+
+64. **Descoberta ampla e conector SmartRecruiters** (2026-12-07). Detalhes em FONTES.md.
+    - 23 quadros novos em Greenhouse, Lever e Ashby (uma linha cada) e 4 no
+      SmartRecruiters (Serasa Experian, Itaú Unibanco, Bosch, Wise). Chave
+      `plataforma:slug`; primeira consulta é referência inicial, como na decisão 57.
+    - Só entram quadros oficiais: o nome do quadro e o texto das vagas citam a empresa.
+      Agregadores (quem publica para terceiros) e contratantes vetadas ficam fora.
+    - SmartRecruiters: `GET https://api.smartrecruiters.com/v1/companies/{id}/postings`
+      (Posting API pública, sem chave), com `country=br`: a fonte consulta só vagas no
+      Brasil; nada é escondido depois. Paginado (100 por página, até 20 páginas; acima
+      disso a fonte falha, avisada). Uma página que falha derruba a fonte inteira, que
+      fica "falhou" e preserva o histórico. Link: `jobs.smartrecruiters.com/{id}/{vaga}`.
+    - A lista do SmartRecruiters não traz descrição; não há chamada por vaga. A força
+      fica "a confirmar" ("descrição não veio"), como em qualquer fonte sem descrição.
+      `remote`/`hybrid` verdadeiros viram remoto/híbrido; falsos não provam presencial,
+      então a modalidade fica não declarada.
+    - `agente_vagas.buscar_fonte` usa a função `buscar` do conector, se houver (só o
+      SmartRecruiters tem); as outras plataformas continuam numa consulta só.
 
 ## Próximos passos possíveis
 

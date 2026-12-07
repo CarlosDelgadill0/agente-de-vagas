@@ -19,6 +19,81 @@ de login, credencial da empresa, contornar bloqueio, LinkedIn ou Glassdoor.
 | Jusbrasil | https://job-boards.greenhouse.io/jusbrasil | Greenhouse | API pública do Job Board (etapa 8, descoberta por cargo) |
 | Jeeves | https://jobs.lever.co/tryjeeves | Lever | API pública de postings (etapa 8, descoberta por cargo) |
 | Airwallex | https://jobs.ashbyhq.com/airwallex | Ashby | API pública de publicação de vagas (etapa 8, descoberta por cargo) |
+| Clara | https://job-boards.greenhouse.io/clara | Greenhouse | API pública do Job Board (descoberta ampla) |
+| BTG Pactual | https://carreiras.btgpactual.com/ (quadro Greenhouse `btgpactual`) | Greenhouse | API pública do Job Board (descoberta ampla) |
+| Agibank | https://job-boards.greenhouse.io/agibank | Greenhouse | API pública do Job Board (descoberta ampla) |
+| C6 Bank | https://job-boards.greenhouse.io/c6bank | Greenhouse | API pública do Job Board (descoberta ampla) |
+| XP Inc. | https://job-boards.greenhouse.io/xpinc | Greenhouse | API pública do Job Board (descoberta ampla) |
+| Inter | https://boards.greenhouse.io/inter | Greenhouse | API pública do Job Board (descoberta ampla) |
+| Stone | https://job-boards.greenhouse.io/stone | Greenhouse | API pública do Job Board (descoberta ampla) |
+| Banco PAN | https://job-boards.greenhouse.io/bancopan | Greenhouse | API pública do Job Board (descoberta ampla) |
+| Hotmart | https://job-boards.eu.greenhouse.io/hotmartcareersbr | Greenhouse | API pública do Job Board (descoberta ampla) |
+| Wildlife Studios | https://job-boards.greenhouse.io/wildlifestudios | Greenhouse | API pública do Job Board (descoberta ampla) |
+| Blip | https://job-boards.greenhouse.io/blip-global | Greenhouse | API pública do Job Board (descoberta ampla) |
+| RD Station | https://job-boards.greenhouse.io/rdstation | Greenhouse | API pública do Job Board (descoberta ampla) |
+| Arco Educação | https://job-boards.greenhouse.io/arcoeducacao | Greenhouse | API pública do Job Board (descoberta ampla) |
+| Mobiauto | https://job-boards.greenhouse.io/mobiauto | Greenhouse | API pública do Job Board (descoberta ampla) |
+| ília | https://job-boards.greenhouse.io/ilia | Greenhouse | API pública do Job Board (descoberta ampla) |
+| Platform Science | https://job-boards.greenhouse.io/platformscience | Greenhouse | API pública do Job Board (descoberta ampla) |
+| Arena.im | https://job-boards.greenhouse.io/arenaim | Greenhouse | API pública do Job Board (descoberta ampla) |
+| Airbnb | https://careers.airbnb.com/ (quadro Greenhouse `airbnb`) | Greenhouse | API pública do Job Board (descoberta ampla) |
+| Flash | https://jobs.lever.co/flashapp | Lever | API pública de postings (descoberta ampla) |
+| Swile | https://jobs.lever.co/swile | Lever | API pública de postings (descoberta ampla) |
+| Neon | https://jobs.lever.co/neon | Lever | API pública de postings (descoberta ampla) |
+| Decolar | https://jobs.lever.co/despegar | Lever | API pública de postings (descoberta ampla) |
+| Belvo | https://jobs.ashbyhq.com/belvo | Ashby | API pública de publicação de vagas (descoberta ampla) |
+| Serasa Experian | https://jobs.smartrecruiters.com/Experian | SmartRecruiters | Posting API pública, só vagas no Brasil (descoberta ampla) |
+| Itaú Unibanco | https://jobs.smartrecruiters.com/ItauUnibanco (citado em carreiras.itau.com.br) | SmartRecruiters | Posting API pública, só vagas no Brasil (descoberta ampla) |
+| Bosch | https://jobs.smartrecruiters.com/BoschGroup | SmartRecruiters | Posting API pública, só vagas no Brasil (descoberta ampla) |
+| Wise | https://jobs.smartrecruiters.com/Wise | SmartRecruiters | Posting API pública, só vagas no Brasil (descoberta ampla) |
+
+## Descoberta ampla (2026-12-07)
+
+Estratégia revista com a pessoa: um conector serve a muitas empresas, e o trabalho está em
+descobrir quais empresas usam cada sistema. Sem scraping, sem endpoints internos, sem
+credencial. O perfil não sai do computador: a aderência roda localmente.
+
+**Como foi feita**
+- **Por segmento:** ~280 empresas de polos de tecnologia (marketplace, e-commerce e
+  delivery; fintech e pagamentos; SaaS B2B; big tech, mídia e games; e indústria, energia,
+  agro e bancos com área de tecnologia). Nomes prováveis testados nas APIs públicas de
+  Greenhouse, Lever, Ashby, SmartRecruiters e Workable: 4.615 consultas, 106 quadros.
+- **Por cargo:** busca pública por "Product Manager", "Gerente de Produto", "Product
+  Owner", "Senior/Staff/Group PM", "Head/Lead" e temas (marketplace, checkout, pagamentos)
+  nos domínios desses sistemas. O link de cada resultado revela o sistema e o quadro.
+- **Conferência de cada quadro:** o nome do quadro e o texto das vagas precisam citar a
+  empresa (muitos sites de carreira recusam acesso automático; nada foi contornado).
+- **Contagem:** com o filtro de Produto do app (sem Project Manager) e a regra de
+  localização; "Produto no Brasil" separado de "remoto sem país" e de "fora do Brasil".
+
+**Sistemas**
+- SmartRecruiters: Posting API pública documentada
+  (https://developers.smartrecruiters.com/docs/posting-api). Ganhou conector (só vagas com
+  país Brasil, paginado; a lista não traz descrição, então a força fica "a confirmar").
+- Workable: endpoint público documentado, mas nenhum quadro útil encontrado. Sem conector.
+- Recruitee: a documentação passa a exigir token da empresa (prazo em 2027). Fora.
+- Gupy, InHire, Workday e afins: continuam fora (sem acesso público documentado).
+
+**Cadastradas (27):** ver "No app". Na validação (2026-12-07), com vagas de Produto no
+Brasil: Serasa Experian 9, Clara 7, Bosch 4, BTG Pactual 3, Agibank 2, C6 Bank 2, XP 2,
+ília 1, Platform Science 1, Arena.im 1, Airbnb 1, Wise 1. As demais entraram sem vaga de
+Produto no Brasil hoje (Inter, Stone, Banco PAN, Hotmart, Wildlife, Blip, RD Station,
+Arco, Mobiauto, Flash, Swile, Neon, Decolar, Belvo, Itaú), por serem polos de tecnologia
+no Brasil; as da Decolar e da Swile hoje ficam na seção "Fora do Brasil".
+
+**Encontradas e não cadastradas**
+| Quadro | Motivo |
+|---|---|
+| Jobgether (Lever `jobgether`) | agregador que publica para empresas parceiras; contratante não fica claro |
+| AB InBev/BEES (Greenhouse `bees`) | contratante vetada |
+| Axon, Stripe, Adyen, Coinbase, Binance, Datadog, Spotify, Ebury, Payoneer, Epic Games, MongoDB, Elastic e outras globais | quase todas as vagas de Produto fora do Brasil ou remotas sem país; muito ruído para pouca vaga no Brasil |
+| Valtech, Topsort, CharterUP, Launch Potato, Teachable, B Lab | sem vaga de Produto no Brasil ou quadro com poucas vagas fora do foco |
+| Accor (SmartRecruiters) | 156 vagas no Brasil, nenhuma de Produto e fora do polo de tecnologia |
+| Workable: `amazon`, `shopee`, `mercadolibre`, `luizalabs` | contas sem vagas; não são os portais oficiais dessas empresas |
+
+**Indústria e outros setores:** Vale, Gerdau, Suzano, Embraer, WEG, Raízen, Natura,
+Nestlé e outras grandes foram testadas e não têm quadro nesses sistemas abertos (a
+maioria usa Workday, SuccessFactors ou Gupy). Bosch e Itaú entraram pelo SmartRecruiters.
 
 ## Monitoramento pelo portal oficial
 
@@ -68,7 +143,7 @@ existente*, *exige conector novo autorizado* ou *monitoramento pelo portal*.
 | Uber | monitoramento pelo portal | https://www.uber.com/careers/ | não identificado | não encontramos quadro oficial compatível; a página recusou o acesso automático (HTTP 406), não contornado |
 | 99 | monitoramento pelo portal | https://careers.didiglobal.com/ (indicado pela página "quem somos" da 99) | portal próprio da DiDi | API pública documentada |
 | Luizalabs/Magalu | monitoramento pelo portal | https://carreiras.magazineluiza.com.br/ | 99jobs | API pública documentada |
-| Itaú | exige conector novo autorizado | https://carreiras.itau.com.br/ (vagas em `vemproitau.gupy.io`) | Gupy | a API da Gupy exige token da conta da empresa |
+| Itaú | exige conector novo autorizado (Gupy); parte no app desde a descoberta ampla | https://carreiras.itau.com.br/ (vagas em `vemproitau.gupy.io` e no SmartRecruiters `ItauUnibanco`) | Gupy e SmartRecruiters | as vagas do SmartRecruiters entraram no app; as da Gupy exigem token da conta da empresa |
 | Grupo Boticário | exige conector novo autorizado | https://www.grupoboticario.com.br/carreiras/ (vagas em `grupoboticario.gupy.io`) | Gupy | a API da Gupy exige token da conta da empresa |
 | Alelo | monitoramento pelo portal (era "exige conector novo autorizado"; ver análise do InHire) | https://www.alelo.com.br/trabalhe-conosco (vagas em `alelo.inhire.app`) | InHire | acesso público documentado (não encontrado) |
 | PicPay | monitoramento pelo portal | https://picpay.com/carreiras (leva ao Oracle Recruiting Cloud) | Oracle | API pública documentada |

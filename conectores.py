@@ -15,6 +15,9 @@ APIs oficiais, públicas e só de leitura (sem credenciais):
               https://github.com/lever/postings-api#get-a-list-of-job-postings
   Ashby:      GET https://api.ashbyhq.com/posting-api/job-board/{slug}
               https://developers.ashbyhq.com/docs/public-job-posting-api
+  SmartRecruiters: GET https://api.smartrecruiters.com/v1/companies/{id}/postings?country=br
+              https://developers.smartrecruiters.com/docs/posting-api
+              (só vagas publicadas e públicas; paginada; a lista não traz a descrição)
 
 Empresa nova numa plataforma que já tem conector = só uma linha em agente_vagas.FONTES.
 """
@@ -27,7 +30,7 @@ from html.parser import HTMLParser
 @dataclass(frozen=True)
 class Fonte:
     empresa: str     # nome exibido no CSV e no relatório
-    plataforma: str  # "greenhouse", "lever" ou "ashby"
+    plataforma: str  # "greenhouse", "lever", "ashby" ou "smartrecruiters"
     slug: str        # identificador da empresa na plataforma
     chave: str       # chave da fonte na referência (estado_vagas.json) e no relatório
 
@@ -193,6 +196,62 @@ def ler_ashby(dados, empresa):
     return vagas, len(jobs), incompletas
 
 
+# SmartRecruiters: a lista vem em páginas de até 100. Só as vagas com país Brasil
+# (country=br): a consulta da fonte é restrita ao Brasil, nada é escondido depois.
+# Sem chamada por vaga: a lista não traz a descrição, então a força fica "a confirmar".
+SR_POR_PAGINA = 100
+SR_MAX_PAGINAS = 20  # 2.000 vagas no Brasil por empresa; acima disso a fonte falha (avisada)
+
+
+def buscar_smartrecruiters(fonte, buscar_json):
+    """Junta todas as páginas numa resposta só. Uma página que falha derruba a fonte inteira
+    (como as outras: a fonte fica "falhou" e nada é dado como fechado)."""
+    vagas, offset = [], 0
+    for _ in range(SR_MAX_PAGINAS):
+        pagina = buscar_json(f"{fonte.url}&limit={SR_POR_PAGINA}&offset={offset}")
+        if not isinstance(pagina, dict) or not isinstance(pagina.get("content"), list):
+            raise ValueError("resposta sem a lista 'content' do SmartRecruiters (formato inesperado)")
+        vagas += pagina["content"]
+        offset += SR_POR_PAGINA
+        total = pagina.get("totalFound")
+        if not pagina["content"] or not isinstance(total, int) or offset >= total:
+            return {"content": vagas, "totalFound": total}
+    raise ValueError(f"mais de {SR_MAX_PAGINAS * SR_POR_PAGINA} vagas no Brasil: consulta interrompida")
+
+
+MODALIDADE_SR = {"remote": "remoto", "hybrid": "híbrido"}  # só o que a fonte declara
+
+
+def ler_smartrecruiters(dados, empresa):
+    postings = dados.get("content") if isinstance(dados, dict) else None
+    if not isinstance(postings, list):
+        raise ValueError("resposta sem a lista 'content' do SmartRecruiters (formato inesperado)")
+    vagas, incompletas = [], 0
+    for p in postings:
+        if not isinstance(p, dict):
+            incompletas += 1
+            continue
+        id_vaga = _texto(p.get("id"))
+        titulo = _texto(p.get("name"))
+        empresa_sr = p.get("company") if isinstance(p.get("company"), dict) else {}
+        ident = _texto(empresa_sr.get("identifier"))
+        if not id_vaga or not titulo or not ident:
+            incompletas += 1
+            continue
+        loc = p.get("location") if isinstance(p.get("location"), dict) else {}
+        partes = [_texto(loc.get(k)) for k in ("city", "region")] + [_texto(loc.get("country")).upper()]
+        localidade = ", ".join(x for x in partes if x).replace(", BR", ", Brasil")
+        if localidade == "BR":
+            localidade = "Brasil"
+        # remote/hybrid falsos não provam presencial: modalidade fica não declarada.
+        modalidade = next((m for k, m in MODALIDADE_SR.items() if loc.get(k) is True), None)
+        vagas.append({"empresa": empresa, "id": id_vaga, "cargo": titulo,
+                      "localidade": localidade,
+                      "link": f"https://jobs.smartrecruiters.com/{ident}/{id_vaga}",
+                      "modalidade": modalidade, "descricao": ""})
+    return vagas, len(postings), incompletas
+
+
 CONECTORES = {
     # content=true: a mesma consulta já traz a descrição de cada vaga (sem chamadas extras).
     "greenhouse": {"url": "https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true",
@@ -202,4 +261,7 @@ CONECTORES = {
     # Sem includeCompensation: salário não é usado pelo app.
     "ashby": {"url": "https://api.ashbyhq.com/posting-api/job-board/{slug}",
               "ler": ler_ashby},
+    # Etapa 8: "buscar" junta as páginas; as outras plataformas respondem numa consulta só.
+    "smartrecruiters": {"url": "https://api.smartrecruiters.com/v1/companies/{slug}/postings?country=br",
+                        "ler": ler_smartrecruiters, "buscar": buscar_smartrecruiters},
 }

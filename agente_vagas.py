@@ -41,6 +41,36 @@ FONTES = [
     Fonte("Jusbrasil", "greenhouse", "jusbrasil", chave="greenhouse:jusbrasil"),
     Fonte("Jeeves", "lever", "tryjeeves", chave="lever:tryjeeves"),
     Fonte("Airwallex", "ashby", "airwallex", chave="ashby:airwallex"),
+    # Etapa 8, descoberta ampla (2026-12-07): quadros oficiais conferidos pelo nome do
+    # quadro e pelo texto das vagas. Ver FONTES.md. Alguns hoje sem vaga de Produto.
+    Fonte("Clara", "greenhouse", "clara", chave="greenhouse:clara"),
+    Fonte("BTG Pactual", "greenhouse", "btgpactual", chave="greenhouse:btgpactual"),
+    Fonte("Agibank", "greenhouse", "agibank", chave="greenhouse:agibank"),
+    Fonte("C6 Bank", "greenhouse", "c6bank", chave="greenhouse:c6bank"),
+    Fonte("XP Inc.", "greenhouse", "xpinc", chave="greenhouse:xpinc"),
+    Fonte("Inter", "greenhouse", "inter", chave="greenhouse:inter"),
+    Fonte("Stone", "greenhouse", "stone", chave="greenhouse:stone"),
+    Fonte("Banco PAN", "greenhouse", "bancopan", chave="greenhouse:bancopan"),
+    Fonte("Hotmart", "greenhouse", "hotmartcareersbr", chave="greenhouse:hotmartcareersbr"),
+    Fonte("Wildlife Studios", "greenhouse", "wildlifestudios", chave="greenhouse:wildlifestudios"),
+    Fonte("Blip", "greenhouse", "blip-global", chave="greenhouse:blip-global"),
+    Fonte("RD Station", "greenhouse", "rdstation", chave="greenhouse:rdstation"),
+    Fonte("Arco Educação", "greenhouse", "arcoeducacao", chave="greenhouse:arcoeducacao"),
+    Fonte("Mobiauto", "greenhouse", "mobiauto", chave="greenhouse:mobiauto"),
+    Fonte("ília", "greenhouse", "ilia", chave="greenhouse:ilia"),
+    Fonte("Platform Science", "greenhouse", "platformscience", chave="greenhouse:platformscience"),
+    Fonte("Arena.im", "greenhouse", "arenaim", chave="greenhouse:arenaim"),
+    Fonte("Airbnb", "greenhouse", "airbnb", chave="greenhouse:airbnb"),
+    Fonte("Flash", "lever", "flashapp", chave="lever:flashapp"),
+    Fonte("Swile", "lever", "swile", chave="lever:swile"),
+    Fonte("Neon", "lever", "neon", chave="lever:neon"),
+    Fonte("Decolar", "lever", "despegar", chave="lever:despegar"),
+    Fonte("Belvo", "ashby", "belvo", chave="ashby:belvo"),
+    # Conector SmartRecruiters (só vagas no Brasil; ver conectores.py).
+    Fonte("Serasa Experian", "smartrecruiters", "Experian", chave="smartrecruiters:Experian"),
+    Fonte("Itaú Unibanco", "smartrecruiters", "ItauUnibanco", chave="smartrecruiters:ItauUnibanco"),
+    Fonte("Bosch", "smartrecruiters", "BoschGroup", chave="smartrecruiters:BoschGroup"),
+    Fonte("Wise", "smartrecruiters", "Wise", chave="smartrecruiters:Wise"),
 ]
 
 COLUNAS = ["nova", "empresa", "id_vaga", "cargo", "localidade", "remoto_explicito", "link",
@@ -56,8 +86,10 @@ def buscar_json(url, timeout=20):
 
 
 def buscar_fonte(fonte):
-    """Busca a resposta bruta de uma fonte na API oficial da plataforma dela."""
-    return buscar_json(fonte.url)
+    """Busca a resposta bruta de uma fonte na API oficial da plataforma dela.
+    Plataforma paginada (SmartRecruiters) junta as páginas no próprio conector."""
+    paginar = conectores.CONECTORES[fonte.plataforma].get("buscar")
+    return paginar(fonte, buscar_json) if paginar else buscar_json(fonte.url)
 
 
 def descrever_erro(exc):
@@ -266,7 +298,7 @@ def executar(caminho_estado, caminho_csv, criterios=None, buscar=buscar_fonte, f
 
 def main(argv=None, buscar=buscar_fonte, agora=None, fontes=None):
     """fontes: lista de Fonte (padrão: FONTES). Os testes passam respostas locais em buscar."""
-    p = argparse.ArgumentParser(description="Gera CSV de vagas de Produto (iFood, Wellhub, CI&T, Nubank, VTEX, QuintoAndar, EBANX, Jusbrasil, Jeeves, Airwallex) via APIs públicas.")
+    p = argparse.ArgumentParser(description="Gera CSV de vagas de Produto das empresas cadastradas em FONTES (ver FONTES.md) via APIs públicas.")
     p.add_argument("--saida", default="vagas_produto.csv", help="caminho do CSV (padrão: vagas_produto.csv)")
     p.add_argument("--estado", default="estado_vagas.json",
                    help="arquivo de referência para detectar vagas novas (padrão: estado_vagas.json)")
