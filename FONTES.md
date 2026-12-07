@@ -37,6 +37,53 @@ lê essas páginas: sem scraping e sem endpoints internos. Links abertos em 2026
 oficial (por exemplo, uma vaga vista num desses portais). Ela entraria como `A revisar`,
 sem mudar filtros, ranking, vetos nem o histórico das fontes automáticas.
 
+## Cobertura das 24 empresas da matriz (2026-12-07)
+
+Cruzamento da matriz com as fontes do app. Para cada empresa ainda fora do app, foram
+testados nomes prováveis nas APIs públicas de Greenhouse, Lever e Ashby, e o portal
+oficial foi aberto para ver em que sistema as vagas ficam. **Para nenhuma delas
+encontramos quadro oficial compatível com Greenhouse, Lever ou Ashby**, então nenhuma
+fonte nova entrou neste lote. Isso é o resultado da busca, não uma afirmação de que a
+empresa não usa esses sistemas. O filtro de Produto não mudou
+(Project Manager continua fora). Status: *já integrada*, *integrável com conector
+existente*, *exige conector novo autorizado* ou *monitoramento pelo portal*.
+
+| Empresa | Status | Portal oficial | Sistema visto | O que falta |
+|---|---|---|---|---|
+| iFood | já integrada | https://job-boards.greenhouse.io/ifoodcarreiras | Greenhouse | nada |
+| Nubank | já integrada | https://jobs.ashbyhq.com/nubank | Ashby | nada |
+| Google | monitoramento pelo portal | https://www.google.com/about/careers/applications/jobs/results | portal próprio | API pública documentada |
+| Amazon | monitoramento pelo portal | https://www.amazon.jobs/ | portal próprio | API pública documentada |
+| Apple | monitoramento pelo portal | https://jobs.apple.com/pt-br/search | portal próprio | API pública documentada |
+| Meta | monitoramento pelo portal | https://www.metacareers.com/jobs | portal próprio | API pública documentada |
+| Netflix | monitoramento pelo portal | https://explore.jobs.netflix.net/careers | portal próprio | API pública documentada |
+| Microsoft | monitoramento pelo portal | https://jobs.careers.microsoft.com/ (leva a apply.careers.microsoft.com) | Eightfold | API pública documentada |
+| Mercado Livre | monitoramento pelo portal | https://careers-meli.mercadolibre.com/ | Eightfold (`mercadolibre.eightfold.ai`) | API pública documentada |
+| Uber | monitoramento pelo portal | https://www.uber.com/careers/ | não identificado | não encontramos quadro oficial compatível; a página recusou o acesso automático (HTTP 406), não contornado |
+| 99 | monitoramento pelo portal | https://careers.didiglobal.com/ (indicado pela página "quem somos" da 99) | portal próprio da DiDi | API pública documentada |
+| Luizalabs/Magalu | monitoramento pelo portal | https://carreiras.magazineluiza.com.br/ | 99jobs | API pública documentada |
+| Itaú | exige conector novo autorizado | https://carreiras.itau.com.br/ (vagas em `vemproitau.gupy.io`) | Gupy | a API da Gupy exige token da conta da empresa |
+| Grupo Boticário | exige conector novo autorizado | https://www.grupoboticario.com.br/carreiras/ (vagas em `grupoboticario.gupy.io`) | Gupy | a API da Gupy exige token da conta da empresa |
+| Alelo | exige conector novo autorizado | https://www.alelo.com.br/trabalhe-conosco (vagas em `alelo.inhire.app`) | InHire | conector InHire (mesmo caminho da Loggi), com acesso documentado |
+| PicPay | monitoramento pelo portal | https://picpay.com/carreiras (leva ao Oracle Recruiting Cloud) | Oracle | API pública documentada |
+| Pluxee | monitoramento pelo portal | https://www.pluxee.com.br/ (link para `pluxee.wd3.myworkdayjobs.com`) | Workday | API pública documentada |
+| Ticket (Edenred) | monitoramento pelo portal | https://www.edenred.com.br/carreiras/ | Workday (EdenPeople, segundo a política de privacidade da Edenred) | confirmar o link de vagas e uma API pública documentada |
+| DHL | monitoramento pelo portal | https://careers.dhl.com/amer/pt | Phenom | API pública documentada |
+| Heineken | monitoramento pelo portal | https://careers.theheinekencompany.com/ | SAP SuccessFactors | API pública documentada |
+| Bradesco | monitoramento pelo portal | https://banco.bradesco/carreiras/ (vagas em `bradesco.csod.com`) | Cornerstone | API pública documentada |
+| Santander | monitoramento pelo portal | https://www.santander.com.br/carreiras | não identificado | não encontramos quadro oficial compatível; a página recusou o acesso automático (HTTP 403), não contornado |
+| FEMSA | monitoramento pelo portal | https://www.femsa.com/ (seção de carreiras) | não identificado | não encontramos quadro oficial compatível; confirmar portal de vagas e sistema |
+| Keeta | monitoramento pelo portal | https://www.keeta-global.com/careers | não identificado | não encontramos quadro oficial compatível; confirmar portal de vagas e sistema |
+
+Observações:
+- O slug `didi` do Greenhouse existe, mas é o quadro da DiDi Labs (10 vagas de engenharia
+  em San Jose, EUA), não o da 99. Não foi cadastrado.
+- Gupy, InHire, Workday, Eightfold, Oracle, Phenom, Cornerstone e SuccessFactors ficam de
+  fora até haver acesso documentado e um conector autorizado. Nada de scraping nem de
+  endpoints internos.
+- Para as empresas em monitoramento, vale a melhoria futura de adicionar uma vaga à fila
+  pelo link oficial (ver acima).
+
 ## Resultado da 8B
 
 A tabela abaixo é o retrato da pesquisa. VTEX e QuintoAndar foram cadastrados depois, numa
@@ -58,9 +105,8 @@ acesso documentado, a Nuvemshop pode ser reavaliada; até lá continua manual.
 
 ## Ainda sem pesquisa nesta etapa
 
-Grupo Boticário (Gupy: a API exige token da conta da empresa, então fica manual), PagaLeve,
-Coca-Cola, PicPay, Stone, ClickBus, Adobe, Revolut e Airwallex (candidata a reaproveitar o
-Ashby, se houver vagas com localização compatível).
+PagaLeve, Coca-Cola, Stone, ClickBus, Adobe e Revolut. (Grupo Boticário e PicPay foram
+mapeados na cobertura da matriz, acima; Airwallex entrou no app.)
 
 ## Descoberta por cargo (2026-12-07)
 

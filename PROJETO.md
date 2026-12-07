@@ -14,7 +14,7 @@ Registro de etapas, do que falta e do próximo passo. As decisões técnicas fic
 | 5 | Priorizar por aderência: separar "é vaga de Produto" de "vale minha candidatura" | **concluída** (2026-12-04; teste de utilidade 3 cancelado) | `main` · `cb07359`, `f25335e` |
 | 6 | Preparar para uso diário: resumo local com até 5 vagas para preparar | **concluída** (2026-12-04) | `main` · `16bbda4` |
 | 7 | Usar e refinar: fila de vagas numa tela local | **concluída** (2026-12-04) | `main` · `3792633`, `6095bd4` |
-| 8 | Aumentar a cobertura de vagas, começando pelo Nubank | **em andamento** (8A concluída; pesquisa 8B concluída; VTEX e QuintoAndar cadastrados; EBANX e Jusbrasil cadastrados; Jeeves, Airwallex e seção "Fora do Brasil" concluídos) | `main` · `59e494e` (8A), `1c7e172` (8B + VTEX/QuintoAndar), `bc76c65` (EBANX/Jusbrasil), `d601704` (Jeeves/Airwallex + "Fora do Brasil") |
+| 8 | Aumentar a cobertura de vagas, começando pelo Nubank | **em andamento** (8A concluída; pesquisa 8B concluída; VTEX e QuintoAndar cadastrados; EBANX e Jusbrasil cadastrados; Jeeves, Airwallex e seção "Fora do Brasil" concluídos; cobertura das 24 empresas da matriz mapeada, sem fonte nova) | `main` · `59e494e` (8A), `1c7e172` (8B + VTEX/QuintoAndar), `bc76c65` (EBANX/Jusbrasil), `d601704` (Jeeves/Airwallex + "Fora do Brasil") |
 
 ## Etapa 4: situação
 
@@ -378,10 +378,17 @@ testes OK no main depois do merge)**
 ## Próximo
 
 A pessoa reabre a tela pelo atalho e clica em "Atualizar" na fila real (Jeeves e
-Airwallex entram como referência inicial). Próximo lote da etapa 8: uma rodada de
-cobertura das 24 empresas da matriz (Google, Uber, iFood, Mercado Livre, Amazon, Apple,
-Microsoft, Meta, Luizalabs/Magalu, Netflix, FEMSA, Bradesco, Itaú, Santander, PicPay, 99,
-Nubank, DHL, Heineken, Ticket, Keeta, Pluxee, Alelo e Grupo Boticário), cruzando com o
-FONTES.md e as fontes já cadastradas; integrar num único lote as que encaixem em
-Greenhouse, Lever ou Ashby e registrar o caminho das demais, sem scraping nem rotas
-internas. Ainda não iniciado.
+Airwallex entram como referência inicial).
+
+**Cobertura das 24 empresas da matriz (2026-12-07):** feita no branch
+`feat/cobertura-matriz`. iFood e Nubank já estavam no app; para as outras 22 não
+encontramos quadro oficial compatível com Greenhouse, Lever ou Ashby, então nenhuma fonte
+nova entrou e o código não mudou. Itaú e
+Grupo Boticário (Gupy) e Alelo (InHire) dependem de conector novo autorizado; as demais
+ficam em monitoramento pelo portal oficial. Uber e Santander recusaram o acesso
+automático à página (HTTP 406 e 403), e isso não foi contornado. Detalhes e links no
+[FONTES.md](FONTES.md). O filtro de Produto não mudou (Project Manager continua fora).
+
+Próximo passo da etapa 8: a definir (candidatos: conector InHire com acesso documentado,
+que serviria a Loggi, a Nuvemshop e a Alelo; ou adicionar uma vaga à fila pelo link
+oficial).
