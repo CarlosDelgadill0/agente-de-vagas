@@ -57,6 +57,13 @@
   #fora > summary { font-size: 15px; color: var(--texto); }
   #fora > p { margin: 8px 0 16px; }
   a { color: var(--azul); }
+  #adicionar { margin: 4px 0 8px; }
+  #adicionar > summary { font-size: 14px; }
+  .campos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .campos label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--suave); }
+  .campos .largo { grid-column: 1 / -1; }
+  .campos input, .campos select { padding: 6px 8px; border: 1px solid var(--borda); border-radius: 8px;
+              background: var(--campo); color: var(--texto); }
 </style>
 </head>
 <body>
@@ -68,6 +75,23 @@
     </div>
     <button class="principal" id="atualizar">Atualizar vagas</button>
   </header>
+  <details id="adicionar">
+    <summary>Adicionar vaga por link</summary>
+    <p class="suave">Cole o link oficial da vaga e digite empresa e cargo. A tela não abre nem lê
+      a página: o que você digitar é o que fica salvo. A vaga entra como “A revisar”.</p>
+    <div class="campos">
+      <label class="largo">Link oficial (https://…) *<input id="ad-link" type="url" maxlength="2000"></label>
+      <label>Empresa *<input id="ad-empresa" type="text" maxlength="300"></label>
+      <label>Cargo *<input id="ad-cargo" type="text" maxlength="300"></label>
+      <label>Localidade<input id="ad-localidade" type="text" maxlength="300"></label>
+      <label>Modalidade<select id="ad-modalidade">
+        <option value="">Não informada</option><option value="presencial">presencial</option>
+        <option value="híbrido">híbrido</option><option value="remoto">remoto</option></select></label>
+      <label class="largo">Observação<input id="ad-observacao" type="text" maxlength="2000"></label>
+    </div>
+    <div class="acoes"><button id="ad-botao">Adicionar à fila</button>
+      <span id="ad-resultado" class="suave" aria-live="polite"></span></div>
+  </details>
   <div id="avisos"></div>
   <nav id="filtros" aria-label="Filtrar por status"></nav>
   <ol id="lista"></ol>
@@ -160,6 +184,8 @@ function etiquetaSituacao(v) {
     return el("span", {class: "etiqueta parcial"}, "não apareceu na última busca");
   if (v.situacao_busca === "fonte_falhou")
     return el("span", {class: "etiqueta parcial"}, "fonte falhou na última busca");
+  if (v.situacao_busca === "manual")
+    return el("span", {class: "etiqueta info"}, "adicionada por link");
   return null;
 }
 
@@ -293,6 +319,39 @@ document.getElementById("atualizar").addEventListener("click", async (ev) => {
   } finally {
     b.removeAttribute("aria-busy");
     b.textContent = "Atualizar vagas";
+  }
+});
+
+document.getElementById("ad-botao").addEventListener("click", async (ev) => {
+  const b = ev.currentTarget;
+  if (b.getAttribute("aria-busy") === "true") return;
+  const campo = id => document.getElementById("ad-" + id);
+  const resultado = campo("resultado");
+  resultado.textContent = "";
+  b.setAttribute("aria-busy", "true");
+  try {
+    const j = await pedir("/api/adicionar", {
+      link: campo("link").value, empresa: campo("empresa").value, cargo: campo("cargo").value,
+      localidade: campo("localidade").value, modalidade: campo("modalidade").value,
+      observacao: campo("observacao").value});
+    dados = j;
+    if (j.ja_na_fila) {
+      const e = j.ja_na_fila;
+      mostrar();
+      resultado.textContent = e.vetada
+        ? "Esta vaga já foi coletada e está vetada (" + e.empresa + "), por isso não aparece na lista. Nada foi alterado."
+        : "Esta vaga já está na fila: “" + e.cargo + "” · " + e.empresa + " · status “" + e.status + "”. Nada foi alterado.";
+    } else {
+      for (const id of ["link", "empresa", "cargo", "localidade", "observacao"]) campo(id).value = "";
+      campo("modalidade").value = "";
+      filtro = "A revisar";
+      mostrar();
+      resultado.textContent = "Vaga adicionada como “A revisar”.";
+    }
+  } catch (e) {
+    resultado.textContent = "Não adicionada: " + e.message;
+  } finally {
+    b.removeAttribute("aria-busy");
   }
 });
 

@@ -62,6 +62,25 @@ class App:
         fila.salvar(self.arquivo_fila, nova)  # se falhar, a fila em memória não muda
         self.fila = nova
 
+    def adicionar(self, corpo):
+        """Vaga por link (o link não é aberto). Devolve a tela com "adicionada" (chave nova)
+        ou "ja_na_fila" (a vaga que já estava lá, sem mudança). Erro -> ValueError/OSError."""
+        nova, k, existia = fila.adicionar_manual(
+            self.fila, corpo.get("link"), corpo.get("empresa"), corpo.get("cargo"),
+            self.relogio(), self.criterios, corpo.get("localidade"), corpo.get("modalidade"),
+            corpo.get("observacao"))
+        resposta = self.tela()
+        if existia:
+            e = self.fila["vagas"][k]
+            resposta["ja_na_fila"] = {"chave": k, "cargo": e.get("cargo"), "empresa": e.get("empresa"),
+                                      "status": e.get("status"), "vetada": bool(e.get("vetada"))}
+            return resposta
+        fila.salvar(self.arquivo_fila, nova)  # se falhar, a fila em memória não muda
+        self.fila = nova
+        resposta = self.tela()
+        resposta["adicionada"] = k
+        return resposta
+
     def atualizar(self):
         """Roda o motor. Devolve None se deu certo, ou a mensagem de erro (nada se perde)."""
         guardada = {}
@@ -150,6 +169,17 @@ def criar_handler(app, porta):
                                                "anterior foi mantida. Tente de novo."})
                     return
                 self._enviar(200, app.tela())
+            elif self.path == "/api/adicionar":
+                try:
+                    resposta = app.adicionar(corpo)
+                except ValueError as exc:
+                    self._enviar(400, {"erro": str(exc)})
+                    return
+                except OSError as exc:
+                    self._enviar(500, {"erro": f"Não foi possível salvar ({exc}). A vaga não foi "
+                                               "adicionada. Tente de novo."})
+                    return
+                self._enviar(200, resposta)
             elif self.path == "/api/atualizar":
                 erro = app.atualizar()
                 if erro:

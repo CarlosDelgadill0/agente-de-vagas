@@ -157,6 +157,12 @@ desligar: Ctrl+C no terminal. Fechar a aba não perde nada.
 - Na primeira abertura, a fila é montada com as vagas elegíveis do `vagas_produto.csv` já
   coletado (com `--criterios`), todas como `A revisar`.
 - O `vagas_produto.csv` continua sendo gravado a cada busca, só como exportação.
+- **Adicionar vaga por link** (no topo da tela): cole o link oficial (`https://`) e digite
+  empresa e cargo. A tela não abre nem lê a página. A vaga entra como `A revisar`, com a
+  etiqueta "adicionada por link", e não vai para o CSV. Se o link já estiver na fila
+  (ignorando só `#...` e parâmetros de rastreio como `utm_*`), a tela avisa e nada muda.
+  Empresa bloqueada é recusada. Se uma busca depois trouxer o mesmo link, fica um cartão
+  só, com o seu status, motivo e observação.
 
 Opções: `--dados PASTA` (onde ficam referência, CSV e fila; padrão: esta pasta),
 `--criterios ARQUIVO` (padrão: `perfil/criterios.json`), `--porta 8766` (se a 8765 estiver

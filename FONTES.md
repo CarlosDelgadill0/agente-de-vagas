@@ -33,9 +33,10 @@ lê essas páginas: sem scraping e sem endpoints internos. Links abertos em 2026
 | Apple | https://jobs.apple.com/pt-br/search |
 | Netflix | https://explore.jobs.netflix.net/careers |
 
-**Melhoria futura (não implementada):** adicionar à fila, à mão, uma vaga pelo link
-oficial (por exemplo, uma vaga vista num desses portais). Ela entraria como `A revisar`,
-sem mudar filtros, ranking, vetos nem o histórico das fontes automáticas.
+**Adicionar vaga por link (2026-12-07, SPEC decisão 63):** uma vaga vista num desses
+portais pode ser adicionada à fila pelo link oficial, com empresa e cargo digitados. O
+link não é aberto. Ela entra como `A revisar`, sem mudar filtros, ranking, vetos nem o
+histórico das fontes automáticas.
 
 ## Cobertura das 24 empresas da matriz (2026-12-07)
 

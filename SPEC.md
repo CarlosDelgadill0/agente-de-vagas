@@ -358,6 +358,26 @@ Lever e Ashby).
       motivo e observação funcionam igual. Nada é descartado; status, motivos, histórico,
       vetos, ordem de preparo, contagens por status e CSV não mudam.
     - O cartão passa a mostrar a localidade ao lado da modalidade.
+63. **Adicionar vaga por link** (tela, `POST /api/adicionar`, `fila.adicionar_manual`).
+    - A pessoa informa o link oficial (só `https://`), a empresa e o cargo; localidade,
+      modalidade e observação são opcionais. O link **nunca** é aberto nem lido.
+    - A vaga entra como "A revisar", fonte `manual`, chave `manual:<12 hex do link>`,
+      força "a confirmar", sem ordem de preparo e sem a marca "nova". Fica só na fila:
+      não vai para o CSV nem para a referência de vagas novas.
+    - Veto de contratante: o mesmo da busca (`aderencia.avaliar_contratante`); empresa
+      bloqueada é recusada com mensagem.
+    - Comparação de links (`fila.normalizar_link`): tira só o fragmento (`#...`) e
+      parâmetros reconhecidamente de rastreio (`utm_*`, `gclid`, `fbclid`, `msclkid` e
+      afins). Os demais, como `gh_jid` e `jobId`, ficam: links com IDs diferentes nunca
+      viram duplicata. Nada mais é ajustado (maiúsculas, barra final, ordem).
+    - Link já na fila (de qualquer fonte, inclusive vaga vetada e escondida): a tela
+      avisa com cargo, empresa e status, e nada é gravado.
+    - A busca não marca a vaga manual como "não apareceu" nem "fonte falhou".
+    - Se uma coleta trouxer o mesmo link normalizado, fica um cartão só: a entrada passa
+      a ser da fonte e mantém status, motivo, observação e datas. A marca "nova" continua
+      vindo só do motor (detecção de vagas novas não muda). Se a coleta vier vetada, a
+      vaga fica guardada com a marcação e escondida, como as outras vetadas. URLs
+      diferentes nunca são tratadas como a mesma vaga.
 
 ## Próximos passos possíveis
 

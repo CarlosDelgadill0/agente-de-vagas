@@ -11,14 +11,21 @@ rede nem muda ranking, vetos ou detecção de novas: só junta o resultado do mo
   nunca é dada como fechada.
 - Vagas vetadas ("não") não entram na fila. Uma vaga que já estava na fila e passou a ser
   vetada fica guardada (com sua marcação), mas escondida da lista.
+- Vaga adicionada por link (etapa 8): link oficial, empresa e cargo digitados pela pessoa.
+  O link nunca é aberto nem lido. Fonte "manual"; a busca não a marca como ausente. Se uma
+  coleta trouxer o mesmo link normalizado, vira um cartão só, com status, motivo e
+  observação preservados. Links diferentes nunca são tratados como a mesma vaga.
 """
 
 import csv
+import hashlib
 import json
 import os
+import re
 
 import localizacao
 import novidades
+import aderencia
 from aderencia import SIM
 from resumo import _curto, _pendencia_curta
 
@@ -37,6 +44,10 @@ MOTIVOS_DESCARTE = [
     "Outro",
 ]
 PRESENTE, AUSENTE, FONTE_FALHOU = "presente", "ausente", "fonte_falhou"
+FONTE_MANUAL = MANUAL = "manual"  # fonte e situacao_busca da vaga adicionada por link
+MODALIDADES = ["", "presencial", "híbrido", "remoto"]
+LIMITE_CAMPO = 300
+LIMITE_LINK = 2000
 VERSAO = 1
 LIMITE_OBSERVACAO = 2000
 
@@ -111,11 +122,21 @@ def juntar(fila, finais, avaliacoes, chaves_novas, relatorio, situacao, agora):
     """Devolve uma NOVA fila: dados atualizados pela busca, marcações preservadas."""
     fila = json.loads(json.dumps(fila or vazia()))  # cópia: a original não muda
     vagas = fila["vagas"]
+    manuais = {}  # link normalizado -> chave da vaga adicionada por link
+    for k, e in vagas.items():
+        if e.get("fonte") == FONTE_MANUAL:
+            manuais.setdefault(normalizar_link(e.get("link")), k)
     respondeu = {r["token"] for r in relatorio
                  if r["ok"] and situacao[r["token"]]["tipo"] != novidades.VAZIA_SUSPEITA}
     vistas, novas_na_fila, vetadas = set(), 0, 0
     for v, a in zip(finais, avaliacoes):
         k = chave(v["fonte"], v["id"])
+        mesmo_link = manuais.pop(normalizar_link(v.get("link")), None)
+        if mesmo_link is not None and k not in vagas:
+            # A coleta achou a vaga que a pessoa adicionou por link: um cartão só, que passa
+            # a ser da fonte e mantém status, motivo, observação e data da marcação.
+            vagas[k] = vagas.pop(mesmo_link)
+            vagas[k].update(fonte=v["fonte"], id=str(v["id"]), link=v["link"])
         vistas.add(k)
         if a["vale"] != SIM:
             vetadas += 1
@@ -133,7 +154,7 @@ def juntar(fila, finais, avaliacoes, chaves_novas, relatorio, situacao, agora):
         entrada.update(_dados_da_vaga(v, a, nova))
         entrada.update(vetada=False, situacao_busca=PRESENTE, ultima_vez=agora)
     for k, entrada in vagas.items():
-        if k not in vistas:
+        if k not in vistas and entrada.get("fonte") != FONTE_MANUAL:
             entrada["nova"] = False
             entrada["situacao_busca"] = AUSENTE if entrada["fonte"] in respondeu else FONTE_FALHOU
     problemas = [{"empresa": r["empresa"],
@@ -207,6 +228,79 @@ def importar_csv(caminho_csv, fonte_por_empresa, agora):
                             "elegiveis": len(fila["vagas"]), "vetadas": None, "novas": None,
                             "entraram_na_fila": len(fila["vagas"])}
     return fila
+
+
+# --- Vaga adicionada por link -------------------------------------------------------
+# Só parâmetros reconhecidamente de rastreio. Os demais (gh_jid, jobId, id...) podem
+# identificar a vaga e ficam.
+_RASTREIO = re.compile(r"(?i)^(utm_[a-z0-9_]*|gclid|fbclid|msclkid|dclid|gbraid|wbraid|"
+                       r"mc_cid|mc_eid|_hsenc|_hsmi|igshid|yclid)$")
+
+
+def normalizar_link(url):
+    """Link para comparar vagas: tira só o fragmento (#...) e os parâmetros de rastreio.
+    O resto fica exatamente como veio (inclusive maiúsculas, barra final e ordem)."""
+    url = (url or "").strip().split("#", 1)[0]
+    base, sep, consulta = url.partition("?")
+    if not sep:
+        return base
+    mantidos = [p for p in consulta.split("&") if p and not _RASTREIO.match(p.split("=", 1)[0])]
+    return base + ("?" + "&".join(mantidos) if mantidos else "")
+
+
+def _texto(valor, nome, obrigatorio, limite=LIMITE_CAMPO):
+    if valor is None:
+        valor = ""
+    if not isinstance(valor, str):
+        raise ValueError(f"{nome} inválido")
+    valor = " ".join(valor.split())
+    if obrigatorio and not valor:
+        raise ValueError(f"informe {nome}")
+    if len(valor) > limite:
+        raise ValueError(f"{nome} longo demais (até {limite} caracteres)")
+    return valor
+
+
+_LINK_VALIDO = re.compile(r"^https://[^\s/?#@]+\.[^\s/?#@]+([/?#][^\s]*)?$")
+
+
+def adicionar_manual(fila, link, empresa, cargo, agora, criterios, localidade="",
+                     modalidade="", observacao=""):
+    """Adiciona uma vaga pelo link oficial. O link não é aberto nem lido.
+
+    Devolve (nova_fila, chave, ja_existia). Se o link normalizado já está na fila (de
+    qualquer fonte, inclusive vetada), devolve a fila sem mudança, a chave existente e True.
+    Erro -> ValueError (nada muda): campo faltando ou inválido, ou empresa bloqueada.
+    """
+    if not isinstance(link, str) or not _LINK_VALIDO.match(link.strip()) or len(link) > LIMITE_LINK:
+        raise ValueError("informe o link oficial completo, começando com https://")
+    link = link.strip()
+    empresa = _texto(empresa, "a empresa", True)
+    cargo = _texto(cargo, "o cargo", True)
+    localidade = _texto(localidade, "a localidade", False)
+    observacao = _texto(observacao, "a observação", False, LIMITE_OBSERVACAO)
+    if modalidade not in MODALIDADES and modalidade is not None:
+        raise ValueError(f"modalidade inválida: {modalidade!r}")
+    alvo = normalizar_link(link)
+    for k, e in fila["vagas"].items():
+        if normalizar_link(e.get("link")) == alvo:
+            return fila, k, True
+    bloqueio, pendencias = aderencia.avaliar_contratante({"empresa": empresa}, [], criterios)
+    if bloqueio:  # o mesmo veto de contratante da busca
+        raise ValueError(f"{bloqueio}: a vaga não foi adicionada")
+    id_vaga = hashlib.sha1(alvo.encode("utf-8")).hexdigest()[:12]
+    k = chave(FONTE_MANUAL, id_vaga)
+    fila = json.loads(json.dumps(fila))
+    fila["vagas"][k] = {
+        "status": A_REVISAR, "observacao": observacao, "marcado_em": None, "primeira_vez": agora,
+        "fonte": FONTE_MANUAL, "empresa": empresa, "id": id_vaga, "cargo": cargo, "link": link,
+        "localidade": localidade, "modalidade": modalidade or "",
+        "forca": aderencia.A_CONFIRMAR, "ordem": None, "motivos": [],
+        "pendencias": pendencias + ["adicionada por link: a página não foi lida; requisitos, "
+                                    "salário e modalidade a confirmar no anúncio"],
+        "nova": False, "vetada": False, "situacao_busca": MANUAL, "ultima_vez": None,
+        "origem": "link"}
+    return fila, k, False
 
 
 # --- Marcar e listar ------------------------------------------------------------------
