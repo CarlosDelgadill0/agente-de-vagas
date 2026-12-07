@@ -14,7 +14,7 @@ Registro de etapas, do que falta e do próximo passo. As decisões técnicas fic
 | 5 | Priorizar por aderência: separar "é vaga de Produto" de "vale minha candidatura" | **concluída** (2026-12-04; teste de utilidade 3 cancelado) | `main` · `cb07359`, `f25335e` |
 | 6 | Preparar para uso diário: resumo local com até 5 vagas para preparar | **concluída** (2026-12-04) | `main` · `16bbda4` |
 | 7 | Usar e refinar: fila de vagas numa tela local | **concluída** (2026-12-04) | `main` · `3792633`, `6095bd4` |
-| 8 | Aumentar a cobertura de vagas, começando pelo Nubank | **em andamento** (8A concluída; pesquisa 8B concluída; VTEX e QuintoAndar cadastrados; EBANX e Jusbrasil cadastrados; Jeeves, Airwallex e seção "Fora do Brasil" concluídos; cobertura das 24 empresas da matriz mapeada, sem fonte nova; "Adicionar vaga por link" concluído; InHire analisado, sem integração; descoberta ampla e conector SmartRecruiters concluídos) | `main` · `59e494e` (8A), `1c7e172` (8B + VTEX/QuintoAndar), `bc76c65` (EBANX/Jusbrasil), `d601704` (Jeeves/Airwallex + "Fora do Brasil"), `23ca8e4` (cobertura da matriz), `9a9dfdb` (vaga por link), `794b2b9` (descoberta ampla + SmartRecruiters) |
+| 8 | Aumentar a cobertura de vagas, começando pelo Nubank | **em andamento** (8A concluída; pesquisa 8B concluída; VTEX e QuintoAndar cadastrados; EBANX e Jusbrasil cadastrados; Jeeves, Airwallex e seção "Fora do Brasil" concluídos; cobertura das 24 empresas da matriz mapeada, sem fonte nova; "Adicionar vaga por link" concluído; InHire analisado, sem integração; descoberta ampla e conector SmartRecruiters concluídos; status "Em espera" concluído) | `main` · `59e494e` (8A), `1c7e172` (8B + VTEX/QuintoAndar), `bc76c65` (EBANX/Jusbrasil), `d601704` (Jeeves/Airwallex + "Fora do Brasil"), `23ca8e4` (cobertura da matriz), `9a9dfdb` (vaga por link), `794b2b9` (descoberta ampla + SmartRecruiters), `f279dcc` (Em espera) |
 
 ## Etapa 4: situação
 
@@ -426,11 +426,12 @@ fast-forward, com 218 testes OK no main.
   seção recolhida.
 - A fila real recebe as fontes novas no próximo "Atualizar" com a tela reaberta.
 
-**Status "Em espera" (2026-12-07):** feito no branch `feat/em-espera` (SPEC decisão 65).
+**Status "Em espera" (2026-12-07):** concluído no `main` em `f279dcc`, por fast-forward,
+com 230 testes OK no main (SPEC decisão 65).
 Novo status para guardar uma vaga sem descartá-la, com vínculo opcional à vaga ou à
 empresa aguardada (caso Jeeves: vagas de PM em espera enquanto o Head of Product está em
-andamento). Sem aviso nem reativação automática. 230 testes OK; validado na porta 8766
-com cópias temporárias; a fila real não foi tocada.
+andamento). Sem aviso nem reativação automática. Validado na porta 8766 com cópias
+temporárias; a fila real não foi tocada. Na fila real, vale após reabrir a tela pelo atalho.
 
 **Ideia futura (anotação):** um status "Aplicado, porém não selecionado", para registrar
 candidaturas recusadas. Fica anotado para quando surgirem os primeiros casos.
