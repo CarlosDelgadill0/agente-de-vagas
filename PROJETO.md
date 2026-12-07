@@ -14,7 +14,7 @@ Registro de etapas, do que falta e do próximo passo. As decisões técnicas fic
 | 5 | Priorizar por aderência: separar "é vaga de Produto" de "vale minha candidatura" | **concluída** (2026-12-04; teste de utilidade 3 cancelado) | `main` · `cb07359`, `f25335e` |
 | 6 | Preparar para uso diário: resumo local com até 5 vagas para preparar | **concluída** (2026-12-04) | `main` · `16bbda4` |
 | 7 | Usar e refinar: fila de vagas numa tela local | **concluída** (2026-12-04) | `main` · `3792633`, `6095bd4` |
-| 8 | Aumentar a cobertura de vagas, começando pelo Nubank | **em andamento** (8A concluída; pesquisa 8B concluída; VTEX e QuintoAndar cadastrados; EBANX e Jusbrasil cadastrados; Jeeves, Airwallex e seção "Fora do Brasil" concluídos; cobertura das 24 empresas da matriz mapeada, sem fonte nova; "Adicionar vaga por link" no branch `feat/vaga-por-link`, aguardando revisão) | `main` · `59e494e` (8A), `1c7e172` (8B + VTEX/QuintoAndar), `bc76c65` (EBANX/Jusbrasil), `d601704` (Jeeves/Airwallex + "Fora do Brasil") |
+| 8 | Aumentar a cobertura de vagas, começando pelo Nubank | **em andamento** (8A concluída; pesquisa 8B concluída; VTEX e QuintoAndar cadastrados; EBANX e Jusbrasil cadastrados; Jeeves, Airwallex e seção "Fora do Brasil" concluídos; cobertura das 24 empresas da matriz mapeada, sem fonte nova; "Adicionar vaga por link" concluído) | `main` · `59e494e` (8A), `1c7e172` (8B + VTEX/QuintoAndar), `bc76c65` (EBANX/Jusbrasil), `d601704` (Jeeves/Airwallex + "Fora do Brasil"), `23ca8e4` (cobertura da matriz), `9a9dfdb` (vaga por link) |
 
 ## Etapa 4: situação
 
@@ -389,11 +389,11 @@ ficam em monitoramento pelo portal oficial. Uber e Santander recusaram o acesso
 automático à página (HTTP 406 e 403), e isso não foi contornado. Detalhes e links no
 [FONTES.md](FONTES.md). O filtro de Produto não mudou (Project Manager continua fora).
 
-**Adicionar vaga por link (2026-12-07):** implementado no branch `feat/vaga-por-link`
-(SPEC decisão 63). Link oficial, empresa e cargo digitados; o link não é aberto. Entra
+**Adicionar vaga por link (2026-12-07):** concluído no `main` em `9a9dfdb`, por
+fast-forward, com 204 testes OK no main (SPEC decisão 63). Link oficial, empresa e cargo digitados; o link não é aberto. Entra
 como "A revisar"; aviso se o link já está na fila; veto de contratante mantido; coleta do
 mesmo link vira um cartão só, sem mexer no CSV nem na detecção de vagas novas. Validado
-na porta 8766 com cópias temporárias. Aguardando revisão antes do commit.
+na porta 8766 com cópias temporárias; a fila real não foi atualizada.
 
 Próximo passo da etapa 8 depois disso: a definir (candidato: conector InHire com acesso
 documentado, que serviria a Loggi, a Nuvemshop e a Alelo).
