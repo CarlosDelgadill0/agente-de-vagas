@@ -1,9 +1,9 @@
 # Agente de Vagas (protótipo)
 
-Lê as vagas públicas de seis empresas e gera um CSV com as vagas de Produto:
+Lê as vagas públicas de oito empresas e gera um CSV com as vagas de Produto:
 
 - **iFood** (`ifoodcarreiras`), **Wellhub** (`gympass`), **VTEX** (`vtex`) e
-  **QuintoAndar** (`quintoandar`), pela
+  **QuintoAndar** (`quintoandar`), **EBANX** (`ebanx`) e **Jusbrasil** (`jusbrasil`), pela
   [API de leitura do Greenhouse Job Board](https://docs.greenhouse.io/job-board);
 - **CI&T** (`ciandt`), pela
   [API pública de postings do Lever](https://github.com/lever/postings-api#get-a-list-of-job-postings);
@@ -326,7 +326,7 @@ Remove-Item teste_estado.json, teste_vagas.csv
 - `criterios.exemplo.json`: formato dos critérios, com dados fictícios.
 - `perfil/` (fora do Git): critérios pessoais e cópias fixas de calibração.
 - `novidades.py`: referência por fonte e comparação para detectar vagas novas.
-- `tests/`: testes das regras, do fluxo completo, das vagas novas, do Lever, do Ashby, de VTEX e QuintoAndar, da
+- `tests/`: testes das regras, do fluxo completo, das vagas novas, do Lever, do Ashby, de VTEX, QuintoAndar, EBANX e Jusbrasil, da
   aderência, do resumo, da fila e da tela (dados fictícios), com uma busca falsa. `tests/dados/` tem as respostas fixas e o gabarito "antes".
 - `estado_vagas.json`: referência local, gerada na primeira execução e fora do Git.
 - `SPEC.md`: escopo e decisões.

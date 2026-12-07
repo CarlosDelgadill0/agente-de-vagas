@@ -3,7 +3,7 @@
 ## Objetivo
 
 Gerar, pelo terminal no Windows, um CSV com as vagas abertas de **gestão de Produto** do
-iFood, do Wellhub, da CI&T, do Nubank, da VTEX e do QuintoAndar, a partir da fonte oficial de cada empresa (Greenhouse,
+iFood, do Wellhub, da CI&T, do Nubank, da VTEX, do QuintoAndar, da EBANX e do Jusbrasil, a partir da fonte oficial de cada empresa (Greenhouse,
 Lever e Ashby).
 
 ## Escopo
@@ -14,7 +14,8 @@ Lever e Ashby).
   (público, só leitura; desde a v0.4 traz a descrição na mesma consulta).
 - Fonte Lever (v0.3): `ciandt` (CI&T).
   Endpoint: `GET https://api.lever.co/v0/postings/ciandt?mode=json` (público, só leitura).
-- Fontes Greenhouse da etapa 8: `vtex` (VTEX) e `quintoandar` (QuintoAndar), no mesmo
+- Fontes Greenhouse da etapa 8: `vtex` (VTEX), `quintoandar` (QuintoAndar), `ebanx` (EBANX) e
+  `jusbrasil` (Jusbrasil), no mesmo
   endpoint do Greenhouse acima.
 - Fonte Ashby (v0.8): `nubank` (Nubank).
   Endpoint: `GET https://api.ashbyhq.com/posting-api/job-board/nubank` (público, só leitura).
@@ -36,7 +37,7 @@ Lever e Ashby).
 - Scraping do LinkedIn ou de qualquer HTML.
 - Hospedagem, login, acesso de outros computadores, agendamento, banco de dados,
   notificações. A única interface é a tela local da v0.7.
-- Outras fontes além das seis acima (Gupy/Boticário fica na fila: a Gupy exige token da
+- Outras fontes além das oito acima (Gupy/Boticário fica na fila: a Gupy exige token da
   conta da empresa; o resto do mapa da etapa 8B, em FONTES.md, não foi integrado).
 - Filtro por país ou localidade.
 - Envio de candidaturas.
@@ -330,6 +331,15 @@ Lever e Ashby).
     Ashby; iFood e Wellhub mantêm as chaves antigas da decisão 18). Valem as regras da
     decisão 57: primeira consulta vira referência inicial, elegíveis entram como
     `A revisar`, e falha de uma fonte preserva a referência e os status só dela.
+59. **EBANX e Jusbrasil** (descoberta por cargo, 2026-12-07) entram do mesmo jeito: chaves
+    `greenhouse:ebanx` e `greenhouse:jusbrasil`, mesmas regras da decisão 57. O texto do
+    local chega intacto (ex.: `Curitiba or São Paulo | Hybrid`, `Remoto`). Nos relatórios,
+    "local no Brasil" não quer dizer viável: deslocamento e frequência presencial ficam a
+    confirmar; remoto sem país, ou ligado a outro país (ex.: Buenos Aires), é "a confirmar",
+    nunca "fora". O app continua sem filtro por local.
+60. **Monitoramento pelo portal oficial** (Amazon, Google, Meta, Apple, Netflix): sem API
+    pública documentada confirmada, a pessoa consulta o portal; o app não lê essas páginas
+    (sem scraping nem endpoints internos). Lista em FONTES.md.
 
 ## Próximos passos possíveis
 

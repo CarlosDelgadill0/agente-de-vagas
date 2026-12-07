@@ -14,7 +14,7 @@ Registro de etapas, do que falta e do próximo passo. As decisões técnicas fic
 | 5 | Priorizar por aderência: separar "é vaga de Produto" de "vale minha candidatura" | **concluída** (2026-12-04; teste de utilidade 3 cancelado) | `main` · `cb07359`, `f25335e` |
 | 6 | Preparar para uso diário: resumo local com até 5 vagas para preparar | **concluída** (2026-12-04) | `main` · `16bbda4` |
 | 7 | Usar e refinar: fila de vagas numa tela local | **concluída** (2026-12-04) | `main` · `3792633`, `6095bd4` |
-| 8 | Aumentar a cobertura de vagas, começando pelo Nubank | **em andamento** (8A concluída; pesquisa 8B concluída; VTEX e QuintoAndar cadastrados) | `main` · `59e494e` (8A), `1c7e172` (8B + VTEX/QuintoAndar) |
+| 8 | Aumentar a cobertura de vagas, começando pelo Nubank | **em andamento** (8A concluída; pesquisa 8B concluída; VTEX e QuintoAndar cadastrados; EBANX e Jusbrasil em `feat/ebanx-jusbrasil`, aguardando revisão) | `main` · `59e494e` (8A), `1c7e172` (8B + VTEX/QuintoAndar) |
 
 ## Etapa 4: situação
 
@@ -328,10 +328,28 @@ depois do merge)**
   confirmada** (Senior Product Manager, Content Management, Brasil); QuintoAndar com 0 de
   Produto. Nenhuma marcada como nova.
 
+**Descoberta por cargo e EBANX/Jusbrasil (2026-12-07, branch `feat/ebanx-jusbrasil`)**
+- Descoberta por cargo, sem lista prévia de empresas, validada na API oficial: 5 quadros
+  novos com vaga compatível (EBANX, Jusbrasil, Jeeves, Airwallex, LatamCent). Detalhes em
+  [FONTES.md](FONTES.md).
+- Cadastrados: EBANX (`greenhouse:ebanx`) e Jusbrasil (`greenhouse:jusbrasil`), duas linhas
+  em `FONTES`; filtros, ranking, vetos, tela e status sem mudança. 175 testes OK (4 novos).
+- Execução real com cópias temporárias, duas vezes, fila real intacta: 9 vagas
+  adicionais, sem duplicata, nenhuma marcada como nova.
+  - Local no Brasil: 4 (EBANX: Senior GPM Payments, Curitiba ou São Paulo, híbrido;
+    Senior PM Financial Products, Curitiba, presencial; PM Specialist Payout, Curitiba ou
+    São Paulo, presencial. Jusbrasil: Staff PM Background Check e APIs, "Brasil", sem
+    modalidade). Local no Brasil não quer dizer viável: deslocamento e frequência
+    presencial a confirmar.
+  - A confirmar: 3 (Jusbrasil: 2 "Remoto" sem país; EBANX: PM South Cone, remoto ligado a
+    Buenos Aires, sem assumir que aceita o Brasil).
+  - Fora do Brasil: 2 (EBANX: Joanesburgo híbrido; Singapura).
+- FONTES.md: Amazon, Google, Meta, Apple e Netflix em "monitoramento pelo portal oficial"
+  (sem API pública documentada confirmada; sem scraping). Melhoria futura anotada:
+  adicionar à fila uma vaga pelo link oficial.
+
 ## Próximo
 
-A pessoa reabre a tela pelo atalho e clica em "Atualizar" na fila real (Nubank, VTEX e
-QuintoAndar entram como referência inicial). Próxima rodada: descoberta por cargo, sem
-lista prévia de empresas (PM Sênior, Staff/Principal, GPM, Lead e Head de Produto, no
-Brasil ou remoto que aceite o Brasil): até 10 quadros oficiais de Greenhouse, Lever ou
-Ashby, sem integrar e sem automatizar a busca.
+Revisar e fazer o commit de EBANX e Jusbrasil. Próxima entrega: Jeeves e Airwallex, junto
+com uma seção recolhida "Fora do Brasil" na tela (só vagas claramente fora, sem descartar
+nem apagar histórico; falta de informação nunca esconde uma vaga).
