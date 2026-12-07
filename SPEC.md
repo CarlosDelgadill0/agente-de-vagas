@@ -397,6 +397,20 @@ Lever e Ashby).
     - `agente_vagas.buscar_fonte` usa a função `buscar` do conector, se houver (só o
       SmartRecruiters tem); as outras plataformas continuam numa consulta só.
 
+65. **Status `Em espera`** (2026-12-07). Os status passam a ser `A revisar`, `Em espera`,
+    `Aplicado`, `Descartado`. `Em espera` guarda uma vaga para depois sem descartá-la
+    (ex.: vagas de nível abaixo na mesma empresa enquanto a candidatura a uma vaga mais
+    sênior está em andamento).
+    - Vínculo opcional `aguardando`: `{"vaga": chave}` (outra vaga da fila) ou
+      `{"empresa": nome}`. Só vale com `Em espera`; a própria vaga ou uma chave fora da
+      fila é recusada. Sair de `Em espera` apaga o vínculo e mantém a observação.
+    - A tela mostra o status **atual** da vaga aguardada ("Aguardando: cargo · empresa
+      (local) — Aplicado"); se ela não estiver mais na fila, avisa. Nada muda sozinho: não
+      há aviso nem reativação automática quando a vaga aguardada muda de status.
+    - A busca preserva status e vínculo. Quando a vaga aguardada era manual (decisão 63)
+      e vira da fonte, o vínculo passa a apontar a nova chave.
+    - Filas antigas (sem o campo) continuam válidas; formato inválido impede abrir.
+
 ## Próximos passos possíveis
 
 - Mais empresas (mapa da etapa 8B), em `FONTES` ou num arquivo de configuração.

@@ -5,7 +5,9 @@ rede nem muda ranking, vetos ou detecção de novas: só junta o resultado do mo
 (agente_vagas.executar) com as marcações que você fez na tela.
 
 - Chave da vaga: fonte + ID (ex.: "ifoodcarreiras:8882122002").
-- Status: "A revisar", "Aplicado", "Descartado". Vaga elegível nova entra como "A revisar".
+- Status: "A revisar", "Em espera", "Aplicado", "Descartado". Vaga elegível nova entra como
+  "A revisar". "Em espera" guarda uma vaga para depois (ex.: aguardando a candidatura a uma
+  vaga mais sênior da mesma empresa); pode apontar a vaga ou a empresa aguardada.
 - Nenhuma busca apaga uma marcação. Vaga que some fica na fila com o aviso "não apareceu na
   última busca" (se a fonte respondeu) ou "fonte falhou na última busca" (se não respondeu);
   nunca é dada como fechada.
@@ -29,8 +31,8 @@ import aderencia
 from aderencia import SIM
 from resumo import _curto, _pendencia_curta
 
-A_REVISAR, APLICADO, DESCARTADO = "A revisar", "Aplicado", "Descartado"
-STATUS = [A_REVISAR, APLICADO, DESCARTADO]
+A_REVISAR, EM_ESPERA, APLICADO, DESCARTADO = "A revisar", "Em espera", "Aplicado", "Descartado"
+STATUS = [A_REVISAR, EM_ESPERA, APLICADO, DESCARTADO]
 NOMES_ANTIGOS = {"Candidatado": APLICADO}  # nome usado antes de 2026-12-04; lido como o novo
 # Motivos de descarte (opcionais; só valem com status "Descartado"). Salário desconhecido
 # não é motivo (fica "a confirmar"), e o veto à contratante continua automático.
@@ -78,6 +80,8 @@ def validar(fila):
             raise FilaInvalida(f"vaga {k}: status inválido ({v.get('status') if isinstance(v, dict) else v!r})")
         if v.get("motivo_descarte") not in [None, *MOTIVOS_DESCARTE]:  # ausente = sem motivo
             raise FilaInvalida(f"vaga {k}: motivo de descarte inválido ({v['motivo_descarte']!r})")
+        if not _aguardando_valido(v.get("aguardando")):  # ausente = sem vínculo
+            raise FilaInvalida(f"vaga {k}: campo 'aguardando' inválido ({v['aguardando']!r})")
     return fila
 
 
@@ -137,6 +141,9 @@ def juntar(fila, finais, avaliacoes, chaves_novas, relatorio, situacao, agora):
             # a ser da fonte e mantém status, motivo, observação e data da marcação.
             vagas[k] = vagas.pop(mesmo_link)
             vagas[k].update(fonte=v["fonte"], id=str(v["id"]), link=v["link"])
+            for e in vagas.values():  # "Em espera" que aguardava a vaga manual segue apontando
+                if (e.get("aguardando") or {}).get("vaga") == mesmo_link:
+                    e["aguardando"] = {"vaga": k}
         vistas.add(k)
         if a["vale"] != SIM:
             vetadas += 1
@@ -304,12 +311,23 @@ def adicionar_manual(fila, link, empresa, cargo, agora, criterios, localidade=""
 
 
 # --- Marcar e listar ------------------------------------------------------------------
-def marcar(fila, k, status, observacao, agora, motivo=None):
-    """Muda status, observação e motivo de descarte de uma vaga da fila.
+def _aguardando_valido(ag):
+    if ag is None:
+        return True
+    if not isinstance(ag, dict) or len(ag) != 1:
+        return False
+    (tipo, valor), = ag.items()
+    return tipo in ("vaga", "empresa") and isinstance(valor, str) and 0 < len(valor) <= LIMITE_CAMPO
+
+
+def marcar(fila, k, status, observacao, agora, motivo=None, aguardando=None):
+    """Muda status, observação, motivo de descarte e vínculo de espera de uma vaga da fila.
 
     motivo: um de MOTIVOS_DESCARTE ou None/"" (sem motivo); só aceito com "Descartado".
-    Ao sair de "Descartado", o motivo é apagado; a observação fica como foi enviada.
-    Erro -> ValueError (nada muda).
+    aguardando: None/{} (sem vínculo), {"vaga": chave de outra vaga da fila} ou
+    {"empresa": nome}; só aceito com "Em espera".
+    Ao sair de "Descartado" ou de "Em espera", motivo e vínculo são apagados; a observação
+    fica como foi enviada. Erro -> ValueError (nada muda).
     """
     if status not in STATUS:
         raise ValueError(f"status inválido: {status!r} (use {', '.join(STATUS)})")
@@ -322,17 +340,42 @@ def marcar(fila, k, status, observacao, agora, motivo=None):
         raise ValueError(f"motivo de descarte só vale para \"{DESCARTADO}\"")
     if k not in fila["vagas"]:
         raise ValueError(f"vaga não está na fila: {k}")
+    aguardando = aguardando or None
+    if aguardando is not None:
+        if status != EM_ESPERA:
+            raise ValueError(f"vaga aguardada só vale para \"{EM_ESPERA}\"")
+        if isinstance(aguardando, dict) and list(aguardando) == ["empresa"] and isinstance(aguardando["empresa"], str):
+            aguardando = {"empresa": " ".join(aguardando["empresa"].split())}
+        if not _aguardando_valido(aguardando):
+            raise ValueError("vaga aguardada inválida (escolha uma vaga da fila ou uma empresa)")
+        alvo = aguardando.get("vaga")
+        if alvo is not None and (alvo == k or alvo not in fila["vagas"]):
+            raise ValueError(f"a vaga aguardada precisa ser outra vaga da fila: {alvo}")
     fila = json.loads(json.dumps(fila))
     fila["vagas"][k].update(status=status, observacao=observacao.strip(), marcado_em=agora,
-                            motivo_descarte=motivo)
+                            motivo_descarte=motivo, aguardando=aguardando)
     return fila
+
+
+def _descrever_aguardando(fila, ag):
+    """Para a tela: o que a vaga em espera aguarda, com o status ATUAL da vaga aguardada."""
+    if not ag:
+        return None
+    if "empresa" in ag:
+        return {"tipo": "empresa", "empresa": ag["empresa"]}
+    e = fila["vagas"].get(ag["vaga"])
+    if e is None:
+        return {"tipo": "vaga", "chave": ag["vaga"], "existe": False}
+    return {"tipo": "vaga", "chave": ag["vaga"], "existe": True, "cargo": e.get("cargo"),
+            "empresa": e.get("empresa"), "localidade": e.get("localidade"), "status": e.get("status")}
 
 
 def listar(fila):
     """Vagas visíveis (sem as vetadas): as que apareceram na última busca na ordem de
     preparo; depois as que não apareceram. Cada item leva a sua chave e o grupo de
     localização (calculado aqui, nunca gravado; só organiza a tela)."""
-    itens = [dict(v, chave=k, grupo_local=localizacao.grupo(v.get("localidade"), v.get("modalidade")))
+    itens = [dict(v, chave=k, grupo_local=localizacao.grupo(v.get("localidade"), v.get("modalidade")),
+                  aguardando_info=_descrever_aguardando(fila, v.get("aguardando")))
              for k, v in fila["vagas"].items() if not v.get("vetada")]
     itens.sort(key=lambda v: (v["situacao_busca"] != PRESENTE, v.get("ordem") or 10**6, v["chave"]))
     return itens

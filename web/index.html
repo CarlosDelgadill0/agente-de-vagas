@@ -52,6 +52,9 @@
               background: var(--campo); color: var(--texto); }
   .descarte input { flex: 1; min-width: 200px; }
   .descarte input::placeholder { color: var(--suave); }
+  .espera label { flex: 1 1 100%; min-width: 0; }
+  .espera select { flex: 1; min-width: 0; }
+  .aguardando { margin-top: 4px; }
   .vazio { padding: 24px 16px; text-align: center; color: var(--suave); }
   #fora { margin-top: 28px; border-top: 1px solid var(--borda); padding-top: 16px; }
   #fora > summary { font-size: 15px; color: var(--texto); }
@@ -209,6 +212,8 @@ function itemDaVaga(v) {
   const feito = el("span", {class: "salvo", "aria-live": "polite"});
   const painel = painelDeDescarte(v);
   painel.hidden = v.status !== DESCARTADO;
+  const espera = painelDeEspera(v);
+  espera.hidden = v.status !== EM_ESPERA;
   // Salva assim que o status muda. A observação antiga (se houver) é mantida como está.
   sel.addEventListener("change", async () => {
     sel.disabled = true;
@@ -216,9 +221,10 @@ function itemDaVaga(v) {
     try {
       dados = await pedir("/api/marcar", {chave: v.chave, status: sel.value, observacao: v.observacao || ""});
       feito.textContent = "Salvo";
-      if (sel.value === DESCARTADO) {
-        // O cartão fica aqui até o motivo ser salvo (opcional); só as contagens mudam.
-        painel.hidden = false;
+      if (sel.value === DESCARTADO || sel.value === EM_ESPERA) {
+        // O cartão fica aqui até o motivo ou a vaga aguardada ser salvo (opcional); só as contagens mudam.
+        painel.hidden = sel.value !== DESCARTADO;
+        espera.hidden = sel.value !== EM_ESPERA;
         mostrarFiltros();
       } else {
         setTimeout(mostrar, 700);
@@ -237,10 +243,72 @@ function itemDaVaga(v) {
   return el("li", {},
     el("div", {class: "linha1"}, titulo, el("span", {class: "forca", title: "Força da candidatura"}, maiuscula(v.forca))),
     empresa,
+    linhaAguardando(v),
     detalhes,
     el("div", {class: "acoes"}, sel,
       v.marcado_em ? el("span", {class: "suave"}, "Marcado em " + data(v.marcado_em)) : null, feito),
-    painel);
+    painel, espera);
+}
+
+const EM_ESPERA = "Em espera";
+
+function descreverVaga(x) {
+  return x.cargo + " · " + x.empresa + (x.localidade ? " (" + x.localidade + ")" : "");
+}
+
+function linhaAguardando(v) {
+  const a = v.status === EM_ESPERA ? v.aguardando_info : null;
+  if (!a) return null;
+  let texto;
+  if (a.tipo === "empresa") texto = "Aguardando: empresa " + a.empresa;
+  else if (!a.existe) texto = "Aguardando uma vaga que não está mais na fila";
+  else texto = "Aguardando: " + descreverVaga(a) + " — " + a.status;
+  return el("div", {class: "suave aguardando"}, texto);
+}
+
+function painelDeEspera(v) {
+  // Opcional: a vaga ou a empresa que esta vaga aguarda. Valores "vaga:<chave>" ou "empresa:<nome>".
+  const atual = v.aguardando_info;
+  const valorAtual = !atual ? "" : atual.tipo === "empresa" ? "empresa:" + atual.empresa
+                   : atual.existe ? "vaga:" + atual.chave : "";
+  const alvo = el("select", {"aria-label": "Vaga ou empresa aguardada"});
+  alvo.append(el("option", {value: ""}, "Sem vínculo"));
+  // Mesma empresa primeiro, depois as já aplicadas; o resto por cargo.
+  const outras = dados.vagas.filter(x => x.chave !== v.chave).sort((a, b) =>
+    (b.empresa === v.empresa) - (a.empresa === v.empresa) ||
+    (b.status === "Aplicado") - (a.status === "Aplicado") ||
+    (a.cargo || "").localeCompare(b.cargo || "", "pt-BR"));
+  const grupoVagas = el("optgroup", {label: "Vagas"});
+  for (const x of outras) grupoVagas.append(el("option", {value: "vaga:" + x.chave}, descreverVaga(x) + " — " + x.status));
+  const nomes = new Set(dados.vagas.map(x => x.empresa).filter(Boolean));
+  if (atual && atual.tipo === "empresa") nomes.add(atual.empresa);
+  const grupoEmpresas = el("optgroup", {label: "Empresas"});
+  for (const n of [...nomes].sort((a, b) => a.localeCompare(b, "pt-BR")))
+    grupoEmpresas.append(el("option", {value: "empresa:" + n}, n));
+  alvo.append(grupoVagas, grupoEmpresas);
+  alvo.value = valorAtual;
+  const obs = el("input", {type: "text", maxlength: "2000", placeholder: "Observação (opcional)",
+                           "aria-label": "Observação da espera"});
+  obs.value = v.observacao || "";
+  const feito = el("span", {class: "salvo", "aria-live": "polite"});
+  const salvar = el("button", {}, "Salvar espera");
+  salvar.addEventListener("click", async () => {
+    salvar.setAttribute("aria-busy", "true");
+    feito.textContent = "";
+    const [tipo, ...resto] = alvo.value.split(":");
+    const aguardando = alvo.value ? {[tipo]: resto.join(":")} : null;
+    try {
+      dados = await pedir("/api/marcar", {chave: v.chave, status: EM_ESPERA,
+                                          observacao: obs.value, aguardando});
+      feito.textContent = "Salvo";
+      setTimeout(mostrar, 700);
+    } catch (e) {
+      mostrarAvisos(e.message);
+    } finally {
+      salvar.removeAttribute("aria-busy");
+    }
+  });
+  return el("div", {class: "descarte espera"}, el("label", {}, "Aguardando", alvo), obs, salvar, feito);
 }
 
 const DESCARTADO = "Descartado";

@@ -425,3 +425,12 @@ fast-forward, com 218 testes OK no main.
   e 11 recolhidas em "Fora do Brasil" (Decolar 10, Swile 1); as contagens incluem a
   seção recolhida.
 - A fila real recebe as fontes novas no próximo "Atualizar" com a tela reaberta.
+
+**Status "Em espera" (2026-12-07):** feito no branch `feat/em-espera` (SPEC decisão 65).
+Novo status para guardar uma vaga sem descartá-la, com vínculo opcional à vaga ou à
+empresa aguardada (caso Jeeves: vagas de PM em espera enquanto o Head of Product está em
+andamento). Sem aviso nem reativação automática. 230 testes OK; validado na porta 8766
+com cópias temporárias; a fila real não foi tocada.
+
+**Ideia futura (anotação):** um status "Aplicado, porém não selecionado", para registrar
+candidaturas recusadas. Fica anotado para quando surgirem os primeiros casos.

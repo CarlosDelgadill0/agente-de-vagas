@@ -139,7 +139,7 @@ desligar: Ctrl+C no terminal. Fechar a aba não perde nada.
 - A lista mostra **todas** as vagas elegíveis e abre nas `A revisar`, na ordem de preparo,
   com cargo, empresa, link oficial e força. O motivo do encaixe ("Por que") e os pontos a
   confirmar ficam em "Ver detalhes".
-- Cada vaga tem um status (`A revisar`, `Aplicado`, `Descartado`), salvo assim que você
+- Cada vaga tem um status (`A revisar`, `Em espera`, `Aplicado`, `Descartado`), salvo assim que você
   troca a opção. `Aplicado` é uma marcação sua, depois de enviar a candidatura; a tela não
   envia nada.
 - Ao marcar `Descartado`, aparecem um **motivo** e uma **observação**, ambos opcionais, com
@@ -148,6 +148,10 @@ desligar: Ctrl+C no terminal. Fechar a aba não perde nada.
   encerrada ou link indisponível; Vaga duplicada; Outro. Voltar para `A revisar` apaga o
   motivo e mantém a observação. Salário desconhecido não é descarte (fica "a confirmar"),
   e o veto à contratante continua automático.
+- `Em espera` guarda uma vaga para depois, sem descartá-la. Ao marcar, aparece
+  **Aguardando** (opcional): escolha outra vaga da fila ou uma empresa, e "Salvar espera".
+  O cartão mostra o que ela aguarda e o status atual dessa vaga. Nada é reativado
+  sozinho; voltar para outro status apaga o vínculo.
 - As marcações ficam em `fila_status.json` (fora do Git), pela chave fonte + ID. Nenhuma
   busca apaga uma marcação. Vaga que some fica com o aviso "não apareceu na última busca";
   fonte que falha deixa o aviso "fonte falhou na última busca". Nada é dado como fechado.
