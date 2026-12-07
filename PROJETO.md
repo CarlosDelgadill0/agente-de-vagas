@@ -14,7 +14,7 @@ Registro de etapas, do que falta e do próximo passo. As decisões técnicas fic
 | 5 | Priorizar por aderência: separar "é vaga de Produto" de "vale minha candidatura" | **concluída** (2026-12-04; teste de utilidade 3 cancelado) | `main` · `cb07359`, `f25335e` |
 | 6 | Preparar para uso diário: resumo local com até 5 vagas para preparar | **concluída** (2026-12-04) | `main` · `16bbda4` |
 | 7 | Usar e refinar: fila de vagas numa tela local | **concluída** (2026-12-04) | `main` · `3792633`, `6095bd4` |
-| 8 | Aumentar a cobertura de vagas, começando pelo Nubank | **em andamento** (8A concluída; pesquisa 8B concluída; VTEX e QuintoAndar cadastrados; EBANX e Jusbrasil cadastrados; Jeeves, Airwallex e seção "Fora do Brasil" concluídos; cobertura das 24 empresas da matriz mapeada, sem fonte nova; "Adicionar vaga por link" concluído) | `main` · `59e494e` (8A), `1c7e172` (8B + VTEX/QuintoAndar), `bc76c65` (EBANX/Jusbrasil), `d601704` (Jeeves/Airwallex + "Fora do Brasil"), `23ca8e4` (cobertura da matriz), `9a9dfdb` (vaga por link) |
+| 8 | Aumentar a cobertura de vagas, começando pelo Nubank | **em andamento** (8A concluída; pesquisa 8B concluída; VTEX e QuintoAndar cadastrados; EBANX e Jusbrasil cadastrados; Jeeves, Airwallex e seção "Fora do Brasil" concluídos; cobertura das 24 empresas da matriz mapeada, sem fonte nova; "Adicionar vaga por link" concluído; InHire analisado, sem integração; novas implementações pausadas) | `main` · `59e494e` (8A), `1c7e172` (8B + VTEX/QuintoAndar), `bc76c65` (EBANX/Jusbrasil), `d601704` (Jeeves/Airwallex + "Fora do Brasil"), `23ca8e4` (cobertura da matriz), `9a9dfdb` (vaga por link) |
 
 ## Etapa 4: situação
 
@@ -314,7 +314,8 @@ exige token da conta da empresa.
 - VTEX e Grupo QuintoAndar usam Greenhouse: recomendação `integrar` com o conector que já
   existe (próxima entrega).
 - Loggi usa InHire: próxima candidata a um conector novo, depois de verificar o acesso
-  documentado.
+  documentado. (Reavaliado em 2026-12-07: sem acesso público documentado; fica em
+  monitoramento pelo portal. Ver "Próximo".)
 - Nuvemshop, Mercado Livre, Amazon, Rappi e Shopee: consulta manual por enquanto.
 
 **VTEX e QuintoAndar (concluído em 2026-12-04; `main` · `1c7e172`; 171 testes OK no main
@@ -384,7 +385,8 @@ Airwallex entram como referência inicial).
 `feat/cobertura-matriz`. iFood e Nubank já estavam no app; para as outras 22 não
 encontramos quadro oficial compatível com Greenhouse, Lever ou Ashby, então nenhuma fonte
 nova entrou e o código não mudou. Itaú e
-Grupo Boticário (Gupy) e Alelo (InHire) dependem de conector novo autorizado; as demais
+Grupo Boticário (Gupy) e Alelo (InHire) dependiam de conector novo autorizado (a Alelo foi
+para monitoramento depois da análise do InHire, abaixo); as demais
 ficam em monitoramento pelo portal oficial. Uber e Santander recusaram o acesso
 automático à página (HTTP 406 e 403), e isso não foi contornado. Detalhes e links no
 [FONTES.md](FONTES.md). O filtro de Produto não mudou (Project Manager continua fora).
@@ -395,5 +397,14 @@ como "A revisar"; aviso se o link já está na fila; veto de contratante mantido
 mesmo link vira um cartão só, sem mexer no CSV nem na detecção de vagas novas. Validado
 na porta 8766 com cópias temporárias; a fila real não foi atualizada.
 
-Próximo passo da etapa 8 depois disso: a definir (candidato: conector InHire com acesso
-documentado, que serviria a Loggi, a Nuvemshop e a Alelo).
+O recurso fica como opção, sem melhorias planejadas.
+
+**Análise do InHire (2026-12-07):** Loggi, Alelo e Nuvemshop ficam em monitoramento pelo
+portal oficial. Não encontramos acesso público documentado: a API da InHire exige login
+de um usuário da empresa (credencial da empresa), e o endereço que as páginas públicas
+usam não é documentado como acesso público (não foi consultado). A conferência manual
+encontrou no máximo uma vaga candidata naquele momento (Alelo). Nenhum conector InHire
+será feito. Detalhes no [FONTES.md](FONTES.md).
+
+**Pausa:** novas implementações ficam pausadas até revisarmos a estratégia de descoberta
+de vagas. A etapa 8 continua em andamento, sem próximo passo definido até essa revisão.

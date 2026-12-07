@@ -32,11 +32,16 @@ lê essas páginas: sem scraping e sem endpoints internos. Links abertos em 2026
 | Meta | https://www.metacareers.com/jobs |
 | Apple | https://jobs.apple.com/pt-br/search |
 | Netflix | https://explore.jobs.netflix.net/careers |
+| Loggi | https://www.loggi.com/carreiras/ (vagas em https://loggi.inhire.app/vagas) |
+| Alelo | https://www.alelo.com.br/trabalhe-conosco (vagas em https://alelo.inhire.app/vagas) |
+| Nuvemshop | https://www.nuvemshop.com.br/trabalhe-na-nuvemshop (vagas em https://nuvemshop-tiendanube.inhire.app/vagas) |
 
-**Adicionar vaga por link (2026-12-07, SPEC decisão 63):** uma vaga vista num desses
-portais pode ser adicionada à fila pelo link oficial, com empresa e cargo digitados. O
-link não é aberto. Ela entra como `A revisar`, sem mudar filtros, ranking, vetos nem o
-histórico das fontes automáticas.
+Loggi, Alelo e Nuvemshop entraram nesta lista depois da análise do InHire (abaixo).
+
+**Adicionar vaga por link (2026-12-07, SPEC decisão 63):** recurso opcional. Uma vaga
+vista num desses portais pode ser adicionada à fila pelo link oficial, com empresa e
+cargo digitados. O link não é aberto. Ela entra como `A revisar`, sem mudar filtros,
+ranking, vetos nem o histórico das fontes automáticas. Não há melhorias planejadas.
 
 ## Cobertura das 24 empresas da matriz (2026-12-07)
 
@@ -65,7 +70,7 @@ existente*, *exige conector novo autorizado* ou *monitoramento pelo portal*.
 | Luizalabs/Magalu | monitoramento pelo portal | https://carreiras.magazineluiza.com.br/ | 99jobs | API pública documentada |
 | Itaú | exige conector novo autorizado | https://carreiras.itau.com.br/ (vagas em `vemproitau.gupy.io`) | Gupy | a API da Gupy exige token da conta da empresa |
 | Grupo Boticário | exige conector novo autorizado | https://www.grupoboticario.com.br/carreiras/ (vagas em `grupoboticario.gupy.io`) | Gupy | a API da Gupy exige token da conta da empresa |
-| Alelo | exige conector novo autorizado | https://www.alelo.com.br/trabalhe-conosco (vagas em `alelo.inhire.app`) | InHire | conector InHire (mesmo caminho da Loggi), com acesso documentado |
+| Alelo | monitoramento pelo portal (era "exige conector novo autorizado"; ver análise do InHire) | https://www.alelo.com.br/trabalhe-conosco (vagas em `alelo.inhire.app`) | InHire | acesso público documentado (não encontrado) |
 | PicPay | monitoramento pelo portal | https://picpay.com/carreiras (leva ao Oracle Recruiting Cloud) | Oracle | API pública documentada |
 | Pluxee | monitoramento pelo portal | https://www.pluxee.com.br/ (link para `pluxee.wd3.myworkdayjobs.com`) | Workday | API pública documentada |
 | Ticket (Edenred) | monitoramento pelo portal | https://www.edenred.com.br/carreiras/ | Workday (EdenPeople, segundo a política de privacidade da Edenred) | confirmar o link de vagas e uma API pública documentada |
@@ -82,8 +87,29 @@ Observações:
 - Gupy, InHire, Workday, Eightfold, Oracle, Phenom, Cornerstone e SuccessFactors ficam de
   fora até haver acesso documentado e um conector autorizado. Nada de scraping nem de
   endpoints internos.
-- Para as empresas em monitoramento, vale a melhoria futura de adicionar uma vaga à fila
-  pelo link oficial (ver acima).
+- Para as empresas em monitoramento, uma vaga pode entrar na fila pela opção opcional
+  "Adicionar vaga por link" (ver acima).
+
+## Análise do InHire: Loggi, Alelo e Nuvemshop (2026-12-07)
+
+Análise só de leitura. **Decisão: as três ficam em monitoramento pelo portal oficial**
+(tabela "Monitoramento pelo portal oficial", acima). Nenhum conector InHire será feito.
+
+- **Portais oficiais confirmados:** o site de cada empresa leva ao quadro InHire dela
+  (`loggi.inhire.app`, `alelo.inhire.app`, `nuvemshop-tiendanube.inhire.app`).
+- **Acesso:** não encontramos acesso público documentado para consultar as vagas.
+  - A API documentada em https://docs.inhire.com.br é a da empresa cliente: exige login de
+    um usuário da empresa (e-mail e senha), o cabeçalho `X-Tenant` e um token JWT
+    (https://docs.inhire.com.br/api/autenticacao). Usá-la exigiria credencial da empresa.
+  - As páginas públicas carregam as vagas de `api.inhire.app`, que não é documentado como
+    acesso público. Seria um endpoint interno; não foi consultado.
+  - Não encontramos feed XML ou RSS público documentado.
+- **Cobertura:** a conferência manual, feita na busca de cada portal com "Produto" e
+  "Product", encontrou no máximo uma vaga candidata naquele momento: Alelo, "Gerente de
+  Produtos, Tecnologia e Operações". Loggi e Nuvemshop: nenhuma. Títulos sem esses termos
+  podem ter escapado.
+- **Reavaliar** só se a InHire publicar um acesso público documentado. Até lá, uma vaga
+  boa vista nesses portais pode entrar pela opção "Adicionar vaga por link".
 
 ## Resultado da 8B
 
@@ -101,8 +127,9 @@ entrega própria (ver "No app" acima); as demais não foram integradas.
 | Rappi | https://rappi.wd12.myworkdayjobs.com/es/Rappi_jobs (link do rodapé de rappi.com.br) | Workday | não encontrado | consulta manual por enquanto |
 | Shopee | https://careers.shopee.com.br/ | portal próprio | não encontrado | consulta manual por enquanto |
 
-Observação: a Nuvemshop também usa InHire. Se o conector InHire da Loggi for feito com
-acesso documentado, a Nuvemshop pode ser reavaliada; até lá continua manual.
+Observação: a Nuvemshop também usa InHire. Atualização de 2026-12-07: a análise do InHire
+(acima) não encontrou acesso público documentado; Loggi e Nuvemshop ficam em
+monitoramento pelo portal oficial.
 
 ## Ainda sem pesquisa nesta etapa
 
