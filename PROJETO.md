@@ -14,7 +14,7 @@ Registro de etapas, do que falta e do próximo passo. As decisões técnicas fic
 | 5 | Priorizar por aderência: separar "é vaga de Produto" de "vale minha candidatura" | **concluída** (2026-12-04; teste de utilidade 3 cancelado) | `main` · `cb07359`, `f25335e` |
 | 6 | Preparar para uso diário: resumo local com até 5 vagas para preparar | **concluída** (2026-12-04) | `main` · `16bbda4` |
 | 7 | Usar e refinar: fila de vagas numa tela local | **concluída** (2026-12-04) | `main` · `3792633`, `6095bd4` |
-| 8 | Aumentar a cobertura de vagas, começando pelo Nubank | **em andamento** (8A concluída; pesquisa 8B concluída; VTEX e QuintoAndar cadastrados; EBANX e Jusbrasil cadastrados; Jeeves, Airwallex e seção "Fora do Brasil" concluídos; cobertura das 24 empresas da matriz mapeada, sem fonte nova; "Adicionar vaga por link" concluído; InHire analisado, sem integração; descoberta ampla e conector SmartRecruiters no branch `feat/descoberta-ampla`, aguardando revisão) | `main` · `59e494e` (8A), `1c7e172` (8B + VTEX/QuintoAndar), `bc76c65` (EBANX/Jusbrasil), `d601704` (Jeeves/Airwallex + "Fora do Brasil"), `23ca8e4` (cobertura da matriz), `9a9dfdb` (vaga por link) |
+| 8 | Aumentar a cobertura de vagas, começando pelo Nubank | **em andamento** (8A concluída; pesquisa 8B concluída; VTEX e QuintoAndar cadastrados; EBANX e Jusbrasil cadastrados; Jeeves, Airwallex e seção "Fora do Brasil" concluídos; cobertura das 24 empresas da matriz mapeada, sem fonte nova; "Adicionar vaga por link" concluído; InHire analisado, sem integração; descoberta ampla e conector SmartRecruiters concluídos) | `main` · `59e494e` (8A), `1c7e172` (8B + VTEX/QuintoAndar), `bc76c65` (EBANX/Jusbrasil), `d601704` (Jeeves/Airwallex + "Fora do Brasil"), `23ca8e4` (cobertura da matriz), `9a9dfdb` (vaga por link), `794b2b9` (descoberta ampla + SmartRecruiters) |
 
 ## Etapa 4: situação
 
@@ -410,7 +410,8 @@ será feito. Detalhes no [FONTES.md](FONTES.md).
 estratégia de descoberta. A revisão foi feita em 2026-12-07: um conector serve a muitas
 empresas; o trabalho é descobrir quais empresas usam cada sistema, por segmento e por cargo.
 
-**Descoberta ampla e SmartRecruiters (2026-12-07):** branch `feat/descoberta-ampla`.
+**Descoberta ampla e SmartRecruiters (2026-12-07):** concluída no `main` em `794b2b9`, por
+fast-forward, com 218 testes OK no main.
 - Passo A: ~280 empresas de polos de tecnologia (inclusive indústria, energia, agro e
   bancos) e busca pública por cargo; 4.615 consultas às APIs públicas; quadros
   conferidos pelo nome e pelo texto das vagas. Detalhes e descartes no FONTES.md.
@@ -423,4 +424,4 @@ empresas; o trabalho é descobrir quais empresas usam cada sistema, por segmento
   Acrescentam 52 vagas elegíveis à fila (cópia): 34 com local no Brasil, 7 a confirmar
   e 11 recolhidas em "Fora do Brasil" (Decolar 10, Swile 1); as contagens incluem a
   seção recolhida.
-- Aguardando revisão antes do commit.
+- A fila real recebe as fontes novas no próximo "Atualizar" com a tela reaberta.
