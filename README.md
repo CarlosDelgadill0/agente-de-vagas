@@ -1,5 +1,7 @@
 # Agente de Vagas (protótipo)
 
+> **English:** [README.en.md](README.en.md)
+
 Lê as vagas públicas de 37 empresas e gera um CSV com as vagas de Produto. A lista
 completa, com links, está em [FONTES.md](FONTES.md) ("No app"). As plataformas:
 
