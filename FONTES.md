@@ -85,7 +85,7 @@ no Brasil; as da Decolar e da Swile hoje ficam na seção "Fora do Brasil".
 | Quadro | Motivo |
 |---|---|
 | Jobgether (Lever `jobgether`) | agregador que publica para empresas parceiras; contratante não fica claro |
-| AB InBev/BEES (Greenhouse `bees`) | contratante vetada |
+| Um quadro de contratante vetada pela pessoa (nome omitido) | contratante vetada |
 | Axon, Stripe, Adyen, Coinbase, Binance, Datadog, Spotify, Ebury, Payoneer, Epic Games, MongoDB, Elastic e outras globais | quase todas as vagas de Produto fora do Brasil ou remotas sem país; muito ruído para pouca vaga no Brasil |
 | Valtech, Topsort, CharterUP, Launch Potato, Teachable, B Lab | sem vaga de Produto no Brasil ou quadro com poucas vagas fora do foco |
 | Accor (SmartRecruiters) | 156 vagas no Brasil, nenhuma de Produto e fora do polo de tecnologia |

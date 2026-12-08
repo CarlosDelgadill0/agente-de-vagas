@@ -81,7 +81,7 @@ Gupy (Boticário) exige um token da conta da empresa, então não começamos por
    portal filtrado, porque a localidade dela é só "São Paulo, SP".
 
 **Falta**
-- [x] Validação reduzida combinada com Carlos (2026-12-04):
+- [x] Validação reduzida combinada com a pessoa (2026-12-04):
       `python -m unittest discover -s tests -v` → **Ran 44 tests, OK**. A linha
       `Data Product Manager` do CSV foi conferida com a página oficial: mesmo link/UUID
       `b79eb96a-…`, mesmo título, localidade "Brazil" e "Remote" = modalidade `remoto`.
@@ -121,7 +121,7 @@ Gupy (Boticário) exige um token da conta da empresa, então não começamos por
 
 **Falta**
 - [x] Proteger o retorno vazio.
-- [x] Carlos rodar a validação manual (ver README, "Validar a etapa 3"). Feita em
+- [x] A pessoa rodar a validação manual (ver README, "Validar a etapa 3"). Feita em
       2026-12-04 no terminal do app: 25 testes OK; 1ª consulta = referência (83 iFood,
       75 Wellhub); 2ª = 0 novas; vaga simulada (iFood 8305897002) apareceu como nova no
       relatório e no CSV; arquivos de teste removidos.
@@ -271,14 +271,10 @@ tela web local (nada dele tinha sido implementado; as regras foram reaproveitada
   veio de uma frase sobre se comunicar em inglês com times de outros fusos ou países, que
   fala de comunicação, não de mercados. Efeito: só a ordem (força `Alta` em vez de
   `Média`). Refinar os termos do domínio fica para quando a ordem importar.
-- **Matriz de habilidades** (decisões da pessoa, 2026-12-04, aplicadas em `perfil/`):
-  aquisição de usuários virou o S00 com nota 3, saindo do S07; o S07 ficou só marketing
-  digital e tráfego, com nota 2; S24 confirmado com nota 5; inglês e espanhol avançados já
-  estavam com nota 5. Efeito no ranking ao vivo: nenhum na ordem nem na força (só o nome
-  de uma lacuna na vaga Advolve mudou). Suíte: 152 testes OK, com a calibração pessoal.
-  Aquisição de novos parceiros/lojistas virou uma habilidade nova (S42, nota 2); o S03
-  (marketplace, nota 5) não mudou. Nenhuma vaga atual cita esse tema, então o ranking não
-  mudou. Não há mais dúvidas pendentes na matriz.
+- **Matriz de habilidades** (decisões da pessoa, 2026-12-04, aplicadas em `perfil/`, fora
+  do Git): ajustes de nomes e notas de algumas habilidades e uma habilidade nova. Efeito no
+  ranking ao vivo: nenhum na ordem nem na força. Suíte: 152 testes OK, com a calibração
+  pessoal. Não há mais dúvidas pendentes na matriz.
 
 ### Atalho para abrir a tela (2026-12-04)
 
