@@ -1,7 +1,7 @@
 """Tela local da fila de vagas (etapa 7).
 
-Uso:  python servidor.py [--dados PASTA] [--criterios perfil/criterios.json] [--porta 8765]
-                         [--sem-navegador]
+Uso:  python servidor.py [--dados PASTA] [--criterios perfil/criterios.json]
+                         [--curriculos perfil/curriculos.json] [--porta 8765] [--sem-navegador]
 
 Abre http://127.0.0.1:8765 no navegador. Só a biblioteca padrão do Python: nada para
 instalar. O servidor só escuta no próprio computador (127.0.0.1) e só aceita pedidos da
@@ -23,6 +23,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import aderencia
 import agente_vagas
+import curriculos
 import fila
 import novidades
 
@@ -37,7 +38,8 @@ class App:
     """Estado da tela: caminhos, critérios e a fila em memória (sempre igual ao arquivo)."""
 
     def __init__(self, dados, criterios, buscar=agente_vagas.buscar_fonte, fontes=None,
-                 relogio=agente_vagas.agora_iso):
+                 relogio=agente_vagas.agora_iso, config_curriculos=None):
+        self.config_curriculos = config_curriculos  # None = sem etiqueta de currículo
         self.estado = os.path.join(dados, "estado_vagas.json")
         self.csv = os.path.join(dados, "vagas_produto.csv")
         self.arquivo_fila = os.path.join(dados, "fila_status.json")
@@ -45,6 +47,7 @@ class App:
         self.fontes = agente_vagas.FONTES if fontes is None else fontes
         # Fila ilegível -> FilaInvalida sobe e nada é sobrescrito.
         self.fila = fila.carregar(self.arquivo_fila)
+        self._versao = self._versao_do_arquivo()
         if self.fila is None:
             importada = fila.importar_csv(self.csv, {f.empresa: f.chave for f in self.fontes},
                                           self.relogio())
@@ -52,19 +55,49 @@ class App:
                 fila.salvar(self.arquivo_fila, importada)
             self.fila = importada or fila.vazia()
 
+    def _versao_do_arquivo(self):
+        try:
+            st = os.stat(self.arquivo_fila)
+            return (st.st_mtime_ns, st.st_size)
+        except OSError:
+            return None
+
+    def sincronizar(self):
+        """Relê a fila se outro programa (ex.: negativas.py) gravou o arquivo depois da
+        última leitura ou gravação da tela. Arquivo ilegível -> mantém a fila em memória."""
+        versao = self._versao_do_arquivo()
+        if versao is None or versao == self._versao:
+            return
+        try:
+            lida = fila.carregar(self.arquivo_fila)
+        except fila.FilaInvalida:
+            return
+        if lida is not None:
+            self.fila, self._versao = lida, versao
+
+    def _gravar(self, nova):
+        fila.salvar(self.arquivo_fila, nova)  # se falhar, a fila em memória não muda
+        self.fila = nova
+        self._versao = self._versao_do_arquivo()
+
     def tela(self):
-        return {"vagas": fila.listar(self.fila), "contagens": fila.contagens(self.fila),
+        self.sincronizar()
+        vagas = fila.listar(self.fila)
+        for v in vagas:  # calculado na hora; nunca gravado na fila
+            v["curriculo"] = curriculos.recomendar(v, self.config_curriculos)
+        return {"vagas": vagas, "contagens": fila.contagens(self.fila),
                 "ultima_busca": self.fila["ultima_busca"], "status": fila.STATUS,
                 "motivos_descarte": fila.MOTIVOS_DESCARTE}
 
     def marcar(self, k, status, observacao, motivo=None, aguardando=None):
+        self.sincronizar()
         nova = fila.marcar(self.fila, k, status, observacao, self.relogio(), motivo, aguardando)
-        fila.salvar(self.arquivo_fila, nova)  # se falhar, a fila em memória não muda
-        self.fila = nova
+        self._gravar(nova)
 
     def adicionar(self, corpo):
         """Vaga por link (o link não é aberto). Devolve a tela com "adicionada" (chave nova)
         ou "ja_na_fila" (a vaga que já estava lá, sem mudança). Erro -> ValueError/OSError."""
+        self.sincronizar()
         nova, k, existia = fila.adicionar_manual(
             self.fila, corpo.get("link"), corpo.get("empresa"), corpo.get("cargo"),
             self.relogio(), self.criterios, corpo.get("localidade"), corpo.get("modalidade"),
@@ -75,14 +108,14 @@ class App:
             resposta["ja_na_fila"] = {"chave": k, "cargo": e.get("cargo"), "empresa": e.get("empresa"),
                                       "status": e.get("status"), "vetada": bool(e.get("vetada"))}
             return resposta
-        fila.salvar(self.arquivo_fila, nova)  # se falhar, a fila em memória não muda
-        self.fila = nova
+        self._gravar(nova)
         resposta = self.tela()
         resposta["adicionada"] = k
         return resposta
 
     def atualizar(self):
         """Roda o motor. Devolve None se deu certo, ou a mensagem de erro (nada se perde)."""
+        self.sincronizar()
         guardada = {}
 
         def gravar_fila(r):  # chamado ANTES de salvar a referência de vagas novas
@@ -104,6 +137,7 @@ class App:
             return (f"Não foi possível gravar o CSV ({exc}). Ele está aberto no Excel? Feche e "
                     "tente de novo. Suas marcações e a referência ficaram como estavam.")
         self.fila = guardada["fila"]
+        self._versao = self._versao_do_arquivo()
         return None
 
 
@@ -230,6 +264,8 @@ def main(argv=None):
                    help="pasta da referência, do CSV e da fila (padrão: a pasta do projeto)")
     p.add_argument("--criterios", default=os.path.join(RAIZ, "perfil", "criterios.json"),
                    help="JSON de critérios pessoais (padrão: perfil/criterios.json)")
+    p.add_argument("--curriculos", default=os.path.join(RAIZ, "perfil", "curriculos.json"),
+                   help="JSON das categorias de currículo (padrão: perfil/curriculos.json)")
     p.add_argument("--porta", type=int, default=8765)
     p.add_argument("--sem-navegador", action="store_true", help="não abrir o navegador")
     args = p.parse_args(argv)
@@ -239,9 +275,15 @@ def main(argv=None):
     except aderencia.CriteriosInvalidos as exc:
         print(f"[ERRO] critérios inválidos: {exc}\nNada foi alterado.", file=sys.stderr)
         return 4
+    try:
+        config_curriculos = curriculos.carregar(args.curriculos)
+    except curriculos.CurriculosInvalidos as exc:  # não impede a fila de abrir
+        print(f"[AVISO] {args.curriculos} inválido ({exc}): a tela abre sem a etiqueta de "
+              "currículo.", file=sys.stderr)
+        config_curriculos = None
     os.makedirs(args.dados, exist_ok=True)
     try:
-        app = App(args.dados, criterios)
+        app = App(args.dados, criterios, config_curriculos=config_curriculos)
     except fila.FilaInvalida as exc:
         print(f"[ERRO] fila ilegível ({exc}). Nada foi alterado. Corrija ou renomeie "
               f"{os.path.join(args.dados, 'fila_status.json')}.", file=sys.stderr)

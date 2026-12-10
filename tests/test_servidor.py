@@ -103,7 +103,7 @@ class TestServidor(BaseServidor):
         self.ligar()
         _, tela, _ = self.pedir("GET", "/api/fila")
         self.assertEqual(len(tela["vagas"]), 7)
-        self.assertEqual(tela["contagens"], {"A revisar": 7, "Em espera": 0, "Aplicado": 0, "Descartado": 0})
+        self.assertEqual(tela["contagens"], {"A revisar": 7, "Em espera": 0, "Aplicado": 0, "Reprovado": 0, "Descartado": 0})
         self.assertEqual(tela["ultima_busca"]["origem"], "csv")
         self.assertTrue(os.path.exists(os.path.join(self.d, "fila_status.json")))
 

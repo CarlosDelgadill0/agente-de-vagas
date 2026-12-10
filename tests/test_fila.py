@@ -115,7 +115,7 @@ class TestJuntar(BaseFila):
         self.buscar({"um": um2, "bloq": BLOQ}, T2)
         self.assertNotIn("um:1", [x["chave"] for x in fila.listar(self.fila)])
         self.assertEqual(self.vaga("um:1")["status"], fila.APLICADO)
-        self.assertEqual(fila.contagens(self.fila), {fila.A_REVISAR: 6, fila.EM_ESPERA: 0, fila.APLICADO: 0,
+        self.assertEqual(fila.contagens(self.fila), {fila.A_REVISAR: 6, fila.EM_ESPERA: 0, fila.APLICADO: 0, fila.REPROVADO: 0,
                                                      fila.DESCARTADO: 0})
 
     def test_juntar_nao_altera_a_fila_original(self):

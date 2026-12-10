@@ -411,6 +411,36 @@ Lever e Ashby).
       e vira da fonte, o vínculo passa a apontar a nova chave.
     - Filas antigas (sem o campo) continuam válidas; formato inválido impede abrir.
 
+66. **Status `Reprovado`** (2026-12-10). Os status passam a ser `A revisar`, `Em espera`,
+    `Aplicado`, `Reprovado`, `Descartado`. `Reprovado` registra a negativa de uma
+    candidatura e é diferente de `Descartado` (decisão sua de não aplicar).
+    - Só uma vaga `Aplicado` (ou já `Reprovado`) pode ir para `Reprovado`; de outro
+      status, o pedido é recusado e nada muda. Na tela, a opção fica desabilitada fora de
+      `Aplicado`.
+    - Sair de `Reprovado` é livre (ex.: engano volta para `Aplicado`). Motivo de descarte
+      e vínculo de espera não valem com `Reprovado`.
+    - A busca preserva o status, como os demais.
+
+67. **Negativas por e-mail** (2026-12-10, `negativas.py`). O app não lê e-mail nem guarda
+    credencial: a tarefa agendada do Claude (12h, Sonnet) lê o Gmail pelo conector, só
+    leitura, e entrega os e-mails em `negativas_entrada.json`. O módulo decide localmente:
+    - negativa = frase de recusa explícita (lista em PT/EN/ES); frases genéricas como
+      "unfortunately" e "not selected" ficam de fora porque aparecem em confirmações;
+    - só vagas `Aplicado`; empresa no remetente/nome/assunto (no corpo, só junto com o cargo
+      inteiro); casamento claro = única vaga da empresa com metade do cargo no texto, ou a
+      melhor com 75%+ do cargo e 25 pontos à frente da segunda;
+    - casamento claro → `Reprovado` + nota na observação; dúvida ou sem vaga → nada muda e
+      vai para o relatório; IDs processados em `negativas_estado.json`;
+    - a tela relê `fila_status.json` quando o arquivo muda (mtime e tamanho) antes de
+      mostrar ou gravar, para não desfazer o que o script gravou.
+68. **Recomendação de currículo por vaga** (2026-12-10, `curriculos.py`). A tela mostra em cada
+    vaga a etiqueta "Usar currículo N · nome". As categorias ficam num arquivo pessoal
+    (`perfil/curriculos.json`, fora do Git; modelo fictício em `curriculos.exemplo.json`).
+    A regra é determinística e usa só cargo e empresa: primeiro a palavra do cargo, na ordem das
+    categorias; depois a empresa; por fim a categoria `padrao`. É calculada na hora de mostrar e
+    nunca gravada na fila. Sem o arquivo, a tela fica sem a etiqueta. Com o arquivo inválido, a
+    tela abre com um aviso. Os currículos em si ficam fora do Git.
+
 ## Próximos passos possíveis
 
 - Mais empresas (mapa da etapa 8B), em `FONTES` ou num arquivo de configuração.

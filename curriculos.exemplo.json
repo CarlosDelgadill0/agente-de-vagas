@@ -1,0 +1,15 @@
+{
+ "_leia": "Modelo FICTÍCIO. Copie para perfil/curriculos.json e ajuste. A ordem das categorias importa: a primeira com uma palavra no cargo ganha; depois vale a lista de empresas; sem sinal, vale 'padrao'.",
+ "padrao": "2",
+ "categorias": [
+  {"id": "1", "nome": "Pagamentos", "arquivo": "perfil/curriculos/curriculo_1.docx",
+   "palavras_cargo": ["payments", "pagamentos", "credit", "risk"],
+   "empresas": ["Fintech Exemplo"]},
+  {"id": "3", "nome": "Plataforma e IA", "arquivo": "perfil/curriculos/curriculo_3.docx",
+   "palavras_cargo": ["api", "platform", "ai", "ia", "integration"],
+   "empresas": []},
+  {"id": "2", "nome": "Marketplace e jornada", "arquivo": "perfil/curriculos/curriculo_2.docx",
+   "palavras_cargo": ["checkout", "marketplace", "growth", "loyalty"],
+   "empresas": ["Marketplace Exemplo"]}
+ ]
+}

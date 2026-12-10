@@ -26,9 +26,11 @@ It's a personal project, built with Claude Code as a pair programmer.
    points to confirm, strength (high / medium / low / to confirm) with the exact sentences
    from the posting that support it, and a preparation order.
 5. **Review queue** in a local web page: statuses *To review*, *On hold* (optionally linked
-   to the job or company it is waiting on), *Applied* and *Discarded* (with a reason).
+   to the job or company it is waiting on), *Applied*, *Rejected* (only from *Applied*, when
+   the company says no) and *Discarded* (with a reason).
    Openings clearly outside Brazil go to a collapsed section. Jobs can also be added by
-   pasting the official link.
+   pasting the official link. Each job shows which CV version to use ("Use CV N"), from
+   categories kept in a personal, untracked file.
 
 ## Design principles
 

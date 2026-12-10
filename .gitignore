@@ -3,6 +3,9 @@ vagas_produto.csv
 estado_vagas.json
 resumo_vagas.md*
 fila_status.json*
+negativas_entrada.json
+negativas_estado.json*
+negativas_relatorio.md
 .estado_*.tmp
 
 # Python

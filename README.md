@@ -141,9 +141,12 @@ desligar: Ctrl+C no terminal. Fechar a aba não perde nada.
 - A lista mostra **todas** as vagas elegíveis e abre nas `A revisar`, na ordem de preparo,
   com cargo, empresa, link oficial e força. O motivo do encaixe ("Por que") e os pontos a
   confirmar ficam em "Ver detalhes".
-- Cada vaga tem um status (`A revisar`, `Em espera`, `Aplicado`, `Descartado`), salvo assim que você
-  troca a opção. `Aplicado` é uma marcação sua, depois de enviar a candidatura; a tela não
-  envia nada.
+- Cada vaga tem um status (`A revisar`, `Em espera`, `Aplicado`, `Reprovado`, `Descartado`),
+  salvo assim que você troca a opção. `Aplicado` é uma marcação sua, depois de enviar a
+  candidatura; a tela não envia nada.
+- `Reprovado` é para quando a empresa responde com a negativa. Só uma vaga `Aplicado` pode ir
+  para `Reprovado` (a opção fica desabilitada nos outros status); dá para voltar se foi
+  engano.
 - Ao marcar `Descartado`, aparecem um **motivo** e uma **observação**, ambos opcionais, com
   o botão "Salvar motivo". Motivos: Remuneração abaixo do mínimo; Local ou frequência
   presencial inviável; Escopo pouco aderente; Requisito obrigatório que não atendo; Vaga
@@ -185,6 +188,40 @@ feche-a para desligar a tela. Se a tela já estiver aberta, um novo clique só a
 navegador nela. Se der erro (Python não encontrado, porta ocupada por outro programa,
 fila ilegível), a janela fica parada mostrando a mensagem. O `.cmd` procura o Python em
 `%LOCALAPPDATA%\Programs\Python\Python312`; se instalar outra versão, ajuste essa linha.
+
+### Negativas por e-mail → `Reprovado` (`negativas.py`)
+
+Uma tarefa agendada do app do Claude roda todo dia às 12h (modelo Sonnet), com o app
+aberto. Ela **só lê** o Gmail pelo conector, grava os e-mails de processo seletivo dos
+últimos 3 dias em `negativas_entrada.json` (fora do Git) e roda:
+
+```powershell
+python negativas.py --emails negativas_entrada.json            # aplica
+python negativas.py --emails negativas_entrada.json --simular  # só mostra
+```
+
+- É negativa só com uma frase clara de recusa (português, inglês ou espanhol). E-mail de
+  confirmação ("se você não for selecionado…") não conta.
+- A vaga precisa estar como `Aplicado`, a empresa precisa aparecer no remetente, no nome do
+  remetente ou no assunto, e o cargo é comparado com o texto. Casamento claro → `Reprovado`,
+  com a negativa anotada na observação (a observação antiga fica).
+- Qualquer dúvida (ex.: duas vagas da mesma empresa sem cargo no e-mail) → nada muda; o
+  e-mail aparece em "A decidir" no `negativas_relatorio.md` até você marcar na tela.
+- Cada e-mail é processado uma vez (`negativas_estado.json`). Com a tela aberta, ela relê
+  a fila quando o arquivo muda, então nenhuma marcação se perde.
+
+### Etiqueta "Usar currículo N" (`curriculos.py`)
+
+Cada vaga na tela mostra qual versão do currículo usar. As categorias e as palavras que as
+identificam ficam em `perfil/curriculos.json`, fora do Git. Copie `curriculos.exemplo.json`
+(fictício) para começar. A regra:
+
+1. a primeira categoria (na ordem do arquivo) com uma palavra no cargo;
+2. senão, a categoria que lista a empresa;
+3. senão, a categoria `padrao`.
+
+Passe o mouse na etiqueta para ver o motivo. Outro arquivo: `--curriculos CAMINHO`. Nada é
+gravado na fila.
 
 ### Resumo com até 5 vagas (`--resumo`)
 

@@ -55,6 +55,7 @@
   .espera label { flex: 1 1 100%; min-width: 0; }
   .espera select { flex: 1; min-width: 0; }
   .aguardando { margin-top: 4px; }
+  .curriculo { background: var(--verde-bg); color: var(--verde); }
   .vazio { padding: 24px 16px; text-align: center; color: var(--suave); }
   #fora { margin-top: 28px; border-top: 1px solid var(--borda); padding-top: 16px; }
   #fora > summary { font-size: 15px; color: var(--texto); }
@@ -106,7 +107,7 @@
       informada ficam na lista principal.</p>
     <ol id="lista-fora"></ol>
   </details>
-  <p class="suave">"Aplicado" é uma marcação sua, feita depois de enviar a candidatura no site da empresa. Esta tela não envia nada.</p>
+  <p class="suave">"Aplicado" é uma marcação sua, feita depois de enviar a candidatura no site da empresa. Esta tela não envia nada. "Reprovado" só aparece para vagas "Aplicado", quando a empresa responde com a negativa.</p>
 </main>
 <script>
 "use strict";
@@ -197,7 +198,9 @@ function itemDaVaga(v) {
     v.situacao_busca === "presente" && v.ordem ? el("span", {class: "suave"}, v.ordem + ". ") : null,
     el("span", {class: "cargo"}, v.cargo),
     v.nova ? el("span", {class: "etiqueta info"}, "nova") : null,
-    etiquetaSituacao(v));
+    etiquetaSituacao(v),
+    v.curriculo ? el("span", {class: "etiqueta curriculo", title: "Motivo da recomendação: " + v.curriculo.por},
+                     "Usar currículo " + v.curriculo.id + " · " + v.curriculo.nome) : null);
   const url = linkSeguro(v.link);
   const empresa = el("div", {class: "suave"}, v.empresa,
     v.localidade ? " · " + v.localidade : "",
@@ -207,6 +210,8 @@ function itemDaVaga(v) {
   for (const s of dados.status) {
     const o = el("option", {value: s}, s);
     if (s === v.status) o.selected = true;
+    // Reprovado é a negativa de uma candidatura: só a partir de Aplicado.
+    if (s === REPROVADO && v.status !== APLICADO && v.status !== REPROVADO) o.disabled = true;
     sel.append(o);
   }
   const feito = el("span", {class: "salvo", "aria-live": "polite"});
@@ -251,6 +256,8 @@ function itemDaVaga(v) {
 }
 
 const EM_ESPERA = "Em espera";
+const APLICADO = "Aplicado";
+const REPROVADO = "Reprovado";
 
 function descreverVaga(x) {
   return x.cargo + " · " + x.empresa + (x.localidade ? " (" + x.localidade + ")" : "");

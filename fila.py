@@ -5,9 +5,10 @@ rede nem muda ranking, vetos ou detecção de novas: só junta o resultado do mo
 (agente_vagas.executar) com as marcações que você fez na tela.
 
 - Chave da vaga: fonte + ID (ex.: "ifoodcarreiras:8882122002").
-- Status: "A revisar", "Em espera", "Aplicado", "Descartado". Vaga elegível nova entra como
-  "A revisar". "Em espera" guarda uma vaga para depois (ex.: aguardando a candidatura a uma
-  vaga mais sênior da mesma empresa); pode apontar a vaga ou a empresa aguardada.
+- Status: "A revisar", "Em espera", "Aplicado", "Reprovado", "Descartado". Vaga elegível
+  nova entra como "A revisar". "Em espera" guarda uma vaga para depois (ex.: aguardando a
+  candidatura a uma vaga mais sênior da mesma empresa); pode apontar a vaga ou a empresa
+  aguardada. "Reprovado" é a negativa de uma candidatura: só uma vaga "Aplicado" vai para ele.
 - Nenhuma busca apaga uma marcação. Vaga que some fica na fila com o aviso "não apareceu na
   última busca" (se a fonte respondeu) ou "fonte falhou na última busca" (se não respondeu);
   nunca é dada como fechada.
@@ -32,7 +33,8 @@ from aderencia import SIM
 from resumo import _curto, _pendencia_curta
 
 A_REVISAR, EM_ESPERA, APLICADO, DESCARTADO = "A revisar", "Em espera", "Aplicado", "Descartado"
-STATUS = [A_REVISAR, EM_ESPERA, APLICADO, DESCARTADO]
+REPROVADO = "Reprovado"  # negativa da empresa; só a partir de "Aplicado"
+STATUS = [A_REVISAR, EM_ESPERA, APLICADO, REPROVADO, DESCARTADO]
 NOMES_ANTIGOS = {"Candidatado": APLICADO}  # nome usado antes de 2026-12-04; lido como o novo
 # Motivos de descarte (opcionais; só valem com status "Descartado"). Salário desconhecido
 # não é motivo (fica "a confirmar"), e o veto à contratante continua automático.
@@ -326,6 +328,7 @@ def marcar(fila, k, status, observacao, agora, motivo=None, aguardando=None):
     motivo: um de MOTIVOS_DESCARTE ou None/"" (sem motivo); só aceito com "Descartado".
     aguardando: None/{} (sem vínculo), {"vaga": chave de outra vaga da fila} ou
     {"empresa": nome}; só aceito com "Em espera".
+    "Reprovado" só é aceito para uma vaga que está como "Aplicado" (ou já "Reprovado").
     Ao sair de "Descartado" ou de "Em espera", motivo e vínculo são apagados; a observação
     fica como foi enviada. Erro -> ValueError (nada muda).
     """
@@ -340,6 +343,8 @@ def marcar(fila, k, status, observacao, agora, motivo=None, aguardando=None):
         raise ValueError(f"motivo de descarte só vale para \"{DESCARTADO}\"")
     if k not in fila["vagas"]:
         raise ValueError(f"vaga não está na fila: {k}")
+    if status == REPROVADO and fila["vagas"][k]["status"] not in (APLICADO, REPROVADO):
+        raise ValueError(f"só uma vaga \"{APLICADO}\" pode ir para \"{REPROVADO}\"")
     aguardando = aguardando or None
     if aguardando is not None:
         if status != EM_ESPERA:
