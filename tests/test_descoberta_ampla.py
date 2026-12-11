@@ -52,7 +52,7 @@ class TestCadastro(unittest.TestCase):
 
     def test_novas_fontes_cadastradas_com_chave_unica(self):
         chaves = [f.chave for f in agente_vagas.FONTES]
-        self.assertEqual(chaves[10:], NOVAS_CHAVES)
+        self.assertEqual(chaves[10:10 + len(NOVAS_CHAVES)], NOVAS_CHAVES)  # lotes seguintes vêm depois
         self.assertEqual(len(set(chaves)), len(chaves))
         for f in agente_vagas.FONTES:
             with self.subTest(fonte=f.chave):
@@ -65,6 +65,8 @@ class TestCadastro(unittest.TestCase):
                     "ashby": "https://api.ashbyhq.com/posting-api/job-board/",
                     "smartrecruiters": "https://api.smartrecruiters.com/v1/companies/"}
         for f in agente_vagas.FONTES:
+            if f.plataforma == "inhire":  # tenant vai no cabeçalho X-Tenant (test_inhire.py)
+                continue
             with self.subTest(fonte=f.chave):
                 self.assertTrue(f.url.startswith(dominios[f.plataforma] + f.slug))
         self.assertEqual(POR_CHAVE["smartrecruiters:Experian"].url,

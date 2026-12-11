@@ -372,6 +372,28 @@ testes OK no main depois do merge)**
   então essas vagas ficam "a confirmar" na lista principal. Recolher esse caso exige ler
   uma declaração explícita da fonte; fica para uma versão futura, se valer a pena.
 
+**Lote InHire + Getnet (2026-12-11; branch `feat/inhire`)**
+- A InHire documenta uma rota pública, sem autenticação, para listar as vagas publicadas de
+  cada empresa. Isso reverte a análise de 2026-12-07. O conector novo fica em
+  `conectores.py`, com o tenant no cabeçalho `X-Tenant` e o link oficial
+  `{tenant}.inhire.app/vagas/{jobId}/{trecho-do-título}`. Detalhes no SPEC (decisão 69).
+- Cadastro: Getnet (Greenhouse) e 22 empresas na InHire, incluindo as que hoje não têm vaga
+  de Produto. A Semantix ficou fora porque a página dela é `internal`.
+- "BR" no fim do local vira "Brasil", só no campo de local. Remoto só quando a vaga declara.
+  Filtros, vetos, ranking, status e deduplicação (fonte + ID) sem mudança.
+- 267 testes OK (9 novos em `tests/test_inhire.py`, com dados fictícios).
+- Execução real com cópias temporárias, busca completa e arquivos reais intactos (hash
+  conferido). O lote traz **10 vagas adicionais**:
+  - 8 no Brasil compatíveis com a senioridade-alvo: Getnet, Alelo, Nuvemshop, Webmotors,
+    Neoway, Sympla, Conta Azul e Daki;
+  - 0 a confirmar;
+  - 2 abaixo da senioridade-alvo: Webmotors e Avenue, ambas PM Pleno.
+  Ganho por empresa no [FONTES.md](FONTES.md).
+- Cobertura atual: 60 empresas (Greenhouse 25, InHire 22, Lever 6, SmartRecruiters 4,
+  Ashby 3).
+- Fora deste lote, como combinado: a entrada automática de resultados de busca na fila. O
+  fluxo vai ser desenhado depois, para só mandar à fila vagas confirmadas no portal oficial.
+
 ## Próximo
 
 A pessoa reabre a tela pelo atalho e clica em "Atualizar" na fila real (Jeeves e

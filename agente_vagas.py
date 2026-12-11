@@ -71,16 +71,29 @@ FONTES = [
     Fonte("Itaú Unibanco", "smartrecruiters", "ItauUnibanco", chave="smartrecruiters:ItauUnibanco"),
     Fonte("Bosch", "smartrecruiters", "BoschGroup", chave="smartrecruiters:BoschGroup"),
     Fonte("Wise", "smartrecruiters", "Wise", chave="smartrecruiters:Wise"),
+    # Lote InHire + Getnet (2026-12-11): rota pública documentada da InHire, uma linha por
+    # empresa; Getnet reaproveita o Greenhouse. Inclui quadros sem vaga de Produto hoje.
+    Fonte("Getnet", "greenhouse", "getnet", chave="greenhouse:getnet"),
+    *[Fonte(nome, "inhire", tenant, chave=f"inhire:{tenant}") for nome, tenant in [
+        ("Alelo", "alelo"), ("Nuvemshop", "nuvemshop-tiendanube"), ("Loggi", "loggi"),
+        ("Olist", "olist"), ("Webmotors", "webmotors"), ("Neoway", "neoway"),
+        ("Sympla", "sympla"), ("Conta Azul", "contaazul"), ("Avenue", "avenue"),
+        ("Daki", "daki"), ("Dock", "dock"), ("Livelo", "livelo"), ("Cielo", "cielo"),
+        ("QI Tech", "qitech"), ("Dafiti", "dafiti"), ("Enjoei", "enjoei"),
+        ("Magazine Luiza", "magalu"), ("Appmax", "appmax"), ("VR", "vr"),
+        ("Celcoin", "celcoin"), ("Cora", "cora"), ("Unico", "unico")]],
 ]
 
 COLUNAS = ["nova", "empresa", "id_vaga", "cargo", "localidade", "remoto_explicito", "link",
            "modalidade"]
 
 
-def buscar_json(url, timeout=20):
-    """Baixa um JSON. Lança exceção em qualquer falha."""
+def buscar_json(url, timeout=20, cabecalhos=None):
+    """Baixa um JSON. Lança exceção em qualquer falha. cabecalhos: extras exigidos pela
+    documentação da fonte (ex.: X-Tenant da InHire)."""
     req = urllib.request.Request(
-        url, headers={"User-Agent": "agente-vagas-prototipo/0.1", "Accept": "application/json"})
+        url, headers={"User-Agent": "agente-vagas-prototipo/0.1", "Accept": "application/json",
+                      **(cabecalhos or {})})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))
 

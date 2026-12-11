@@ -19,6 +19,9 @@ It's a personal project, built with Claude Code as a pair programmer.
      Nubank, Airwallex, Belvo
    - [SmartRecruiters Posting API](https://developers.smartrecruiters.com/docs/posting-api)
      (paginated, Brazil only): Serasa Experian, Itaú Unibanco, Bosch, Wise
+   - [InHire public career page route](https://docs.inhire.com.br/guides/guias/pagina-de-divulgacao/listar/)
+     (no authentication; tenant in the `X-Tenant` header): Alelo, Nuvemshop, Loggi, Olist,
+     Webmotors, Conta Azul, Sympla and 15 other Brazilian companies
 2. **Filters** Product roles (PM, PO, GPM, Head of Product…) and removes duplicates.
 3. **Detects new openings** per source since that source's last successful run. A failed or
    suspiciously empty source never resets the baseline, so nothing old is re-announced.

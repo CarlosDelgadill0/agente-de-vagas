@@ -18,11 +18,16 @@ APIs oficiais, públicas e só de leitura (sem credenciais):
   SmartRecruiters: GET https://api.smartrecruiters.com/v1/companies/{id}/postings?country=br
               https://developers.smartrecruiters.com/docs/posting-api
               (só vagas publicadas e públicas; paginada; a lista não traz a descrição)
+  InHire:     GET https://api.inhire.app/job-posts/public/pages  (cabeçalho X-Tenant: {tenant})
+              https://docs.inhire.com.br/guides/guias/pagina-de-divulgacao/listar/
+              (rota pública documentada, sem autenticação; a lista não traz a descrição)
 
 Empresa nova numa plataforma que já tem conector = só uma linha em agente_vagas.FONTES.
 """
 
 import html
+import re
+import unicodedata
 from dataclasses import dataclass
 from html.parser import HTMLParser
 
@@ -30,7 +35,7 @@ from html.parser import HTMLParser
 @dataclass(frozen=True)
 class Fonte:
     empresa: str     # nome exibido no CSV e no relatório
-    plataforma: str  # "greenhouse", "lever", "ashby" ou "smartrecruiters"
+    plataforma: str  # "greenhouse", "lever", "ashby", "smartrecruiters" ou "inhire"
     slug: str        # identificador da empresa na plataforma
     chave: str       # chave da fonte na referência (estado_vagas.json) e no relatório
 
@@ -252,6 +257,62 @@ def ler_smartrecruiters(dados, empresa):
     return vagas, len(postings), incompletas
 
 
+# InHire: a rota pública documentada devolve a página de carreira padrão da empresa com
+# todas as vagas publicadas, numa consulta só. O tenant vai no cabeçalho X-Tenant.
+# Sem descrição na lista: a força fica "a confirmar", como no SmartRecruiters.
+MODALIDADE_INHIRE = {"remote": "remoto", "hybrid": "híbrido", "onsite": "presencial"}
+
+
+def buscar_inhire(fonte, buscar_json):
+    dados = buscar_json(fonte.url, cabecalhos={"X-Tenant": fonte.slug})
+    if not isinstance(dados, dict):
+        raise ValueError("resposta da InHire não é um objeto (formato inesperado)")
+    return {**dados, "_tenant": fonte.slug}  # o link oficial da vaga usa o tenant
+
+
+def localidade_inhire(local):
+    """"Barueri, SP, BR" -> "Barueri, SP, Brasil"; "BR" -> "Brasil". Só o código de país
+    no fim do campo de local vira Brasil; nada sobre remoto é inferido daqui."""
+    partes = [p.strip() for p in _texto(local).split(",") if p.strip()]
+    if partes and partes[-1] == "BR":
+        partes[-1] = "Brasil"
+    return ", ".join(partes)
+
+
+def slug_inhire(titulo):
+    """Trecho final do link, como o quadro público monta: sem acentos, minúsculo, só letras,
+    números e hífens. Ex.: "Consultor(a) Comercial III" -> "consultora-comercial-iii".
+    O link sem esse trecho abre "link não é válido"; a vaga é identificada pelo jobId."""
+    t = unicodedata.normalize("NFKD", titulo).encode("ascii", "ignore").decode().lower()
+    t = re.sub(r"[^a-z0-9\s-]", "", t)
+    return re.sub(r"[\s-]+", "-", t).strip("-") or "vaga"
+
+
+def ler_inhire(dados, empresa):
+    jobs = dados.get("jobsPage") if isinstance(dados, dict) else None
+    tenant = _texto(dados.get("_tenant")) if isinstance(dados, dict) else ""
+    if not isinstance(jobs, list) or not tenant:
+        raise ValueError("resposta sem a lista 'jobsPage' da InHire (formato inesperado)")
+    vagas, incompletas = [], 0
+    for job in jobs:
+        if not isinstance(job, dict):
+            incompletas += 1
+            continue
+        if _texto(job.get("status")) not in ("", "published"):
+            continue  # a rota lista as publicadas; qualquer outro status fica de fora
+        id_vaga = _texto(job.get("jobId"))
+        titulo = _texto(job.get("displayName"))
+        if not id_vaga or not titulo:
+            incompletas += 1
+            continue
+        tipo = _texto(job.get("workplaceType")).lower().replace("-", "")
+        vagas.append({"empresa": empresa, "id": id_vaga, "cargo": titulo,
+                      "localidade": localidade_inhire(job.get("location")),
+                      "link": f"https://{tenant}.inhire.app/vagas/{id_vaga}/{slug_inhire(titulo)}",
+                      "modalidade": MODALIDADE_INHIRE.get(tipo), "descricao": ""})
+    return vagas, len(jobs), incompletas
+
+
 CONECTORES = {
     # content=true: a mesma consulta já traz a descrição de cada vaga (sem chamadas extras).
     "greenhouse": {"url": "https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true",
@@ -264,4 +325,6 @@ CONECTORES = {
     # Etapa 8: "buscar" junta as páginas; as outras plataformas respondem numa consulta só.
     "smartrecruiters": {"url": "https://api.smartrecruiters.com/v1/companies/{slug}/postings?country=br",
                         "ler": ler_smartrecruiters, "buscar": buscar_smartrecruiters},
+    "inhire": {"url": "https://api.inhire.app/job-posts/public/pages",
+               "ler": ler_inhire, "buscar": buscar_inhire},
 }

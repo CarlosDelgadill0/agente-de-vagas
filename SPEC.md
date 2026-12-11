@@ -440,6 +440,21 @@ Lever e Ashby).
     categorias; depois a empresa; por fim a categoria `padrao`. É calculada na hora de mostrar e
     nunca gravada na fila. Sem o arquivo, a tela fica sem a etiqueta. Com o arquivo inválido, a
     tela abre com um aviso. Os currículos em si ficam fora do Git.
+69. **Conector InHire e Getnet** (2026-12-11). A InHire documenta uma rota pública, sem
+    autenticação, que lista as vagas publicadas da página de carreira padrão de cada empresa:
+    `GET https://api.inhire.app/job-posts/public/pages`, com o cabeçalho `X-Tenant`. Isso
+    muda a avaliação de 2026-12-07, quando não havia acesso público documentado.
+    - 22 empresas, uma linha cada em `FONTES`, com chave `inhire:{tenant}`. Entram também as
+      que hoje não têm vaga de Produto. Semantix ficou de fora: a página dela é `internal`.
+    - Link oficial: `https://{tenant}.inhire.app/vagas/{jobId}/{trecho-do-título}`, a rota da própria página de
+      carreiras. Sem o trecho do título, o quadro abre "link não é válido". O trecho é
+      montado como o quadro faz (sem acentos, minúsculo, com hífens). Só entram vagas com
+      status `published`.
+    - Local: "BR" no fim do campo vira "Brasil", só no texto do local. Modalidade só pelo
+      `workplaceType` declarado; "BR" nunca vira remoto.
+    - Sem descrição na lista, então a força fica "a confirmar". Não há chamada por vaga.
+    - Getnet: uma linha no conector Greenhouse (`greenhouse:getnet`).
+    - Filtros, vetos, ranking, status e deduplicação (fonte + ID) sem mudança.
 
 ## Próximos passos possíveis
 

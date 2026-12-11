@@ -6,14 +6,19 @@ Lê as vagas públicas de 37 empresas e gera um CSV com as vagas de Produto. A l
 completa, com links, está em [FONTES.md](FONTES.md) ("No app"). As plataformas:
 
 - [API de leitura do Greenhouse Job Board](https://docs.greenhouse.io/job-board): iFood,
-  Wellhub, VTEX, QuintoAndar, EBANX, Jusbrasil, Clara, BTG Pactual, C6 Bank, XP e outras;
+  Wellhub, VTEX, QuintoAndar, EBANX, Jusbrasil, Clara, BTG Pactual, C6 Bank, XP, Getnet e outras;
 - [API pública de postings do Lever](https://github.com/lever/postings-api#get-a-list-of-job-postings):
   CI&T, Jeeves, Flash, Swile, Neon e Decolar;
 - [API pública de publicação de vagas do Ashby](https://developers.ashbyhq.com/docs/public-job-posting-api):
   Nubank, Airwallex e Belvo;
 - [Posting API do SmartRecruiters](https://developers.smartrecruiters.com/docs/posting-api):
   Serasa Experian, Itaú Unibanco, Bosch e Wise (só vagas no Brasil; sem descrição, então
-  a força fica "a confirmar").
+  a força fica "a confirmar");
+- [Rota pública da página de divulgação da InHire](https://docs.inhire.com.br/guides/guias/pagina-de-divulgacao/listar/)
+  (sem autenticação; o tenant vai no cabeçalho `X-Tenant`): Alelo, Nuvemshop, Loggi, Olist,
+  Webmotors, Neoway, Sympla, Conta Azul, Daki, Dock, Livelo, Cielo e outras 10. Sem
+  descrição na lista, então a força fica "a confirmar". "BR" no fim do local vira "Brasil";
+  remoto só quando a vaga declara.
 
 Para incluir outra empresa que use uma dessas plataformas, basta uma linha em `FONTES`
 (`agente_vagas.py`), por exemplo `Fonte("Empresa", "ashby", "slug-no-ashby", chave="ashby:slug")`.
@@ -384,7 +389,7 @@ Remove-Item teste_estado.json, teste_vagas.csv
 - `criterios.exemplo.json`: formato dos critérios, com dados fictícios.
 - `perfil/` (fora do Git): critérios pessoais e cópias fixas de calibração.
 - `novidades.py`: referência por fonte e comparação para detectar vagas novas.
-- `tests/`: testes das regras, do fluxo completo, das vagas novas, do Lever, do Ashby, de VTEX, QuintoAndar, EBANX, Jusbrasil, Jeeves e Airwallex, da descoberta ampla e do SmartRecruiters, da localização, da
+- `tests/`: testes das regras, do fluxo completo, das vagas novas, do Lever, do Ashby, de VTEX, QuintoAndar, EBANX, Jusbrasil, Jeeves e Airwallex, da descoberta ampla, do SmartRecruiters e da InHire, da localização, da
   aderência, do resumo, da fila e da tela (dados fictícios), com uma busca falsa. `tests/dados/` tem as respostas fixas e o gabarito "antes".
 - `estado_vagas.json`: referência local, gerada na primeira execução e fora do Git.
 - `SPEC.md`: escopo e decisões.

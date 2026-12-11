@@ -46,6 +46,29 @@ de login, credencial da empresa, contornar bloqueio, LinkedIn ou Glassdoor.
 | Itaú Unibanco | https://jobs.smartrecruiters.com/ItauUnibanco (citado em carreiras.itau.com.br) | SmartRecruiters | Posting API pública, só vagas no Brasil (descoberta ampla) |
 | Bosch | https://jobs.smartrecruiters.com/BoschGroup | SmartRecruiters | Posting API pública, só vagas no Brasil (descoberta ampla) |
 | Wise | https://jobs.smartrecruiters.com/Wise | SmartRecruiters | Posting API pública, só vagas no Brasil (descoberta ampla) |
+| Getnet | https://job-boards.eu.greenhouse.io/getnet | Greenhouse | API pública do Job Board (lote InHire + Getnet) |
+| Alelo | https://alelo.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote InHire + Getnet) |
+| Nuvemshop | https://nuvemshop-tiendanube.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote InHire + Getnet) |
+| Loggi | https://loggi.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote InHire + Getnet) |
+| Olist | https://olist.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote InHire + Getnet) |
+| Webmotors | https://webmotors.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote InHire + Getnet) |
+| Neoway (agora Trillia, empresa B3) | https://neoway.inhire.app/vagas (redireciona para trillia.inhire.app) | InHire | rota pública documentada, sem autenticação (lote InHire + Getnet) |
+| Sympla | https://sympla.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote InHire + Getnet) |
+| Conta Azul | https://contaazul.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote InHire + Getnet) |
+| Avenue | https://avenue.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote InHire + Getnet) |
+| Daki | https://daki.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote InHire + Getnet) |
+| Dock | https://dock.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote InHire + Getnet) |
+| Livelo | https://livelo.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote InHire + Getnet) |
+| Cielo | https://cielo.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote InHire + Getnet) |
+| QI Tech | https://qitech.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote InHire + Getnet) |
+| Dafiti | https://dafiti.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote InHire + Getnet) |
+| Enjoei | https://enjoei.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote InHire + Getnet) |
+| Magazine Luiza | https://magalu.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote InHire + Getnet) |
+| Appmax | https://appmax.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote InHire + Getnet) |
+| VR | https://vr.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote InHire + Getnet) |
+| Celcoin | https://celcoin.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote InHire + Getnet) |
+| Cora | https://cora.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote InHire + Getnet) |
+| Unico | https://unico.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote InHire + Getnet) |
 
 ## Descoberta ampla (2026-12-07)
 
@@ -107,16 +130,13 @@ lê essas páginas: sem scraping e sem endpoints internos. Links abertos em 2026
 | Meta | https://www.metacareers.com/jobs |
 | Apple | https://jobs.apple.com/pt-br/search |
 | Netflix | https://explore.jobs.netflix.net/careers |
-| Loggi | https://www.loggi.com/carreiras/ (vagas em https://loggi.inhire.app/vagas) |
-| Alelo | https://www.alelo.com.br/trabalhe-conosco (vagas em https://alelo.inhire.app/vagas) |
-| Nuvemshop | https://www.nuvemshop.com.br/trabalhe-na-nuvemshop (vagas em https://nuvemshop-tiendanube.inhire.app/vagas) |
 | PagaLeve | https://pagaleve.gupy.io/ |
 | ClickBus | https://clickbus.gupy.io/ (também tem quadro em https://clickbus.inhire.app/vagas) |
 | Adobe | https://adobe.wd5.myworkdayjobs.com/external_experienced |
 | Coca-Cola | https://careers.coca-colacompany.com/ (leva a https://coke.wd1.myworkdayjobs.com/coca-cola-careers) |
 | Revolut | https://www.revolut.com/careers/ |
 
-Loggi, Alelo e Nuvemshop entraram nesta lista depois da análise do InHire (abaixo).
+Loggi, Alelo e Nuvemshop saíram desta lista em 2026-12-11: entraram no app pelo conector InHire.
 
 **Adicionar vaga por link (2026-12-07, SPEC decisão 63):** recurso opcional. Uma vaga
 vista num desses portais pode ser adicionada à fila pelo link oficial, com empresa e
@@ -150,7 +170,7 @@ existente*, *exige conector novo autorizado* ou *monitoramento pelo portal*.
 | Luizalabs/Magalu | monitoramento pelo portal | https://carreiras.magazineluiza.com.br/ | 99jobs | API pública documentada |
 | Itaú | exige conector novo autorizado (Gupy); parte no app desde a descoberta ampla | https://carreiras.itau.com.br/ (vagas em `vemproitau.gupy.io` e no SmartRecruiters `ItauUnibanco`) | Gupy e SmartRecruiters | as vagas do SmartRecruiters entraram no app; as da Gupy exigem token da conta da empresa |
 | Grupo Boticário | exige conector novo autorizado | https://www.grupoboticario.com.br/carreiras/ (vagas em `grupoboticario.gupy.io`) | Gupy | a API da Gupy exige token da conta da empresa |
-| Alelo | monitoramento pelo portal (era "exige conector novo autorizado"; ver análise do InHire) | https://www.alelo.com.br/trabalhe-conosco (vagas em `alelo.inhire.app`) | InHire | acesso público documentado (não encontrado) |
+| Alelo | já integrada (2026-12-11, conector InHire) | https://www.alelo.com.br/trabalhe-conosco (vagas em `alelo.inhire.app`) | InHire | nada |
 | PicPay | monitoramento pelo portal | https://picpay.com/carreiras (leva ao Oracle Recruiting Cloud) | Oracle | API pública documentada |
 | Pluxee | monitoramento pelo portal | https://www.pluxee.com.br/ (link para `pluxee.wd3.myworkdayjobs.com`) | Workday | API pública documentada |
 | Ticket (Edenred) | monitoramento pelo portal | https://www.edenred.com.br/carreiras/ | Workday (EdenPeople, segundo a política de privacidade da Edenred) | confirmar o link de vagas e uma API pública documentada |
@@ -171,6 +191,12 @@ Observações:
   "Adicionar vaga por link" (ver acima).
 
 ## Análise do InHire: Loggi, Alelo e Nuvemshop (2026-12-07)
+
+> **Atualização de 2026-12-11:** a decisão abaixo foi revista. A InHire documenta uma rota
+> pública, sem autenticação, para listar as vagas publicadas de cada empresa
+> (https://docs.inhire.com.br/guides/guias/pagina-de-divulgacao/listar/): `GET
+> https://api.inhire.app/job-posts/public/pages`, com o cabeçalho `X-Tenant`. As três
+> empresas e mais 19 estão no app. Ver "Lote InHire + Getnet", no fim deste arquivo.
 
 Análise só de leitura. **Decisão: as três ficam em monitoramento pelo portal oficial**
 (tabela "Monitoramento pelo portal oficial", acima). Nenhum conector InHire será feito.
@@ -234,3 +260,62 @@ vagas de Produto deles é fora do Brasil; elas entraram depois, junto com a seç
 "Fora do Brasil" da tela (falta de informação nunca esconde vaga).
 LatamCent (Ashby, `latamcent`) tem um PM remoto que inclui o Brasil, mas abaixo do nível
 de foco.
+
+## Diagnóstico de cobertura (2026-12-11)
+
+Só leitura, com os filtros e vetos do app e a fila real intacta.
+
+| Fonte | Acesso documentado | Produto | Adicionais | No Brasil | A confirmar | Decisão |
+|---|---|---|---|---|---|---|
+| Clara, C6 Bank, Arena.im (Greenhouse) | sim (no app) | 8 / 2 / 1 | 0 | – | – | já cobertas |
+| Bosch, Wise, Serasa Experian (SmartRecruiters) | sim (no app) | 5 / 1 / 8 | 0 | – | – | já cobertas |
+| Alpaca (Greenhouse `alpaca`) | sim | 9 | 9 | 0 | 9 (remoto Américas ou global) | não cadastrada: nenhuma no Brasil |
+| Joom (Workable `joom`) | sim, rota pública citada na central de ajuda do Workable | 4 | 1 | 1 (São Paulo) | – | sem conector: ganho de 1 vaga |
+| Asksuite (Recruitee `asksuite`) | sim, mas exige token da empresa a partir de 10/02/2027 | 1 | 1 | 1 (Florianópolis) | – | sem conector: vai depender de credencial da empresa |
+| Jooble Brasil | não confirmado: a página da API e a dos termos pararam na verificação anti-robô da Cloudflare (não contornada) | – | – | – | – | não pedir chave antes de a pessoa ler os termos |
+
+Busca por segmento (cerca de 300 nomes em Greenhouse, Lever, Ashby, SmartRecruiters,
+InHire e Workable):
+- Viraram fonte: Getnet e os quadros InHire do lote abaixo.
+- Contratante vetada pela pessoa: dois quadros Greenhouse com vagas de PM no Brasil, fora
+  do app pelo veto (nomes omitidos).
+- Só fora do Brasil: Adyen, Ebury, Lalamove, HP, Eve.
+- Indústria: Braskem (Greenhouse) e Continental (SmartRecruiters) sem vaga de Produto.
+- InHire com página `internal`: Semantix, não cadastrada.
+
+## Lote InHire + Getnet (2026-12-11)
+
+Validação com cópias temporárias (fila, estado e CSV reais intactos, hash conferido). Busca
+completa, nenhuma fonte com falha. Deduplicação pelo ID da fonte (o link oficial inclui o
+ID). Mesma empresa e mesmo título não bastam para descartar.
+
+**Ganho por empresa (vagas adicionais na primeira consulta)**
+
+| Empresa | Vagas lidas | Adicionais de Produto | Grupo |
+|---|---|---|---|
+| Getnet | 56 | 1: Product Owner, Pix (São Paulo) | Brasil |
+| Alelo | 21 | 1: Gerente de Produtos, Tecnologia e Operações (Barueri, híbrido) | Brasil |
+| Nuvemshop | 14 | 1: PM Specialist, Marketing Operations (remoto, Brasil) | Brasil |
+| Webmotors | 28 | 1: PM Especialista, CRM Campanhas (São Paulo, híbrido) | Brasil |
+| Webmotors | | 1: PM Pleno, Busca (São Paulo, híbrido) | abaixo da senioridade-alvo |
+| Neoway | 16 | 1: Gerente de Produtos (São Paulo, híbrido) | Brasil |
+| Sympla | 37 | 1: PM Senior (remoto, Brasil) | Brasil |
+| Conta Azul | 14 | 1: GPM Contábil e Fiscal, Reforma Tributária e IA (remoto, Brasil) | Brasil |
+| Daki | 19 | 1: Especialista PM, Customer & Delivery Experience (São Paulo, híbrido) | Brasil |
+| Avenue | 7 | 1: PM Pleno (remoto, Brasil) | abaixo da senioridade-alvo |
+| Loggi, Olist, Dock, Livelo, Cielo, QI Tech, Dafiti, Enjoei, Magazine Luiza, Appmax, VR, Celcoin, Cora, Unico | 1 a 38 cada | 0 hoje | acompanhadas |
+
+**Links conferidos no navegador (2026-12-11):** as 8 vagas no Brasil abrem o anúncio certo,
+com título e empresa iguais e o botão de candidatura. Nenhuma fechou desde a validação. O
+link da InHire precisa do trecho do título (`/vagas/{jobId}/{trecho}`); só com o ID, o
+quadro abre "link não é válido". O conector já monta o trecho. A vaga da Neoway redireciona
+para o quadro da Trillia, mantendo o mesmo ID; a API continua respondendo pelo tenant
+`neoway`.
+
+Total do lote: **10 vagas adicionais**. São 8 no Brasil compatíveis com a senioridade-alvo,
+0 a confirmar e 2 abaixo da senioridade-alvo (Pleno). As das fontes InHire entram com força
+"a confirmar", porque a lista não traz descrição. "Abaixo da senioridade-alvo" é só uma
+separação deste relatório; o app não filtra por senioridade.
+
+**Cobertura atual do app:** 60 empresas. São 25 no Greenhouse, 6 no Lever, 3 no Ashby, 4 no
+SmartRecruiters e 22 na InHire, mais as vagas adicionadas por link.
