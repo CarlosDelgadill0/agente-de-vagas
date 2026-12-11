@@ -110,6 +110,11 @@ lê essas páginas: sem scraping e sem endpoints internos. Links abertos em 2026
 | Loggi | https://www.loggi.com/carreiras/ (vagas em https://loggi.inhire.app/vagas) |
 | Alelo | https://www.alelo.com.br/trabalhe-conosco (vagas em https://alelo.inhire.app/vagas) |
 | Nuvemshop | https://www.nuvemshop.com.br/trabalhe-na-nuvemshop (vagas em https://nuvemshop-tiendanube.inhire.app/vagas) |
+| PagaLeve | https://pagaleve.gupy.io/ |
+| ClickBus | https://clickbus.gupy.io/ (também tem quadro em https://clickbus.inhire.app/vagas) |
+| Adobe | https://adobe.wd5.myworkdayjobs.com/external_experienced |
+| Coca-Cola | https://careers.coca-colacompany.com/ (leva a https://coke.wd1.myworkdayjobs.com/coca-cola-careers) |
+| Revolut | https://www.revolut.com/careers/ |
 
 Loggi, Alelo e Nuvemshop entraram nesta lista depois da análise do InHire (abaixo).
 
@@ -206,10 +211,19 @@ Observação: a Nuvemshop também usa InHire. Atualização de 2026-12-07: a an�
 (acima) não encontrou acesso público documentado; Loggi e Nuvemshop ficam em
 monitoramento pelo portal oficial.
 
-## Ainda sem pesquisa nesta etapa
+## Pesquisa de PagaLeve, ClickBus, Adobe, Coca-Cola e Revolut (2026-12-11)
 
-PagaLeve, Coca-Cola, Stone, ClickBus, Adobe e Revolut. (Grupo Boticário e PicPay foram
-mapeados na cobertura da matriz, acima; Airwallex entrou no app.)
+Testamos nomes prováveis nas APIs públicas de Greenhouse, Lever, Ashby e SmartRecruiters.
+**Para nenhuma delas encontramos quadro oficial compatível**, então nenhuma fonte nova
+entrou. As cinco foram para "Monitoramento pelo portal oficial". Stone já estava no app.
+
+| Empresa | Onde as vagas ficam | Por que não entrou |
+|---|---|---|
+| PagaLeve | Gupy (`pagaleve.gupy.io`) | a API da Gupy exige token da conta da empresa |
+| ClickBus | Gupy (`clickbus.gupy.io`) e InHire (`clickbus.inhire.app`) | Gupy: token da empresa; InHire: sem acesso público documentado |
+| Adobe | Workday (`adobe.wd5.myworkdayjobs.com`) | Workday sem API pública documentada |
+| Coca-Cola (The Coca-Cola Company) | Workday (`coke.wd1.myworkdayjobs.com`) | Workday sem API pública documentada |
+| Revolut | portal próprio (revolut.com/careers) | sem API pública documentada; a página recusou o acesso automático (HTTP 403), não contornado |
 
 ## Descoberta por cargo (2026-12-07)
 
