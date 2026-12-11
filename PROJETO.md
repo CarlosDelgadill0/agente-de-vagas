@@ -372,7 +372,13 @@ testes OK no main depois do merge)**
   então essas vagas ficam "a confirmar" na lista principal. Recolher esse caso exige ler
   uma declaração explícita da fonte; fica para uma versão futura, se valer a pena.
 
-**Lote InHire + Getnet (2026-12-11; branch `feat/inhire`)**
+**Lote InHire + Getnet (concluído em 2026-12-11; `main` · `37c94ad`, por fast-forward; 268
+testes OK no main depois do merge; fila, estado e CSV reais intactos, hash conferido)**
+- Antes do commit, os 8 links das vagas no Brasil foram abertos no navegador: todos levam
+  ao anúncio certo, com candidatura disponível. O link da InHire foi corrigido para
+  incluir o trecho do título.
+- Próximo passo da pessoa: reabrir a tela e clicar em "Atualizar" na fila real. As 23
+  fontes novas entram como referência inicial, sem "nova".
 - A InHire documenta uma rota pública, sem autenticação, para listar as vagas publicadas de
   cada empresa. Isso reverte a análise de 2026-12-07. O conector novo fica em
   `conectores.py`, com o tenant no cabeçalho `X-Tenant` e o link oficial
