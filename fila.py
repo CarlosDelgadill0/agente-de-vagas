@@ -18,6 +18,12 @@ rede nem muda ranking, vetos ou detecção de novas: só junta o resultado do mo
   O link nunca é aberto nem lido. Fonte "manual"; a busca não a marca como ausente. Se uma
   coleta trouxer o mesmo link normalizado, vira um cartão só, com status, motivo e
   observação preservados. Links diferentes nunca são tratados como a mesma vaga.
+- Disponibilidade (verificar_links.py), separada do status: "Aberta", "Encerrada" ou
+  "A confirmar", com motivo e data, em "disponibilidade". Só a API oficial da plataforma
+  encerra (404/410 ou vaga inativa); link quebrado de outro site, erro ou bloqueio ficam
+  "A confirmar". Vaga encerrada "A revisar"/"Em espera" vai para "Descartado" com o motivo
+  "Vaga encerrada ou link indisponível"; "Aplicado" e "Reprovado" nunca mudam de status
+  (só passam a mostrar "Encerrada").
 """
 
 import csv
@@ -26,9 +32,11 @@ import json
 import os
 import re
 
+import aderencia
+import equivalencia
 import localizacao
 import novidades
-import aderencia
+import requisitos
 from aderencia import SIM
 from resumo import _curto, _pendencia_curta
 
@@ -121,7 +129,11 @@ def _dados_da_vaga(v, a, nova):
             "cargo": " ".join(v["cargo"].split()), "link": v["link"],
             "localidade": v.get("localidade") or "", "modalidade": v.get("modalidade") or "",
             "forca": a["forca"], "ordem": a.get("ordem"), "motivos": _motivos(a),
-            "pendencias": [_pendencia_curta(p) for p in a["pendencias"]], "nova": nova}
+            "pendencias": [_pendencia_curta(p) for p in a["pendencias"]], "nova": nova,
+            # Avisos antes de abrir a vaga e hashes das frases (não o texto) para achar a
+            # mesma vaga com outro ID. Ver requisitos.py e equivalencia.py.
+            "eliminatorios": requisitos.eliminatorios(v["cargo"], v.get("descricao")),
+            "assinatura": equivalencia.assinatura(v.get("descricao"))}
 
 
 def juntar(fila, finais, avaliacoes, chaves_novas, relatorio, situacao, agora):
@@ -274,8 +286,12 @@ _LINK_VALIDO = re.compile(r"^https://[^\s/?#@]+\.[^\s/?#@]+([/?#][^\s]*)?$")
 
 
 def adicionar_manual(fila, link, empresa, cargo, agora, criterios, localidade="",
-                     modalidade="", observacao=""):
-    """Adiciona uma vaga pelo link oficial. O link não é aberto nem lido.
+                     modalidade="", observacao="", confirmacao=None):
+    """Adiciona uma vaga pelo link oficial. Este módulo não abre o link.
+
+    confirmacao: resultado de portais.confirmar (opcional, feito por quem chama). Com
+    "aberta", a vaga entra marcada como confirmada no portal, com os avisos de requisitos
+    da descrição oficial; os demais estados viram uma pendência com o motivo.
 
     Devolve (nova_fila, chave, ja_existia). Se o link normalizado já está na fila (de
     qualquer fonte, inclusive vetada), devolve a fila sem mudança, a chave existente e True.
@@ -299,17 +315,64 @@ def adicionar_manual(fila, link, empresa, cargo, agora, criterios, localidade=""
         raise ValueError(f"{bloqueio}: a vaga não foi adicionada")
     id_vaga = hashlib.sha1(alvo.encode("utf-8")).hexdigest()[:12]
     k = chave(FONTE_MANUAL, id_vaga)
+    descricao = ""
+    if confirmacao and confirmacao.get("estado") == "aberta":
+        descricao = confirmacao.get("descricao") or ""
+        pendencias = pendencias + [f"confirmada aberta no portal oficial em {agora[:10]} "
+                                   f"({confirmacao.get('motivo')}); requisitos e salário a "
+                                   "conferir no anúncio"]
+    else:
+        if confirmacao:
+            pendencias = pendencias + [f"não confirmada no portal: {confirmacao.get('motivo')}"]
+        pendencias = pendencias + ["adicionada por link: a página não foi lida; requisitos, "
+                                   "salário e modalidade a confirmar no anúncio"]
     fila = json.loads(json.dumps(fila))
     fila["vagas"][k] = {
         "status": A_REVISAR, "observacao": observacao, "marcado_em": None, "primeira_vez": agora,
         "fonte": FONTE_MANUAL, "empresa": empresa, "id": id_vaga, "cargo": cargo, "link": link,
         "localidade": localidade, "modalidade": modalidade or "",
         "forca": aderencia.A_CONFIRMAR, "ordem": None, "motivos": [],
-        "pendencias": pendencias + ["adicionada por link: a página não foi lida; requisitos, "
-                                    "salário e modalidade a confirmar no anúncio"],
+        "pendencias": pendencias,
         "nova": False, "vetada": False, "situacao_busca": MANUAL, "ultima_vez": None,
-        "origem": "link"}
+        "origem": "link", "eliminatorios": requisitos.eliminatorios(cargo, descricao),
+        "assinatura": equivalencia.assinatura(descricao)}
+    if confirmacao and confirmacao.get("estado") == "aberta":
+        fila["vagas"][k]["confirmada_em"] = agora
     return fila, k, False
+
+
+# --- Vaga encerrada -----------------------------------------------------------------
+ENCERRADA = "Vaga encerrada ou link indisponível"
+ENCERRAVEIS = (A_REVISAR, EM_ESPERA)  # quem já aplicou guarda o status da candidatura
+
+
+DISPONIBILIDADES = ("Aberta", "Encerrada", "A confirmar")
+
+
+def registrar_disponibilidade(fila, k, estado, motivo, agora):
+    """Guarda {"estado", "motivo", "em"} em "disponibilidade". Não mexe no status."""
+    if estado not in DISPONIBILIDADES:
+        raise ValueError(f"disponibilidade inválida: {estado!r}")
+    if k not in fila["vagas"]:
+        raise ValueError(f"vaga não está na fila: {k}")
+    nova = json.loads(json.dumps(fila))
+    nova["vagas"][k]["disponibilidade"] = {"estado": estado, "motivo": motivo, "em": agora}
+    return nova
+
+
+def encerrar(fila, k, motivo, agora):
+    """Vaga encerrada no portal oficial: disponibilidade "Encerrada". "A revisar"/"Em espera"
+    vão para "Descartado" com o motivo "Vaga encerrada ou link indisponível" e uma nota na
+    observação (ex.: "Greenhouse respondeu HTTP 404"). "Aplicado"/"Reprovado" (e "Descartado")
+    guardam o status: nunca viram "Descartado" por isso."""
+    fila = registrar_disponibilidade(fila, k, "Encerrada", motivo, agora)
+    e = fila["vagas"][k]
+    if e["status"] not in ENCERRAVEIS:
+        return fila
+    nota = f"Encerrada automaticamente em {agora[:10]}: {motivo}"
+    obs = (e.get("observacao") or "").strip()
+    obs = (obs + "\n" + nota if obs else nota)[-LIMITE_OBSERVACAO:]
+    return marcar(fila, k, DESCARTADO, obs, agora, motivo=ENCERRADA)
 
 
 # --- Marcar e listar ------------------------------------------------------------------
@@ -322,7 +385,15 @@ def _aguardando_valido(ag):
     return tipo in ("vaga", "empresa") and isinstance(valor, str) and 0 < len(valor) <= LIMITE_CAMPO
 
 
-def marcar(fila, k, status, observacao, agora, motivo=None, aguardando=None):
+def data_da_inscricao(v):
+    """Quando a pessoa se candidatou: aplicado_em; sem ele, o marcado_em de uma vaga ainda
+    "Aplicado" (filas de antes de 2026-12-16). Reprovado sem aplicado_em -> None."""
+    if v.get("aplicado_em"):
+        return v["aplicado_em"]
+    return v.get("marcado_em") if v.get("status") == APLICADO else None
+
+
+def marcar(fila, k, status, observacao, agora, motivo=None, aguardando=None, aplicado_em=None):
     """Muda status, observação, motivo de descarte e vínculo de espera de uma vaga da fila.
 
     motivo: um de MOTIVOS_DESCARTE ou None/"" (sem motivo); só aceito com "Descartado".
@@ -331,6 +402,12 @@ def marcar(fila, k, status, observacao, agora, motivo=None, aguardando=None):
     "Reprovado" só é aceito para uma vaga que está como "Aplicado" (ou já "Reprovado").
     Ao sair de "Descartado" ou de "Em espera", motivo e vínculo são apagados; a observação
     fica como foi enviada. Erro -> ValueError (nada muda).
+
+    aplicado_em (data da candidatura): gravado ao entrar em "Aplicado" vindo de outro status
+    (A revisar, Em espera, Descartado), ou com o valor dado (ex.: data do e-mail de
+    confirmação). Mantido em Aplicado <-> Reprovado, em edição de observação e em
+    "Descartado" depois de aplicar; apagado ao voltar para "A revisar" ou "Em espera"
+    (marcação desfeita).
     """
     if status not in STATUS:
         raise ValueError(f"status inválido: {status!r} (use {', '.join(STATUS)})")
@@ -356,9 +433,17 @@ def marcar(fila, k, status, observacao, agora, motivo=None, aguardando=None):
         alvo = aguardando.get("vaga")
         if alvo is not None and (alvo == k or alvo not in fila["vagas"]):
             raise ValueError(f"a vaga aguardada precisa ser outra vaga da fila: {alvo}")
+    anterior = fila["vagas"][k]
+    inscricao = data_da_inscricao(anterior)
+    if aplicado_em:
+        inscricao = aplicado_em
+    elif status == APLICADO and anterior["status"] not in (APLICADO, REPROVADO):
+        inscricao = agora
+    elif status in (A_REVISAR, EM_ESPERA):
+        inscricao = None
     fila = json.loads(json.dumps(fila))
     fila["vagas"][k].update(status=status, observacao=observacao.strip(), marcado_em=agora,
-                            motivo_descarte=motivo, aguardando=aguardando)
+                            motivo_descarte=motivo, aguardando=aguardando, aplicado_em=inscricao)
     return fila
 
 

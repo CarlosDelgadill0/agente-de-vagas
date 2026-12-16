@@ -21,6 +21,9 @@ APIs oficiais, públicas e só de leitura (sem credenciais):
   InHire:     GET https://api.inhire.app/job-posts/public/pages  (cabeçalho X-Tenant: {tenant})
               https://docs.inhire.com.br/guides/guias/pagina-de-divulgacao/listar/
               (rota pública documentada, sem autenticação; a lista não traz a descrição)
+  Teamtailor: GET https://{empresa}.teamtailor.com/jobs.rss  (feed RSS da página de vagas)
+              https://support.teamtailor.com/en/articles/11171756-rss-feed-how-to-guide
+              (feed público documentado, sem autenticação; traz descrição, local e modalidade)
 
 Empresa nova numa plataforma que já tem conector = só uma linha em agente_vagas.FONTES.
 """
@@ -28,6 +31,7 @@ Empresa nova numa plataforma que já tem conector = só uma linha em agente_vaga
 import html
 import re
 import unicodedata
+import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from html.parser import HTMLParser
 
@@ -35,7 +39,7 @@ from html.parser import HTMLParser
 @dataclass(frozen=True)
 class Fonte:
     empresa: str     # nome exibido no CSV e no relatório
-    plataforma: str  # "greenhouse", "lever", "ashby", "smartrecruiters" ou "inhire"
+    plataforma: str  # "greenhouse", "lever", "ashby", "smartrecruiters", "inhire" ou "teamtailor"
     slug: str        # identificador da empresa na plataforma
     chave: str       # chave da fonte na referência (estado_vagas.json) e no relatório
 
@@ -313,6 +317,63 @@ def ler_inhire(dados, empresa):
     return vagas, len(jobs), incompletas
 
 
+# --- Teamtailor ----------------------------------------------------------------
+# Feed RSS público da página de vagas (documentado pelo Teamtailor): uma consulta só, com a
+# descrição de cada vaga. Os locais vêm em tt:location; a modalidade em remoteStatus.
+MODALIDADE_TEAMTAILOR = {"fully": "remoto", "hybrid": "híbrido", "onsite": "presencial"}
+# "none", "temporary", ausente ou valor desconhecido -> None (não declarada)
+_RE_ID_TEAMTAILOR = re.compile(r"/jobs/(\d+)")
+
+
+def _tag(elemento):
+    return elemento.tag.rsplit("}", 1)[-1]  # sem o namespace (tt:location -> location)
+
+
+def itens_teamtailor(texto):
+    """Lê o feed RSS e devolve os itens como dicionários simples. Lança ValueError se não
+    for um RSS do Teamtailor. Documento com DOCTYPE/ENTITY é recusado (o feed não usa)."""
+    if isinstance(texto, bytes):
+        texto = texto.decode("utf-8", "replace")
+    if not isinstance(texto, str) or "<!DOCTYPE" in texto.upper() or "<!ENTITY" in texto.upper():
+        raise ValueError("resposta do Teamtailor não é um feed RSS (formato inesperado)")
+    try:
+        raiz = ET.fromstring(texto.strip())
+    except ET.ParseError as exc:
+        raise ValueError(f"feed RSS do Teamtailor ilegível ({exc})") from None
+    canal = raiz.find("channel") if raiz.tag == "rss" else None
+    if canal is None:
+        raise ValueError("resposta sem o canal RSS do Teamtailor (formato inesperado)")
+    itens = []
+    for item in canal.findall("item"):
+        campos = {_tag(e): _texto(e.text) for e in item}
+        locais = []
+        for loc in item.iter():
+            if _tag(loc) == "location" and len(loc):
+                partes = {_tag(e): _texto(e.text) for e in loc}
+                locais.append(", ".join(x for x in (partes.get("city"), partes.get("country")) if x)
+                              or partes.get("name", ""))
+        m = _RE_ID_TEAMTAILOR.search(campos.get("link", ""))
+        itens.append({"id": m.group(1) if m else campos.get("guid", ""), "titulo": campos.get("title", ""),
+                      "link": campos.get("link", ""), "locais": [l for l in dict.fromkeys(locais) if l],
+                      "remoto": campos.get("remoteStatus", "").lower(),
+                      "descricao_html": item.findtext("description") or ""})
+    return itens
+
+
+def ler_teamtailor(dados, empresa):
+    itens = itens_teamtailor(dados)
+    vagas, incompletas = [], 0
+    for it in itens:
+        if not it["id"] or not it["titulo"] or not it["link"].startswith("https://"):
+            incompletas += 1
+            continue
+        vagas.append({"empresa": empresa, "id": it["id"], "cargo": it["titulo"],
+                      "localidade": "; ".join(it["locais"]), "link": it["link"],
+                      "modalidade": MODALIDADE_TEAMTAILOR.get(it["remoto"]),
+                      "descricao": html_para_texto(it["descricao_html"])})
+    return vagas, len(itens), incompletas
+
+
 CONECTORES = {
     # content=true: a mesma consulta já traz a descrição de cada vaga (sem chamadas extras).
     "greenhouse": {"url": "https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true",
@@ -327,4 +388,7 @@ CONECTORES = {
                         "ler": ler_smartrecruiters, "buscar": buscar_smartrecruiters},
     "inhire": {"url": "https://api.inhire.app/job-posts/public/pages",
                "ler": ler_inhire, "buscar": buscar_inhire},
+    # Feed RSS (XML, não JSON): "texto" faz a busca devolver o texto da resposta.
+    "teamtailor": {"url": "https://{slug}.teamtailor.com/jobs.rss",
+                   "ler": ler_teamtailor, "texto": True},
 }

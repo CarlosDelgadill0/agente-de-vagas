@@ -40,7 +40,8 @@ class TestCadastro(unittest.TestCase):
     def test_lote_vem_depois_das_fontes_antigas_com_chave_unica(self):
         chaves = [f.chave for f in agente_vagas.FONTES]
         inicio = 10 + len(NOVAS_CHAVES)
-        self.assertEqual(chaves[inicio:], ["greenhouse:getnet"] + [f"inhire:{t}" for t in TENANTS])
+        lote = ["greenhouse:getnet"] + [f"inhire:{t}" for t in TENANTS]
+        self.assertEqual(chaves[inicio:inicio + len(lote)], lote)  # lotes seguintes vêm depois
         self.assertEqual(len(set(chaves)), len(chaves))
 
     def test_url_e_a_rota_publica_documentada(self):

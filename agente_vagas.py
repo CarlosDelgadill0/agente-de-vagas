@@ -17,6 +17,7 @@ import json
 import sys
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
 import aderencia
@@ -82,6 +83,36 @@ FONTES = [
         ("QI Tech", "qitech"), ("Dafiti", "dafiti"), ("Enjoei", "enjoei"),
         ("Magazine Luiza", "magalu"), ("Appmax", "appmax"), ("VR", "vr"),
         ("Celcoin", "celcoin"), ("Cora", "cora"), ("Unico", "unico")]],
+    # Lote de dezembro (2026-12-16): sondagem de ~600 nomes em 8 sistemas e descoberta por
+    # cargo. Quadros oficiais conferidos pelo nome do quadro e pelos locais das vagas; entram
+    # os que têm vaga ou time no Brasil (ou remoto LatAm/Américas), mesmo sem vaga de Produto
+    # hoje. Ficaram de fora os quadros com quase todo o Produto no exterior. Ver FONTES.md.
+    *[Fonte(nome, "greenhouse", slug, chave=f"greenhouse:{slug}") for nome, slug in [
+        ("OpenFX", "openfx"), ("Exame", "exame"), ("LumiMeds", "lumimeds"),
+        ("CharterUP", "charterup"), ("AE Studio", "aestudio"), ("CodeRoad", "coderoad"),
+        ("Arionkoder", "arionkoder"), ("Alpaca", "alpaca")]],
+    *[Fonte(nome, "ashby", slug, chave=f"ashby:{slug}") for nome, slug in [
+        ("Enter", "enter-ai"), ("PPRO", "ppro"), ("Oscilar", "oscilar"), ("Avra", "avra")]],
+    *[Fonte(nome, "lever", slug, chave=f"lever:{slug}") for nome, slug in [
+        ("Banco BV", "bv"), ("Oowlish", "oowlish"), ("Remedy Product Studio", "remedyproductstudio")]],
+    # Teamtailor: feed RSS documentado. A Swile publica no Lever e no Teamtailor (migração);
+    # a mesma vaga nos dois aparece com o aviso de equivalente na tela.
+    *[Fonte(nome, "teamtailor", slug, chave=f"teamtailor:{slug}") for nome, slug in [
+        ("Loft", "loft"), ("Swile", "swile")]],
+    *[Fonte(nome, "inhire", tenant, chave=f"inhire:{tenant}") for nome, tenant in [
+        ("Mottu", "mottu"), ("BRQ", "brq"), ("Jeitto", "jeitto"), ("Makasí", "makasi"),
+        ("UpFlux", "upflux"), ("Grupo Algar", "algar"), ("Sicredi", "sicredi"),
+        ("Banco BS2", "bancobs2"), ("Toro Investimentos", "toroinvestimentos"), ("Vórtx", "vortx"),
+        ("Foxbit", "foxbit"), ("Matera", "matera"), ("Transfero", "transfero"), ("CERC", "cerc"),
+        ("B3", "b3"), ("Hubla", "hubla"), ("Kiwify", "kiwify"), ("Nomad", "nomadglobal"),
+        ("Pier", "pier"), ("Azos", "azos"), ("Pipo Saúde", "piposaude"), ("Mevo", "mevo"),
+        ("Sanar", "sanar"), ("Medway", "medway"), ("Orizon", "orizon"), ("Alice", "alice"),
+        ("Tera", "tera"), ("AMARO", "amaro"), ("Westwing", "westwing"), ("Frete.com", "frete"),
+        ("Quero Passagem", "queropassagem"), ("Omnibees", "omnibees"), ("Housi", "housi"),
+        ("Estapar", "estapar"), ("Paytrack", "paytrack"), ("InstaCarro", "instacarro"),
+        ("Vammo", "vammo"), ("Nibo", "nibo"), ("Involves", "involves"), ("Neogrid", "neogrid"),
+        ("Venturus", "venturus"), ("dti digital", "dtidigital"), ("Objective", "objective"),
+        ("South System", "southsystem")]],
 ]
 
 COLUNAS = ["nova", "empresa", "id_vaga", "cargo", "localidade", "remoto_explicito", "link",
@@ -98,10 +129,23 @@ def buscar_json(url, timeout=20, cabecalhos=None):
         return json.loads(resp.read().decode("utf-8"))
 
 
+def buscar_texto(url, timeout=20):
+    """Baixa um feed (RSS/XML) como texto. Lança exceção em qualquer falha."""
+    req = urllib.request.Request(
+        url, headers={"User-Agent": "agente-vagas-prototipo/0.1",
+                      "Accept": "application/rss+xml, application/xml, text/xml"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read(5_000_000).decode("utf-8", "replace")
+
+
 def buscar_fonte(fonte):
     """Busca a resposta bruta de uma fonte na API oficial da plataforma dela.
-    Plataforma paginada (SmartRecruiters) junta as páginas no próprio conector."""
-    paginar = conectores.CONECTORES[fonte.plataforma].get("buscar")
+    Plataforma paginada (SmartRecruiters) junta as páginas no próprio conector; feed RSS
+    (Teamtailor) vem como texto e o conector faz a leitura."""
+    conector = conectores.CONECTORES[fonte.plataforma]
+    if conector.get("texto"):
+        return buscar_texto(fonte.url)
+    paginar = conector.get("buscar")
     return paginar(fonte, buscar_json) if paginar else buscar_json(fonte.url)
 
 
@@ -115,6 +159,9 @@ def descrever_erro(exc):
     return f"{type(exc).__name__}: {exc}"
 
 
+CONSULTAS_EM_PARALELO = 8  # ~120 fontes: ~70 s em sequência, ~15 s assim
+
+
 def coletar(fontes, buscar=buscar_fonte):
     """Busca cada fonte de forma independente: a falha de uma não derruba as outras.
 
@@ -122,12 +169,26 @@ def coletar(fontes, buscar=buscar_fonte):
     Retorna (vagas, relatorio). Cada item do relatório descreve uma fonte:
     {empresa, token (= chave da fonte), plataforma, ok, total, incompletas, erro}.
     """
+    fontes = list(fontes)
+
+    def baixar(fonte):
+        try:
+            return buscar(fonte), None
+        except Exception as exc:  # noqa: BLE001 - reportado abaixo, como antes
+            return None, exc
+
+    # As consultas correm em paralelo (cada uma é um GET independente); a leitura e o
+    # relatório seguem a ordem das fontes, como antes.
+    with ThreadPoolExecutor(max_workers=max(1, min(CONSULTAS_EM_PARALELO, len(fontes)))) as ex:
+        respostas = list(ex.map(baixar, fontes))
     vagas, relatorio = [], []
-    for fonte in fontes:
+    for fonte, (dados, erro_busca) in zip(fontes, respostas):
         item = {"empresa": fonte.empresa, "token": fonte.chave, "plataforma": fonte.plataforma,
                 "ok": False, "total": 0, "incompletas": 0, "erro": None}
         try:
-            vagas_da_fonte, total, incompletas = conectores.ler(fonte, buscar(fonte))
+            if erro_busca is not None:
+                raise erro_busca
+            vagas_da_fonte, total, incompletas = conectores.ler(fonte, dados)
         except Exception as exc:  # noqa: BLE001 - queremos reportar qualquer falha
             item["erro"] = descrever_erro(exc)
             relatorio.append(item)

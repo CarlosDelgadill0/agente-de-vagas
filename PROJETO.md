@@ -395,10 +395,41 @@ testes OK no main depois do merge; fila, estado e CSV reais intactos, hash confe
   - 0 a confirmar;
   - 2 abaixo da senioridade-alvo: Webmotors e Avenue, ambas PM Pleno.
   Ganho por empresa no [FONTES.md](FONTES.md).
-- Cobertura atual: 60 empresas (Greenhouse 25, InHire 22, Lever 6, SmartRecruiters 4,
-  Ashby 3).
+- Cobertura ao fim deste lote: 60 empresas (Greenhouse 25, InHire 22, Lever 6,
+  SmartRecruiters 4, Ashby 3). Depois: ver "Lote de dezembro", abaixo.
 - Fora deste lote, como combinado: a entrada automática de resultados de busca na fila. O
   fluxo vai ser desenhado depois, para só mandar à fila vagas confirmadas no portal oficial.
+
+**Melhorias da fila (2026-12-11):** branch `feat/melhorias-fila` (SPEC decisão 70), com
+331 testes OK.
+- Confirmações de candidatura por e-mail viram **sugestões**; só `--confirmar` grava
+  (`Aplicado` na fila ou candidatura externa). Base forte: ID ou link da vaga no e-mail.
+- Mesma vaga com outro ID: descrição, equipe, escopo e local. Dúvida = "Possível
+  equivalente", sem unir nem esconder.
+- Situação (Nova pra mim, Já recomendada, Aplicado, Equivalente a uma já aplicada) separada da
+  disponibilidade (Aberta, Encerrada, A confirmar).
+- Requisitos explícitos no cartão, com o trecho e o nível: obrigatório ou desejável.
+- Recusa anterior na mesma equipe: só contexto discreto.
+- Encerrada só pela API oficial da plataforma. Link quebrado, erro ou bloqueio: A confirmar.
+  `Aplicado`/`Reprovado` nunca viram `Descartado`.
+- Entrada só de vagas confirmadas no portal oficial.
+
+Validação com uma cópia temporária dos dados reais (busca completa e conferência de links no
+portal oficial). Os hashes dos dados reais não mudaram.
+
+Piloto de vagas remotas internacionais (só leitura): resultado no [FONTES.md](FONTES.md).
+
+**Lote de dezembro e conector Teamtailor (2026-12-16, mesmo branch; SPEC decisão 72; 367
+testes OK):**
+- Cobertura: 60 → 120 empresas (Greenhouse 33, InHire 66, Lever 9, Ashby 7,
+  SmartRecruiters 4, Teamtailor 2; a Swile está no Lever e no Teamtailor).
+- Conector novo: feed RSS público do Teamtailor (Loft, Swile).
+- Coleta em paralelo: a busca das fontes caiu de ~70 s para ~11 s.
+- Validação numa cópia da fila real (hashes dos dados reais iguais antes e depois): 27 vagas
+  novas, 12 no Brasil (Enter 2, Mottu 3, BRQ 3, Jeitto, Makasí, OpenFX, Remedy), os 12
+  links abertos na API oficial com o mesmo título; 15 a confirmar (12 remotas
+  LatAm/Américas).
+- Workable fica sem conector (HTTP 429 na sondagem). Detalhes no [FONTES.md](FONTES.md).
 
 ## Próximo
 

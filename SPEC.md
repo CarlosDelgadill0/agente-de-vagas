@@ -37,8 +37,9 @@ Lever e Ashby).
 - Scraping do LinkedIn ou de qualquer HTML.
 - Hospedagem, login, acesso de outros computadores, agendamento, banco de dados,
   notificações. A única interface é a tela local da v0.7.
-- Fontes fora de `agente_vagas.FONTES` (lista e motivos em FONTES.md). Gupy, InHire,
-  Workday e afins ficam de fora: sem acesso público documentado.
+- Fontes fora de `agente_vagas.FONTES` (lista e motivos em FONTES.md). Gupy, Workday e
+  afins ficam de fora: sem acesso público documentado. (InHire e Teamtailor entraram
+  depois: decisões 69 e 72.)
 - Filtro por país ou localidade.
 - Envio de candidaturas.
 - IA ou qualquer API externa para ler a vaga ou o perfil: a aderência usa palavras-chave.
@@ -433,6 +434,15 @@ Lever e Ashby).
       vai para o relatório; IDs processados em `negativas_estado.json`;
     - a tela relê `fila_status.json` quando o arquivo muda (mtime e tamanho) antes de
       mostrar ou gravar, para não desfazer o que o script gravou.
+    - Correção de 2026-12-15: negativas podiam sumir da fila (uma tela iniciada antes da
+      versão com `Reprovado` gravava a cópia antiga por cima) e algumas frases de recusa não
+      eram reconhecidas ("seguimos com outros candidatos", "optamos por não dar seguimento",
+      "decidimos não seguir com a sua participação"). Agora: mais frases; e-mail antes
+      `outro`/`nao_e_negativa` é relido se uma frase nova o reconhecer; empresa só no corpo
+      sem o cargo vai para "a decidir" (antes virava candidatura externa); `restaurar` refaz
+      a negativa `movida` cuja vaga voltou a `Aplicado` com `marcado_em` anterior à negativa;
+      a busca da tela relê a fila antes de gravar e antes de conferir links; a tarefa
+      agendada busca 7 dias.
 68. **Recomendação de currículo por vaga** (2026-12-10, `curriculos.py`). A tela mostra em cada
     vaga a etiqueta "Usar currículo N · nome". As categorias ficam num arquivo pessoal
     (`perfil/curriculos.json`, fora do Git; modelo fictício em `curriculos.exemplo.json`).
@@ -455,6 +465,96 @@ Lever e Ashby).
     - Sem descrição na lista, então a força fica "a confirmar". Não há chamada por vaga.
     - Getnet: uma linha no conector Greenhouse (`greenhouse:getnet`).
     - Filtros, vetos, ranking, status e deduplicação (fonte + ID) sem mudança.
+70. **Melhorias da fila** (2026-12-11). Sete itens. Filtros, vetos, ranking e status ficam como
+    estavam. Nenhuma regra nova descarta vaga sozinha, exceto o item 6, e só com evidência da
+    API oficial da plataforma. Nada é gravado a partir de e-mail sem a confirmação da pessoa.
+    1. **Candidaturas confirmadas por e-mail** (`negativas.py`). Frases de confirmação em PT/EN/ES
+       ("Recebemos sua candidatura", "Thanks for applying"). A negativa tem prioridade. A
+       confirmação **só sugere**; nada é gravado até `--confirmar <id do e-mail>[=<chave>]`.
+       Sugestão forte ("marcar Aplicado"): o ID citado ("(ID: 90000111)") bate com o ID ou o
+       link de uma vaga da fila, ou o link da vaga aparece no e-mail. Sugestão fraca
+       ("possível candidatura"): só o cargo casa com clareza. Já `Aplicado`/`Reprovado` →
+       nada. Sem vaga na fila → sugestão de **candidatura externa** (empresa, cargo, ID,
+       datas), que só vai para `negativas_estado.json` quando confirmada. Uma negativa sem
+       vaga na fila é registrada como externa `reprovada`; com o mesmo ID, ela atualiza a
+       candidatura registrada.
+    2. **Mesma vaga com outro ID** (`equivalencia.py`). ID diferente não prova vaga diferente. A
+       fila guarda a assinatura da descrição: hashes de 10 caracteres das frases com 6+
+       palavras, sem benefícios nem institucional. O texto não é guardado. Compara descrição,
+       equipe, escopo (o cargo sem a equipe) e local. **Equivalente a uma já aplicada**: mesma
+       empresa, 60%+ das frases da descrição menor iguais (mínimo 4), mesma equipe, mesmo
+       escopo e mesmo local (ou não declarados). **Possível equivalente**: descrição parecida,
+       mas equipe, escopo ou local diferentes; ou, sem descrição, mesmo cargo com equipe no
+       título. Descrições diferentes = vagas diferentes. Frases presentes em vagas de 3+
+       cargos diferentes da empresa não contam (texto padrão); a mesma vaga publicada em
+       vários locais não é texto padrão. Nada é unido nem escondido.
+    3. **Situação e disponibilidade**, calculadas na tela. Situação: `Nova pra mim`, `Já
+       recomendada`, `Aplicado` (inclui o mesmo ID de uma candidatura por e-mail) e
+       `Equivalente a uma já aplicada`; a dúvida não muda a situação, aparece como etiqueta
+       "Possível equivalente". Disponibilidade, separada: `Aberta` (apareceu na última busca
+       ou o portal confirmou), `Encerrada` (só pela API oficial) ou `A confirmar`.
+    4. **Requisitos explícitos** (`requisitos.py`), mostrados no cartão antes de abrir a vaga,
+       com o trecho do anúncio e o nível: **obrigatório** (seção de requisitos ou fora de
+       seção) ou **desejável** (seção de diferenciais, ou "preferred", "nice to have",
+       "ideally", "diferencial", "desejável" na frase). Categorias: vaga afirmativa/exclusiva
+       (ex.: PcD, sempre obrigatória), anos em domínio específico (anos de "gestão de produto"
+       em geral não contam), idioma (português sozinho não), viagens e formação. Benefícios e
+       frases negadas ("não é necessário") ficam de fora. Calculados na busca; vaga por link
+       só ganha avisos se confirmada no portal com descrição.
+    5. **Recusa anterior na mesma equipe**: a equipe vem do título, depois da primeira vírgula,
+       `|` ou travessão. Se outra vaga da mesma empresa e equipe tem negativa (na fila ou por
+       e-mail), o cartão mostra só um contexto discreto. Nunca bloqueia, penaliza nem muda
+       ordem, situação ou status. Sufixos de local ("Brasil", "Remote") não contam como equipe.
+    6. **Disponibilidade pelo portal oficial** (`verificar_links.py`, e a tela depois de cada
+       "Atualizar"). São verificadas as vagas `A revisar`, `Em espera`, `Aplicado` e
+       `Reprovado` que sumiram da busca ou foram adicionadas por link, até 40 por rodada. Só
+       a API oficial da plataforma encerra (Greenhouse, Lever e SmartRecruiters por vaga:
+       404/410 ou "vaga inativa"). Link quebrado de outro site, rede, bloqueio (403), 5xx,
+       portal sem rota pública ou vaga fora da lista do quadro → `A confirmar`, status
+       intacto. Encerrada `A revisar`/`Em espera` → `Descartado`, motivo "Vaga encerrada ou
+       link indisponível", com nota. Encerrada `Aplicado`/`Reprovado` guarda o status (nunca
+       vira `Descartado`) e só mostra `Encerrada`.
+    7. **Portal oficial confirmado** (`portais.py`, `entrada_portal.py`, opção "Confirmar no
+       portal oficial" na tela). Usa só rotas públicas documentadas: a vaga individual no
+       Greenhouse, Lever e SmartRecruiters e a lista do quadro no Ashby e na InHire.
+       `entrada_portal.py` só insere vagas que a plataforma devolve como abertas, com cargo e
+       local do portal. Amazon, Meta e Mercado Livre montam a vaga no navegador e não têm rota
+       pública documentada: o resultado é "não verificável" e elas **nunca** entram
+       automaticamente. Na tela, adicionar por link continua sem abrir nada; com a opção
+       marcada, uma vaga encerrada é recusada.
+71. **Exportar candidaturas e alertas compactos** (2026-12-16, `exportar.py`). A planilha .xlsx (escrita só com a
+    biblioteca padrão: zip + XML) traz `Aplicado`, `Reprovado`, `Descartado` e as candidaturas
+    externas registradas por e-mail. Sai o motivo do descarte e "Negativa recebida por e-mail";
+    a observação livre não sai. Data da inscrição: novo campo `aplicado_em`, gravado por
+    `fila.marcar` ao entrar em `Aplicado` vindo de outro status, mantido em
+    Aplicado ↔ Reprovado e em `Descartado`, apagado ao voltar a `A revisar`/`Em espera`; filas
+    antigas usam o `marcado_em` das vagas ainda `Aplicado`. Exportações seguintes:
+    `exportacoes_estado.json` guarda o status enviado de cada item; sai o que é novo ou mudou
+    de status, nada novo → nenhum arquivo; a planilha é gravada antes do estado. Na tela, os
+    avisos da busca viraram uma linha de etiquetas curtas com o detalhe ao abrir; erro de
+    gravação continua em caixa.
+72. **Lote de dezembro e conector Teamtailor** (2026-12-16). Detalhes em FONTES.md.
+    - Sondagem só de leitura de ~600 nomes em 8 sistemas (os 5 do app, Workable, Teamtailor
+      e Personio) e descoberta por cargo em agregadores públicos (só para achar nomes; o app
+      não lê agregador). Cada quadro foi conferido pelo nome e pelos locais das vagas.
+    - Entraram 60 fontes (60 → 120 empresas): 8 Greenhouse, 4 Ashby, 3 Lever, 2 Teamtailor e
+      44 InHire. Critério: vaga ou time no Brasil, ou Produto remoto LatAm/Américas; entram
+      também quadros brasileiros sem vaga de Produto hoje.
+    - Ficaram de fora: quadros com quase todo o Produto no exterior (o grupo de localização
+      só recolhe presencial/híbrido declarado, então esse Produto encheria a lista principal
+      em "a confirmar"), quadros que não são da empresa, varejo de loja e apostas.
+    - Teamtailor: feed RSS público documentado (`{empresa}.teamtailor.com/jobs.rss`), uma
+      consulta só, com descrição, `tt:location` (cidade, país) e `remoteStatus`
+      (fully/hybrid/onsite; o resto = não declarada). ID = número do link `/jobs/{id}`. Feed
+      com DOCTYPE/ENTITY é recusado. `buscar_fonte` lê o feed como texto (`"texto": True` no
+      conector). `portais.confirmar` acha a vaga no feed (fora do feed = `NAO_LISTADA`).
+    - Workable: rota pública documentada, mas respondeu HTTP 429 (Cloudflare) já na
+      sondagem; sem conector. Personio: feed XML documentado, nenhum quadro com vaga no
+      Brasil. Greenhouse UE (`job-boards.eu`): o endereço da API não está na documentação;
+      a Hotmart segue no portal e no "Adicionar vaga por link".
+    - `coletar` busca as fontes em paralelo (8 por vez) e lê e relata na ordem da lista;
+      com ~120 fontes, a coleta caiu de ~70 s para ~11 s. A falha de uma fonte continua
+      isolada.
 
 ## Próximos passos possíveis
 

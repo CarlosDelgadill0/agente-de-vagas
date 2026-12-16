@@ -59,6 +59,16 @@ class TestDeteccao(unittest.TestCase):
             with self.subTest(texto=texto[:40]):
                 self.assertIsNotNone(negativas.frase_de_negativa(email("1", texto)))
 
+    def test_frases_de_recusa_que_escapavam(self):
+        # Formas reais de recusa (texto fictício) que a lista antiga não reconhecia.
+        for texto in ["Após uma análise cuidadosa, seguimos com outros candidatos cujas "
+                      "experiências estão mais alinhadas ao que buscamos neste momento.",
+                      "Optamos por não dar seguimento à sua candidatura neste momento.",
+                      "Decidimos não seguir com a sua participação no processo. Neste momento, "
+                      "optamos por perfis cujo conjunto de experiências estão mais aderentes."]:
+            with self.subTest(texto=texto[:40]):
+                self.assertIsNotNone(negativas.frase_de_negativa(email("1", texto)))
+
     def test_confirmacao_de_candidatura_nao_e_negativa(self):
         self.assertIsNone(negativas.frase_de_negativa(email("1", CONFIRMACAO.format(cargo="PM"))))
 
@@ -85,8 +95,10 @@ class TestCasar(unittest.TestCase):
         self.assertEqual(negativas.casar(self.f, e)[:2], (negativas.MOVIDA, self.k[2]))
 
     def test_empresa_so_no_corpo_exige_o_cargo_inteiro(self):
+        # Sem o cargo, a vaga da empresa citada no corpo fica "a decidir": nada muda.
         sem_cargo = email("1", "De forma gama, decidimos avançar com outros candidatos.")
-        self.assertEqual(negativas.casar(self.f, sem_cargo)[0], negativas.SEM_VAGA)
+        self.assertEqual(negativas.casar(self.f, sem_cargo)[:3],
+                         (negativas.DUVIDA, None, [(self.k[3], 0.0)]))
         com_cargo = email("2", RECUSA_PT.format(cargo="Group Product Manager na Gama"))
         self.assertEqual(negativas.casar(self.f, com_cargo)[:2], (negativas.MOVIDA, self.k[3]))
 
@@ -110,7 +122,8 @@ class TestProcessar(unittest.TestCase):
         self.assertEqual(v["status"], "Reprovado")
         self.assertIn("Negativa por e-mail em 2026-12-09", v["observacao"])
         self.assertEqual(f["vagas"][k[1]]["status"], "Aplicado")  # original não muda
-        self.assertEqual([r["resultado"] for r in res], [negativas.MOVIDA, negativas.NAO_NEGATIVA])
+        # m2 é confirmação de uma vaga que já está "Aplicado": nada muda.
+        self.assertEqual([r["resultado"] for r in res], [negativas.MOVIDA, negativas.JA_APLICADA])
         de_novo, _, res2 = negativas.processar(nova, lote, estado, DEPOIS)
         self.assertEqual(res2, [])
         self.assertEqual(de_novo, nova)
@@ -183,7 +196,94 @@ class TestLinhaDeComando(unittest.TestCase):
         self.assertEqual(self.ler_fila(), antes)
 
 
+class TestReprocessarERestaurar(unittest.TestCase):
+    def test_email_antes_nao_reconhecido_volta_a_ser_lido(self):
+        f, k = fila_base()
+        e = email("m1", RECUSA_PT.format(cargo="Group Product Manager"), nome="Gama")
+        estado = {"processados": {"m1": {"data": e["data"], "resultado": negativas.OUTRO,
+                                         "chave": None, "candidatas": [], "assunto": e["assunto"],
+                                         "em": AGORA}}}
+        nova, estado2, res = negativas.processar(f, [e], estado, DEPOIS)
+        self.assertEqual([r["resultado"] for r in res], [negativas.MOVIDA])
+        self.assertEqual(nova["vagas"][k[3]]["status"], "Reprovado")
+        self.assertEqual(estado2["processados"]["m1"]["resultado"], negativas.MOVIDA)
+
+    def test_email_ja_resolvido_ou_sem_negativa_nao_volta(self):
+        f, k = fila_base()
+        recusa = email("m1", RECUSA_PT.format(cargo="Group Product Manager"), nome="Gama")
+        confirmacao = email("m2", CONFIRMACAO.format(cargo="Group Product Manager"), nome="Gama")
+        estado = {"processados": {
+            "m1": {"resultado": negativas.SEM_VAGA, "chave": None, "candidatas": []},
+            "m2": {"resultado": negativas.OUTRO, "chave": None, "candidatas": []}}}
+        nova, _, res = negativas.processar(f, [recusa, confirmacao], estado, DEPOIS)
+        self.assertEqual(res, [])
+        self.assertEqual(nova, f)
+
+    def test_negativa_perdida_na_fila_e_refeita(self):
+        f, k = fila_base()  # vagas marcadas "Aplicado" em AGORA (04/12)
+        e = email("m1", RECUSA_PT.format(cargo="Group Product Manager"), nome="Gama")
+        movida, estado, _ = negativas.processar(f, [e], None, DEPOIS)
+        self.assertEqual(movida["vagas"][k[3]]["status"], "Reprovado")
+        # Uma tela com a cópia antiga grava por cima: a vaga volta a "Aplicado" de 04/12.
+        nova, feitas = negativas.restaurar(f, estado, "2026-12-15T09:00:00-03:00")
+        self.assertEqual(feitas, [k[3]])
+        self.assertEqual(nova["vagas"][k[3]]["status"], "Reprovado")
+        self.assertIn("tinha se perdido", nova["vagas"][k[3]]["observacao"])
+        self.assertEqual(f["vagas"][k[3]]["status"], "Aplicado")  # original não muda
+        fila.validar(nova)
+        # Já refeita: nada a fazer na próxima execução.
+        self.assertEqual(negativas.restaurar(nova, estado, "2026-12-16T09:00:00-03:00")[1], [])
+
+    def test_aplicado_marcado_depois_da_negativa_e_respeitado(self):
+        f, k = fila_base()
+        e = email("m1", RECUSA_PT.format(cargo="Group Product Manager"), nome="Gama")
+        movida, estado, _ = negativas.processar(f, [e], None, DEPOIS)
+        # A pessoa desfaz na tela (casamento errado): "Aplicado" marcado depois da negativa.
+        desfeita = fila.marcar(movida, k[3], "Aplicado", "", "2026-12-11T09:00:00-03:00")
+        nova, feitas = negativas.restaurar(desfeita, estado, "2026-12-15T09:00:00-03:00")
+        self.assertEqual((feitas, nova), ([], desfeita))
+
+    def test_linha_de_comando_refaz_e_relata(self):
+        f, k = fila_base()
+        e = email("m1", RECUSA_PT.format(cargo="Group Product Manager"), nome="Gama")
+        _, estado, _ = negativas.processar(f, [e], None, DEPOIS)
+        with tempfile.TemporaryDirectory() as d:
+            fila.salvar(os.path.join(d, "fila_status.json"), f)  # a negativa "sumiu"
+            fila.salvar(os.path.join(d, negativas.ARQUIVO_ESTADO), estado)
+            entrada = os.path.join(d, "entrada.json")
+            with open(entrada, "w", encoding="utf-8") as arq:
+                json.dump([], arq)
+            saida = io.StringIO()
+            with redirect_stdout(saida):
+                codigo = negativas.main(["--emails", entrada, "--dados", d],
+                                        relogio=lambda: "2026-12-15T09:00:00-03:00")
+            self.assertEqual(codigo, 0)
+            self.assertIn("Reprovado refeito", saida.getvalue())
+            gravada = fila.carregar(os.path.join(d, "fila_status.json"))
+            self.assertEqual(gravada["vagas"][k[3]]["status"], "Reprovado")
+
+
 class TestTelaRelendoArquivo(BaseServidor):
+    def test_busca_demorada_nao_apaga_o_que_outro_programa_gravou(self):
+        self.ligar()
+        self.pedir("POST", "/api/atualizar", {})
+        self.pedir("POST", "/api/marcar", {"chave": "um:1", "status": "Aplicado", "observacao": ""})
+        caminho = os.path.join(self.d, "fila_status.json")
+        busca_original = self.app.buscar
+
+        def busca_com_negativa_no_meio(fonte):
+            # Enquanto a busca roda, negativas.py grava a fila (uma vez: as fontes são
+            # buscadas em paralelo e só este falso grava arquivo).
+            f = fila.carregar(caminho)
+            if fonte.chave == "um" and f["vagas"]["um:1"]["status"] == "Aplicado":
+                fila.salvar(caminho, fila.marcar(f, "um:1", "Reprovado", "negativa", self.agora))
+            return busca_original(fonte)
+
+        self.app.buscar = busca_com_negativa_no_meio
+        self.pedir("POST", "/api/atualizar", {})
+        self.assertEqual(fila.carregar(caminho)["vagas"]["um:1"]["status"], "Reprovado")
+
+
     def test_tela_aberta_ve_a_mudanca_e_nao_a_desfaz(self):
         self.ligar()
         self.pedir("POST", "/api/atualizar", {})

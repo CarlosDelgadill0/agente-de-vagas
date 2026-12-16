@@ -5,84 +5,243 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fila de vagas</title>
 <style>
-  /* Sempre escuro, independente do tema do Windows. */
+  /* ---------- Fundamentos (tokens) ----------
+     Tema sempre escuro, em superfícies cinza (não preto) que clareiam com a elevação.
+     Espaçamento em múltiplos de 4/8 px, escala de texto curta, contraste AA (texto 4.5:1,
+     controles e foco 3:1). Cor só com significado: acento para ação, semânticas para estado. */
   :root { color-scheme: dark;
-          --texto: #ecebe6; --suave: #a8a69f; --borda: #3a3936; --fundo: #191918; --cartao: #232321;
-          --campo: #2c2c2a; --azul: #85b7eb; --azul-bg: #0c2a47; --verde: #c0dd97; --verde-bg: #1f3310;
-          --amarelo: #fac775; --amarelo-bg: #3d2805; --vermelho: #f7c1c1; --vermelho-bg: #4a1515; }
+          --fundo: #121214; --sup-1: #19191c; --sup-2: #202024; --sup-3: #29292e;
+          --borda: rgba(255,255,255,.08); --borda-2: rgba(255,255,255,.15);
+          --texto: #ededeb; --suave: #b2b1ac; --terciario: #8e8d88;
+          --acento: #8ab4f8; --acento-forte: #aecbfa; --sobre-acento: #0b1b36;
+          --verde: #8fd19e; --verde-bg: rgba(143,209,158,.12);
+          --amarelo: #f1c36b; --amarelo-bg: rgba(241,195,107,.12);
+          --vermelho: #f2938a; --vermelho-bg: rgba(242,147,138,.12);
+          --azul: #8ab4f8; --azul-bg: rgba(138,180,248,.12);
+          --roxo: #c8aef5; --roxo-bg: rgba(200,174,245,.12);
+          --e1: 4px; --e2: 8px; --e3: 12px; --e4: 16px; --e5: 24px; --e6: 32px;
+          --r1: 6px; --r2: 10px; --r3: 14px; --pilula: 999px;
+          --sombra: 0 1px 2px rgba(0,0,0,.35), 0 8px 24px -12px rgba(0,0,0,.5); }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 15px/1.5 "Segoe UI", system-ui, sans-serif; color: var(--texto); background: var(--fundo); }
-  main { max-width: 920px; margin: 0 auto; padding: 24px 16px 48px; }
-  header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
-  h1 { font-size: 22px; font-weight: 600; margin: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; font: 15px/1.55 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+         color: var(--texto); background: var(--fundo); -webkit-font-smoothing: antialiased;
+         font-feature-settings: "tnum" 1; }
+  main { max-width: 960px; margin: 0 auto; padding: 0 var(--e5) 64px; }
+  a { color: var(--acento); text-decoration: none; text-underline-offset: 3px; }
+  a:hover { text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: var(--r1); }
+  ::selection { background: rgba(138,180,248,.3); }
   .suave { color: var(--suave); font-size: 13px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+  /* ---------- Cabeçalho ---------- */
+  header { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between;
+           align-items: center; gap: var(--e4); margin: 0 calc(-1 * var(--e5)) var(--e4);
+           padding: var(--e4) var(--e5); background: rgba(18,18,20,.86);
+           backdrop-filter: saturate(140%) blur(10px); border-bottom: 1px solid var(--borda); }
+  .marca { display: flex; align-items: center; gap: var(--e3); }
+  .marca::before { content: ""; width: 30px; height: 30px; border-radius: 9px; flex: none;
+           background: linear-gradient(135deg, var(--acento-forte), #6f8fe0 55%, #8f78e8);
+           box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+  h1 { font-size: 19px; font-weight: 650; letter-spacing: -.01em; margin: 0; line-height: 1.2; }
+  #ultima { margin-top: 2px; font-size: 12.5px; color: var(--terciario); }
+
+  /* ---------- Botões e campos ---------- */
   button, select, input { font: inherit; }
-  button { border: 1px solid var(--borda); background: var(--campo); color: var(--texto); border-radius: 8px; padding: 6px 14px; cursor: pointer; }
-  button:hover { border-color: var(--suave); }
-  button.principal { background: var(--texto); color: var(--fundo); border-color: var(--texto); }
-  button[aria-busy="true"] { opacity: .6; cursor: wait; }
-  .aviso { border-radius: 8px; padding: 10px 14px; font-size: 14px; margin-bottom: 8px; }
+  button { border: 1px solid var(--borda-2); background: var(--sup-2); color: var(--texto);
+           border-radius: var(--r2); padding: 7px 14px; font-size: 14px; font-weight: 500; cursor: pointer;
+           transition: background .15s, border-color .15s, color .15s; }
+  button:hover { background: var(--sup-3); border-color: rgba(255,255,255,.24); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.principal { background: var(--acento); color: var(--sobre-acento); border-color: transparent; font-weight: 600; }
+  button.principal:hover { background: var(--acento-forte); }
+  button[aria-busy="true"] { opacity: .65; cursor: progress; }
+  select, input[type="text"], input[type="url"] { padding: 7px 10px; border: 1px solid var(--borda-2);
+           border-radius: var(--r2); background: var(--sup-2); color: var(--texto); font-size: 14px;
+           transition: border-color .15s; }
+  select:hover, input[type="text"]:hover, input[type="url"]:hover { border-color: rgba(255,255,255,.24); }
+  input::placeholder { color: var(--terciario); }
+  input[type="checkbox"] { accent-color: var(--acento); width: 16px; height: 16px; }
+
+  /* ---------- Ferramentas (adicionar / exportar) ---------- */
+  .ferramentas { display: flex; flex-wrap: wrap; gap: var(--e2); margin-bottom: var(--e3); }
+  .ferramenta { flex: 0 0 auto; }
+  .ferramenta[open] { flex: 1 1 100%; padding: var(--e4) var(--e5) var(--e5); border: 1px solid var(--borda);
+           border-radius: var(--r3); background: var(--sup-1); }
+  .ferramenta > summary { list-style: none; display: inline-flex; align-items: center; gap: var(--e2);
+           padding: 6px 12px; border: 1px solid var(--borda); border-radius: var(--pilula);
+           font-size: 13.5px; color: var(--suave); cursor: pointer; user-select: none; transition: .15s; }
+  .ferramenta > summary::-webkit-details-marker { display: none; }
+  .ferramenta > summary::before { content: "+"; font-weight: 600; color: var(--acento); width: 10px; text-align: center; }
+  .ferramenta[open] > summary::before { content: "–"; }
+  .ferramenta > summary:hover { color: var(--texto); border-color: var(--borda-2); background: var(--sup-1); }
+  .ferramenta[open] > summary { border-color: transparent; padding-left: 0; color: var(--texto); font-weight: 600; font-size: 15px; }
+  .ferramenta p { margin: var(--e2) 0 var(--e4); max-width: 70ch; }
+  .campos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e3) var(--e4); }
+  .campos label { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: var(--suave); font-weight: 500; }
+  .campos .largo { grid-column: 1 / -1; }
+  .marcar-confirmar { display: flex; gap: var(--e2); align-items: flex-start; font-size: 13px; color: var(--suave);
+           margin-top: var(--e4); line-height: 1.5; }
+  .marcar-confirmar input { margin-top: 2px; flex: none; }
+  .exp-linha { display: flex; gap: var(--e2); align-items: center; flex-wrap: wrap; margin-top: var(--e4); }
+  .exp-num { color: var(--texto); font-weight: 600; }
+  #exp-previa { font-size: 14px; }
+
+  /* ---------- Resumo da busca (etiquetas que abrem) ---------- */
+  #avisos { margin-bottom: var(--e2); }
+  .aviso { border-radius: var(--r2); padding: var(--e3) var(--e4); font-size: 14px; margin-bottom: var(--e2);
+           border: 1px solid transparent; }
+  .aviso.erro { border-color: rgba(242,147,138,.35); }
+  .aviso.info { border-color: rgba(138,180,248,.25); }
   .ok { background: var(--verde-bg); color: var(--verde); }
   .parcial { background: var(--amarelo-bg); color: var(--amarelo); }
   .erro { background: var(--vermelho-bg); color: var(--vermelho); }
   .info { background: var(--azul-bg); color: var(--azul); }
-  nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 12px; }
-  nav button { font-size: 14px; }
-  nav button[aria-pressed="true"] { background: var(--texto); color: var(--fundo); border-color: var(--texto); }
-  ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
-  ol > li { padding: 18px 20px; border: 1px solid var(--borda); border-radius: 12px; background: var(--cartao); }
-  .linha1 { display: flex; justify-content: space-between; gap: 12px; }
-  .cargo { font-weight: 600; }
-  .etiqueta { display: inline-block; font-size: 12px; border-radius: 6px; padding: 1px 8px; margin-left: 6px; }
-  .forca { font-size: 13px; color: var(--suave); white-space: nowrap; }
-  details { margin-top: 10px; }
-  summary { cursor: pointer; color: var(--azul); font-size: 13px; width: fit-content; }
-  .bloco { margin-top: 12px; }
-  .bloco h3 { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
-  .bloco ul { margin: 0; padding-left: 18px; font-size: 14px; color: var(--suave); }
-  .bloco li { margin: 2px 0; }
-  .acoes { display: flex; gap: 10px; margin-top: 14px; align-items: center; }
-  .acoes select { padding: 5px 8px; border: 1px solid var(--borda); border-radius: 8px; background: var(--campo); color: var(--texto); }
-  .salvo { font-size: 13px; color: var(--verde); }
-  .descarte { display: flex; gap: 10px; margin-top: 12px; align-items: center; flex-wrap: wrap;
-              padding-top: 12px; border-top: 1px solid var(--borda); }
+  .resumo { display: flex; flex-wrap: wrap; gap: var(--e2); align-items: flex-start; }
+  .chip { font-size: 12.5px; color: var(--suave); }
+  .chip > summary { list-style: none; display: inline-flex; align-items: center; gap: var(--e2);
+          border: 1px solid var(--borda); border-radius: var(--pilula); padding: 3px 12px; color: var(--suave);
+          background: transparent; user-select: none; cursor: pointer; transition: .15s; }
+  .chip > summary::-webkit-details-marker { display: none; }
+  .chip > summary:hover { border-color: var(--borda-2); color: var(--texto); background: var(--sup-1); }
+  .chip[open] > summary { color: var(--texto); background: var(--sup-1); }
+  .chip .seta { font-size: 10px; opacity: .7; transition: transform .15s; }
+  .chip[open] .seta { transform: rotate(180deg); }
+  .ponto { width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--suave); }
+  .ponto.ok { background: var(--verde); } .ponto.atencao { background: var(--amarelo); }
+  .ponto.falha { background: var(--vermelho); } .ponto.neutro { background: var(--azul); }
+  .chip-corpo { margin: var(--e2) 0 var(--e1); padding: var(--e3) var(--e4); border: 1px solid var(--borda);
+          border-radius: var(--r2); background: var(--sup-1); font-size: 13px; line-height: 1.55;
+          color: var(--suave); max-width: 680px; }
+  .chip-corpo ul { margin: var(--e1) 0 var(--e2); padding-left: 18px; }
+  .chip-corpo li { margin: 2px 0; }
+  .chip-corpo b { color: var(--texto); font-weight: 600; }
+
+  /* ---------- Abas de status ---------- */
+  nav { display: flex; gap: 2px; flex-wrap: wrap; margin: var(--e4) 0 var(--e5); padding: 3px;
+        border: 1px solid var(--borda); border-radius: var(--r2); background: var(--sup-1); width: fit-content; max-width: 100%; }
+  nav button { display: inline-flex; align-items: center; gap: var(--e2); border: 0; background: transparent;
+        color: var(--suave); font-size: 13.5px; padding: 6px 12px; border-radius: 7px; }
+  nav button:hover { background: var(--sup-2); color: var(--texto); }
+  nav button[aria-pressed="true"] { background: var(--sup-3); color: var(--texto);
+        box-shadow: 0 1px 2px rgba(0,0,0,.4), inset 0 0 0 1px rgba(255,255,255,.06); }
+  .contagem { font-size: 11.5px; font-weight: 600; min-width: 22px; padding: 0 6px; border-radius: var(--pilula);
+        background: rgba(255,255,255,.07); color: var(--suave); text-align: center; line-height: 18px; }
+  nav button[aria-pressed="true"] .contagem { background: var(--azul-bg); color: var(--acento); }
+
+  /* ---------- Cartões de vaga ---------- */
+  ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--e3); }
+  ol > li { position: relative; padding: var(--e4) var(--e5) var(--e4); border: 1px solid var(--borda);
+        border-radius: var(--r3); background: var(--sup-1); transition: border-color .15s, background .15s; }
+  ol > li:hover { border-color: var(--borda-2); }
+  ol > li::before { content: ""; position: absolute; left: -1px; top: 14px; bottom: 14px; width: 3px;
+        border-radius: 0 3px 3px 0; background: var(--cor-status, transparent); }
+  li.st-a-revisar { --cor-status: var(--acento); }
+  li.st-em-espera { --cor-status: var(--amarelo); }
+  li.st-aplicado { --cor-status: var(--verde); }
+  li.st-reprovado { --cor-status: var(--vermelho); }
+  li.st-descartado { --cor-status: rgba(255,255,255,.18); }
+  li.st-descartado .cargo { color: var(--suave); }
+  .linha1 { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--e4); }
+  .titulo { display: flex; align-items: baseline; gap: var(--e2); min-width: 0; }
+  .ordem { font-size: 12.5px; color: var(--terciario); font-weight: 500; flex: none; }
+  .cargo { font-weight: 600; font-size: 16px; letter-spacing: -.005em; line-height: 1.35; }
+  .meta { margin-top: var(--e1); font-size: 13.5px; color: var(--suave); display: flex; flex-wrap: wrap;
+        align-items: center; column-gap: var(--e2); row-gap: 2px; }
+  .meta .empresa { color: var(--texto); font-weight: 500; }
+  .meta .sep { color: var(--terciario); }
+  .meta a { font-weight: 500; }
+  .etiquetas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--e3); }
+  .etiqueta { display: inline-flex; align-items: center; font-size: 12px; font-weight: 500; line-height: 20px;
+        border-radius: var(--pilula); padding: 0 10px; }
+  .curriculo { background: var(--roxo-bg); color: var(--roxo); }
+  .sit-ja_recomendada { box-shadow: inset 0 0 0 1px var(--borda-2); color: var(--suave); background: transparent; }
+  .forca { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500;
+        color: var(--suave); white-space: nowrap; padding: 2px 10px 2px 8px; border-radius: var(--pilula);
+        border: 1px solid var(--borda); flex: none; }
+  .forca::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--terciario); }
+  .forca.f-alta::before { background: var(--verde); }
+  .forca.f-media::before { background: var(--amarelo); }
+  .forca.f-baixa::before { background: var(--vermelho); }
+
+  /* Requisitos e avisos da vaga: faixa à esquerda + rótulo; o texto não grita. */
+  .alertas { margin-top: var(--e3); display: flex; flex-direction: column; gap: 6px; }
+  .alerta { font-size: 13px; line-height: 1.5; padding: 6px 12px; border-radius: var(--r1);
+        border-left: 3px solid currentColor; background: var(--sup-2); color: var(--suave); }
+  .alerta .rotulo { font-weight: 600; margin-right: 6px; }
+  .alerta.parcial { color: var(--suave); border-left-color: var(--amarelo); background: var(--sup-2); }
+  .alerta.parcial .rotulo { color: var(--amarelo); }
+  .alerta.erro { color: var(--suave); border-left-color: var(--vermelho); background: var(--sup-2); }
+  .alerta.erro .rotulo { color: var(--vermelho); }
+  .alerta.desejavel { border-left-color: var(--borda-2); background: transparent; }
+  .alerta.desejavel .rotulo { color: var(--suave); }
+  .contexto { font-size: 12px; border: 1px dashed var(--borda-2); border-left-width: 1px; background: none;
+        color: var(--terciario); }
+  .aguardando { margin-top: var(--e2); }
+
+  details { margin-top: var(--e3); }
+  details:not(.chip):not(.ferramenta):not(#fora) > summary { list-style: none; cursor: pointer; color: var(--acento);
+        font-size: 13px; font-weight: 500; width: fit-content; display: inline-flex; align-items: center; gap: 6px; }
+  details:not(.chip):not(.ferramenta):not(#fora) > summary::-webkit-details-marker { display: none; }
+  details:not(.chip):not(.ferramenta):not(#fora) > summary::before { content: ""; width: 6px; height: 6px;
+        border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg);
+        transition: transform .15s; margin-right: 2px; }
+  details[open]:not(.chip):not(.ferramenta):not(#fora) > summary::before { transform: rotate(45deg); }
+  .bloco { margin-top: var(--e3); }
+  .bloco h3 { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em;
+        color: var(--terciario); margin: 0 0 var(--e1); }
+  .bloco ul { margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--suave); }
+  .bloco li { margin: 3px 0; }
+  .bloco li::marker { color: var(--terciario); }
+
+  .acoes { display: flex; gap: var(--e3); margin-top: var(--e4); padding-top: var(--e3); align-items: center;
+        border-top: 1px solid var(--borda); flex-wrap: wrap; }
+  .acoes .suave { color: var(--terciario); font-size: 12.5px; }
+  .salvo { font-size: 13px; color: var(--verde); font-weight: 500; }
+  .descarte { display: flex; gap: var(--e2) var(--e3); margin-top: var(--e3); align-items: center; flex-wrap: wrap;
+        padding: var(--e3); border-radius: var(--r2); background: var(--sup-2); }
   .descarte[hidden] { display: none; }
-  .descarte label { font-size: 14px; color: var(--suave); display: flex; gap: 8px; align-items: center; }
-  .descarte select, .descarte input { padding: 5px 8px; border: 1px solid var(--borda); border-radius: 8px;
-              background: var(--campo); color: var(--texto); }
+  .descarte label { font-size: 13px; color: var(--suave); display: flex; gap: var(--e2); align-items: center; }
   .descarte input { flex: 1; min-width: 200px; }
-  .descarte input::placeholder { color: var(--suave); }
   .espera label { flex: 1 1 100%; min-width: 0; }
   .espera select { flex: 1; min-width: 0; }
-  .aguardando { margin-top: 4px; }
-  .curriculo { background: var(--verde-bg); color: var(--verde); }
-  .vazio { padding: 24px 16px; text-align: center; color: var(--suave); }
-  #fora { margin-top: 28px; border-top: 1px solid var(--borda); padding-top: 16px; }
-  #fora > summary { font-size: 15px; color: var(--texto); }
-  #fora > p { margin: 8px 0 16px; }
-  a { color: var(--azul); }
-  #adicionar { margin: 4px 0 8px; }
-  #adicionar > summary { font-size: 14px; }
-  .campos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-  .campos label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--suave); }
-  .campos .largo { grid-column: 1 / -1; }
-  .campos input, .campos select { padding: 6px 8px; border: 1px solid var(--borda); border-radius: 8px;
-              background: var(--campo); color: var(--texto); }
+  .vazio { padding: var(--e6) var(--e4); text-align: center; color: var(--terciario);
+        border: 1px dashed var(--borda-2) !important; background: transparent !important; }
+  .vazio::before { display: none; }
+
+  /* ---------- Fora do Brasil e rodapé ---------- */
+  #fora { margin-top: var(--e6); border-top: 1px solid var(--borda); padding-top: var(--e5); }
+  #fora > summary { font-size: 15px; font-weight: 600; color: var(--texto); cursor: pointer; }
+  #fora > summary::marker { color: var(--terciario); }
+  #fora > p { margin: var(--e2) 0 var(--e4); max-width: 75ch; }
+  .rodape { margin-top: var(--e6); font-size: 12.5px; color: var(--terciario); max-width: 75ch; }
+
+  @media (max-width: 640px) {
+    main { padding: 0 var(--e4) 48px; }
+    header { margin: 0 calc(-1 * var(--e4)) var(--e4); padding: var(--e3) var(--e4); }
+    ol > li { padding: var(--e4); }
+    .campos { grid-template-columns: 1fr; }
+    nav { width: 100%; }
+  }
 </style>
 </head>
 <body>
 <main>
   <header>
-    <div>
-      <h1>Fila de vagas</h1>
-      <div class="suave" id="ultima">Carregando…</div>
+    <div class="marca">
+      <div>
+        <h1>Fila de vagas</h1>
+        <div id="ultima">Carregando…</div>
+      </div>
     </div>
     <button class="principal" id="atualizar">Atualizar vagas</button>
   </header>
-  <details id="adicionar">
+  <div class="ferramentas">
+  <details id="adicionar" class="ferramenta">
     <summary>Adicionar vaga por link</summary>
-    <p class="suave">Cole o link oficial da vaga e digite empresa e cargo. A tela não abre nem lê
-      a página: o que você digitar é o que fica salvo. A vaga entra como “A revisar”.</p>
+    <p class="suave">Cole o link oficial da vaga e digite empresa e cargo. A vaga entra como “A revisar”.
+      Sem a confirmação abaixo, a tela não abre nem lê a página: o que você digitar é o que fica salvo.</p>
     <div class="campos">
       <label class="largo">Link oficial (https://…) *<input id="ad-link" type="url" maxlength="2000"></label>
       <label>Empresa *<input id="ad-empresa" type="text" maxlength="300"></label>
@@ -93,9 +252,27 @@
         <option value="híbrido">híbrido</option><option value="remoto">remoto</option></select></label>
       <label class="largo">Observação<input id="ad-observacao" type="text" maxlength="2000"></label>
     </div>
+    <label class="marcar-confirmar"><input id="ad-confirmar" type="checkbox">
+      Confirmar no portal oficial antes de adicionar (Greenhouse, Lever, Ashby, SmartRecruiters,
+      InHire). Vaga encerrada não entra; Amazon, Meta e Mercado Livre não têm rota pública e
+      entram como “não confirmada”.</label>
     <div class="acoes"><button id="ad-botao">Adicionar à fila</button>
       <span id="ad-resultado" class="suave" aria-live="polite"></span></div>
   </details>
+  <details id="exportar" class="ferramenta">
+    <summary id="exp-titulo">Exportar candidaturas</summary>
+    <p class="suave">Planilha (.xlsx) com o que está como Aplicado, Reprovado e Descartado, mais as
+      candidaturas registradas por e-mail fora da fila. Leva a data da inscrição e o motivo do
+      descarte; suas observações não saem. Cada exportação traz só o que é novo ou mudou de status
+      desde a anterior.</p>
+    <div id="exp-previa" class="suave"></div>
+    <div class="exp-linha">
+      <button class="principal" id="exp-novidades">Exportar novidades</button>
+      <button id="exp-tudo">Exportar tudo de novo</button>
+      <span id="exp-resultado" class="suave" aria-live="polite"></span>
+    </div>
+  </details>
+  </div>
   <div id="avisos"></div>
   <nav id="filtros" aria-label="Filtrar por status"></nav>
   <ol id="lista"></ol>
@@ -107,7 +284,7 @@
       informada ficam na lista principal.</p>
     <ol id="lista-fora"></ol>
   </details>
-  <p class="suave">"Aplicado" é uma marcação sua, feita depois de enviar a candidatura no site da empresa. Esta tela não envia nada. "Reprovado" só aparece para vagas "Aplicado", quando a empresa responde com a negativa.</p>
+  <p class="rodape">"Aplicado" é uma marcação sua, feita depois de enviar a candidatura no site da empresa. Esta tela não envia nada. "Reprovado" só aparece para vagas "Aplicado", quando a empresa responde com a negativa.</p>
 </main>
 <script>
 "use strict";
@@ -141,6 +318,22 @@ async function pedir(caminho, corpo) {
   return j;
 }
 
+// Um resumo curto por item; o detalhe fica dentro do <details>. Só erro de verdade (ex.: não
+// gravou) ganha a caixa grande.
+function chip(tom, titulo, ...corpo) {
+  const d = el("details", {class: "chip"},
+    el("summary", {}, el("span", {class: "ponto " + tom}), titulo,
+      corpo.length ? el("span", {class: "seta", "aria-hidden": "true"}, "▾") : null));
+  if (corpo.length) d.append(el("div", {class: "chip-corpo"}, ...corpo));
+  return d;
+}
+
+function n(qtd, um, varios) { return qtd + " " + (qtd === 1 ? um : varios); }
+
+function lista(itens) {
+  return el("ul", {}, ...itens.map(t => el("li", {}, t)));
+}
+
 function mostrarAvisos(erro) {
   const caixa = document.getElementById("avisos");
   caixa.replaceChildren();
@@ -153,22 +346,40 @@ function mostrarAvisos(erro) {
   }
   document.getElementById("ultima").textContent =
     (b.origem === "csv" ? "Fila montada a partir do CSV já coletado em " : "Última busca: ") + data(b.em);
+  const linha = el("div", {class: "resumo"});
   if (b.origem === "csv") {
-    caixa.append(el("div", {class: "aviso info"},
-      "Fila montada com as " + b.elegiveis + " vagas elegíveis do CSV já coletado, todas como “A revisar”. Clique em “Atualizar vagas” para buscar de novo."));
+    linha.append(chip("neutro", "Fila montada do CSV · " + b.elegiveis + " vagas",
+      "Todas entraram como “A revisar”. Clique em “Atualizar vagas” para buscar de novo."));
   } else if (b.completa) {
-    caixa.append(el("div", {class: "aviso ok"},
-      "Busca completa: " + b.fontes.join(", ") + " responderam · " + b.novas + " vaga(s) nova(s) · " +
-      b.vetadas + " vetada(s), fora da fila"));
+    linha.append(chip("ok", "Busca completa · " + n(b.novas, "nova", "novas"),
+      el("div", {}, el("b", {}, n(b.fontes.length, "fonte respondeu", "fontes responderam")), ". " +
+        (b.vetadas ? n(b.vetadas, "vaga vetada ficou", "vagas vetadas ficaram") + " fora da fila." : "Nenhuma vaga vetada."))));
   } else {
-    const p = b.problemas.map(x => x.empresa + " (" + x.erro + ")").join("; ");
-    caixa.append(el("div", {class: "aviso parcial", role: "alert"},
-      "Busca PARCIAL: " + p + ". As vagas dessa(s) fonte(s) podem estar faltando, e “nenhuma novidade” delas não quer dizer que não houve vaga nova. Suas marcações foram mantidas."));
+    const nomes = b.problemas.map(x => x.empresa);
+    const titulo = "Busca parcial · " + (nomes.length <= 2 ? nomes.join(", ") : n(nomes.length, "fonte falhou", "fontes falharam"));
+    linha.append(chip("atencao", titulo,
+      el("div", {}, "Estas fontes não responderam direito; vagas delas podem estar faltando. Suas marcações foram mantidas."),
+      lista(b.problemas.map(x => el("span", {}, el("b", {}, x.empresa), " — " + x.erro)))));
+  }
+  if (b.links && b.links.verificados) {
+    const enc = b.links.encerradas || [], apl = b.links.encerradas_aplicadas || [];
+    const partes = [n(b.links.verificados, "link conferido", "links conferidos")];
+    if (enc.length) partes.push(n(enc.length, "encerrada", "encerradas"));
+    if (apl.length) partes.push(n(apl.length, "aplicada encerrada", "aplicadas encerradas"));
+    if (b.links.a_confirmar) partes.push(b.links.a_confirmar + " a confirmar");
+    const corpo = [el("div", {}, "Conferidos no portal oficial depois da busca.")];
+    if (enc.length) corpo.push(el("div", {}, el("b", {}, "Encerradas, movidas para Descartado:")), lista(enc));
+    if (apl.length) corpo.push(el("div", {}, el("b", {}, "Encerradas que você já aplicou"), " (status mantido):"), lista(apl));
+    if (b.links.a_confirmar) corpo.push(el("div", {}, el("b", {}, b.links.a_confirmar + " a confirmar:"),
+      " link quebrado, erro ou portal sem rota pública. Nada foi mudado nelas."));
+    if (b.links.erro) corpo.push(el("div", {}, el("b", {}, "Erro: "), b.links.erro));
+    linha.append(chip(b.links.erro ? "falha" : "neutro", partes.join(" · "), ...corpo));
   }
   if (b.primeira_consulta && b.primeira_consulta.length) {
-    caixa.append(el("div", {class: "aviso info"},
-      "Primeira consulta de " + b.primeira_consulta.join(", ") + ": a referência de vagas novas foi criada agora; nada foi marcado como novo."));
+    linha.append(chip("neutro", "Primeira consulta · " + n(b.primeira_consulta.length, "fonte", "fontes"),
+      "A referência de vagas novas de " + b.primeira_consulta.join(", ") + " foi criada agora; nada foi marcado como novo."));
   }
+  caixa.append(linha);
 }
 
 function mostrarFiltros() {
@@ -177,7 +388,8 @@ function mostrarFiltros() {
   const total = dados.vagas.length;
   for (const s of [...dados.status, "Todas"]) {
     const n = s === "Todas" ? total : dados.contagens[s];
-    const b = el("button", {"aria-pressed": String(filtro === s)}, s + " (" + n + ")");
+    const b = el("button", {"aria-pressed": String(filtro === s)}, el("span", {}, s), " ",
+                 el("span", {class: "contagem"}, String(n)));
     b.addEventListener("click", () => { filtro = s; mostrar(); });
     nav.append(b);
   }
@@ -194,18 +406,24 @@ function etiquetaSituacao(v) {
 }
 
 function itemDaVaga(v) {
-  const titulo = el("div", {},
-    v.situacao_busca === "presente" && v.ordem ? el("span", {class: "suave"}, v.ordem + ". ") : null,
-    el("span", {class: "cargo"}, v.cargo),
-    v.nova ? el("span", {class: "etiqueta info"}, "nova") : null,
+  const titulo = el("div", {class: "titulo"},
+    v.situacao_busca === "presente" && v.ordem ? el("span", {class: "ordem"}, v.ordem + ".") : null,
+    el("span", {class: "cargo"}, v.cargo));
+  const etiquetas = el("div", {class: "etiquetas"},
+    v.situacao ? el("span", {class: "etiqueta " + CLASSE_SITUACAO[v.situacao]}, v.situacao_rotulo) : null,
+    v.equivalente && !v.equivalente.forte ? el("span", {class: "etiqueta parcial"}, "Possível equivalente") : null,
+    v.disponibilidade_tela ? el("span", {class: "etiqueta " + CLASSE_DISPONIBILIDADE[v.disponibilidade_tela],
+                                          title: (v.disponibilidade && v.disponibilidade.motivo) || ""},
+                                v.disponibilidade_tela) : null,
     etiquetaSituacao(v),
     v.curriculo ? el("span", {class: "etiqueta curriculo", title: "Motivo da recomendação: " + v.curriculo.por},
                      "Usar currículo " + v.curriculo.id + " · " + v.curriculo.nome) : null);
   const url = linkSeguro(v.link);
-  const empresa = el("div", {class: "suave"}, v.empresa,
-    v.localidade ? " · " + v.localidade : "",
-    v.modalidade ? " · " + v.modalidade : "", " · ",
-    url ? el("a", {href: url, target: "_blank", rel: "noopener noreferrer"}, "abrir vaga oficial") : "link indisponível");
+  const sep = () => el("span", {class: "sep", "aria-hidden": "true"}, "·");
+  const empresa = el("div", {class: "meta"}, el("span", {class: "empresa"}, v.empresa),
+    v.localidade ? sep() : null, v.localidade || null,
+    v.modalidade ? sep() : null, v.modalidade || null, sep(),
+    url ? el("a", {href: url, target: "_blank", rel: "noopener noreferrer"}, "Abrir vaga oficial ↗") : "link indisponível");
   const sel = el("select", {"aria-label": "Status da vaga"});
   for (const s of dados.status) {
     const o = el("option", {value: s}, s);
@@ -245,14 +463,41 @@ function itemDaVaga(v) {
     el("summary", {}, "Ver detalhes"),
     blocoDeDetalhe("Por que", v.motivos, "Nenhum sinal encontrado (conferir a vaga)"),
     blocoDeDetalhe("A confirmar", v.pendencias, "Nada"));
-  return el("li", {},
-    el("div", {class: "linha1"}, titulo, el("span", {class: "forca", title: "Força da candidatura"}, maiuscula(v.forca))),
+  const forca = (v.forca || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  return el("li", {class: "st-" + (v.status || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, "-")},
+    el("div", {class: "linha1"}, titulo,
+      v.forca ? el("span", {class: "forca f-" + forca, title: "Força da candidatura"}, "Força " + v.forca) : null),
     empresa,
+    etiquetas.children.length ? etiquetas : null,
+    alertasDaVaga(v),
     linhaAguardando(v),
     detalhes,
     el("div", {class: "acoes"}, sel,
       v.marcado_em ? el("span", {class: "suave"}, "Marcado em " + data(v.marcado_em)) : null, feito),
     painel, espera);
+}
+
+const CLASSE_SITUACAO = {nova: "info", ja_recomendada: "sit-ja_recomendada", ja_aplicada: "ok",
+                         equivalente_a_aplicada: "parcial"};
+const CLASSE_DISPONIBILIDADE = {"Aberta": "ok", "Encerrada": "erro", "A confirmar": "sit-ja_recomendada"};
+
+function alertasDaVaga(v) {
+  // Antes de abrir a vaga: requisitos explícitos (obrigatório x desejável), vaga equivalente
+  // e, discreto, recusa anterior na mesma equipe (só contexto: não bloqueia nem penaliza).
+  const itens = [];
+  for (const r of (v.eliminatorios || [])) {
+    const desejavel = r.nivel === "desejavel";
+    itens.push(el("div", {class: "alerta " + (desejavel ? "desejavel" : (r.tipo === "afirmativa" ? "erro" : "parcial"))},
+      el("span", {class: "rotulo"}, desejavel ? "Desejável" : "Obrigatório"), r.texto));
+  }
+  const q = v.equivalente;
+  if (q) itens.push(el("div", {class: "alerta parcial"},
+    el("span", {class: "rotulo"}, q.forte ? "Mesma vaga" : "Possível equivalente"),
+    (q.forte ? "que " : "de ") + "«" + (q.cargo || "?") + "» · " +
+    (q.empresa || "?") + " (" + (q.status || "?") + (q.origem === "email" ? ", registrada por e-mail" : "") +
+    ") — " + q.por + (q.forte ? "" : ". Confira: nada foi unido nem escondido.")));
+  if (v.contexto_equipe) itens.push(el("div", {class: "alerta contexto"}, v.contexto_equipe));
+  return itens.length ? el("div", {class: "alertas"}, ...itens) : null;
 }
 
 const EM_ESPERA = "Em espera";
@@ -360,8 +605,63 @@ function blocoDeDetalhe(titulo, itens, seVazio) {
   return el("div", {class: "bloco"}, el("h3", {}, titulo), lista);
 }
 
+function mostrarExportacao() {
+  const p = dados && dados.exportacao;
+  const previa = document.getElementById("exp-previa");
+  const botao = document.getElementById("exp-novidades");
+  const titulo = document.getElementById("exp-titulo");
+  if (!p) {
+    previa.textContent = "Não consegui ler o registro de exportações (exportacoes_estado.json).";
+    botao.disabled = true;
+    titulo.textContent = "Exportar candidaturas";
+    return;
+  }
+  const pendente = p.novas + p.mudaram;
+  titulo.textContent = "Exportar candidaturas" + (pendente ? " · " + pendente + " para enviar" : "");
+  if (!pendente) {
+    previa.textContent = p.ultima ? "Nada novo desde a última exportação (" + data(p.ultima) + ")."
+                                  : "Ainda não há candidaturas para exportar.";
+  } else {
+    previa.replaceChildren(
+      p.ultima ? "Desde a última exportação (" + data(p.ultima) + "): " : "Primeira exportação: ",
+      el("span", {class: "exp-num"}, n(p.novas, "nova", "novas")),
+      p.mudaram ? " · " : "", p.mudaram ? el("span", {class: "exp-num"}, n(p.mudaram, "mudou de status", "mudaram de status")) : "");
+  }
+  botao.disabled = !pendente;
+  botao.textContent = pendente ? "Exportar novidades (" + pendente + ")" : "Exportar novidades";
+}
+
+async function exportarCandidaturas(ev, tudo) {
+  const b = ev.currentTarget, resultado = document.getElementById("exp-resultado");
+  if (b.getAttribute("aria-busy") === "true") return;
+  resultado.textContent = "";
+  b.setAttribute("aria-busy", "true");
+  try {
+    const j = await pedir("/api/exportar", {tudo});
+    dados = j;
+    mostrar();
+    const r = j.exportado;
+    if (!r.arquivo) {
+      resultado.textContent = "Nada novo desde a última exportação; nenhum arquivo foi criado.";
+      return;
+    }
+    const a = el("a", {href: "/api/exportacoes/" + encodeURIComponent(r.arquivo), download: r.arquivo}, r.arquivo);
+    resultado.replaceChildren(n(r.total, "linha exportada", "linhas exportadas") + " em ", a,
+      " (também salvo na pasta exportacoes do projeto).");
+    a.click();
+  } catch (e) {
+    resultado.textContent = "Não exportado: " + e.message;
+  } finally {
+    b.removeAttribute("aria-busy");
+  }
+}
+
+document.getElementById("exp-novidades").addEventListener("click", ev => exportarCandidaturas(ev, false));
+document.getElementById("exp-tudo").addEventListener("click", ev => exportarCandidaturas(ev, true));
+
 function mostrar(erro) {
   mostrarAvisos(erro);
+  mostrarExportacao();
   if (!dados) return;
   mostrarFiltros();
   const lista = document.getElementById("lista");
@@ -408,7 +708,7 @@ document.getElementById("ad-botao").addEventListener("click", async (ev) => {
     const j = await pedir("/api/adicionar", {
       link: campo("link").value, empresa: campo("empresa").value, cargo: campo("cargo").value,
       localidade: campo("localidade").value, modalidade: campo("modalidade").value,
-      observacao: campo("observacao").value});
+      observacao: campo("observacao").value, confirmar: campo("confirmar").checked});
     dados = j;
     if (j.ja_na_fila) {
       const e = j.ja_na_fila;
@@ -421,7 +721,9 @@ document.getElementById("ad-botao").addEventListener("click", async (ev) => {
       campo("modalidade").value = "";
       filtro = "A revisar";
       mostrar();
-      resultado.textContent = "Vaga adicionada como “A revisar”.";
+      const c = j.confirmacao;
+      resultado.textContent = "Vaga adicionada como “A revisar”." + (!c ? "" : c.estado === "aberta"
+        ? " Confirmada aberta no portal oficial." : " Não confirmada no portal: " + c.motivo + ".");
     }
   } catch (e) {
     resultado.textContent = "Não adicionada: " + e.message;

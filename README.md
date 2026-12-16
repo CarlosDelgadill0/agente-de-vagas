@@ -2,23 +2,29 @@
 
 > **English:** [README.en.md](README.en.md)
 
-Lê as vagas públicas de 37 empresas e gera um CSV com as vagas de Produto. A lista
+Lê as vagas públicas de 120 empresas e gera um CSV com as vagas de Produto. A lista
 completa, com links, está em [FONTES.md](FONTES.md) ("No app"). As plataformas:
 
 - [API de leitura do Greenhouse Job Board](https://docs.greenhouse.io/job-board): iFood,
-  Wellhub, VTEX, QuintoAndar, EBANX, Jusbrasil, Clara, BTG Pactual, C6 Bank, XP, Getnet e outras;
+  Wellhub, VTEX, QuintoAndar, EBANX, Jusbrasil, Clara, BTG Pactual, C6 Bank, XP, Getnet, OpenFX,
+  Exame, Alpaca e outras;
 - [API pública de postings do Lever](https://github.com/lever/postings-api#get-a-list-of-job-postings):
-  CI&T, Jeeves, Flash, Swile, Neon e Decolar;
+  CI&T, Jeeves, Flash, Swile, Neon, Decolar, Banco BV, Oowlish e Remedy Product Studio;
 - [API pública de publicação de vagas do Ashby](https://developers.ashbyhq.com/docs/public-job-posting-api):
-  Nubank, Airwallex e Belvo;
+  Nubank, Airwallex, Belvo, Enter, PPRO, Oscilar e Avra;
 - [Posting API do SmartRecruiters](https://developers.smartrecruiters.com/docs/posting-api):
   Serasa Experian, Itaú Unibanco, Bosch e Wise (só vagas no Brasil; sem descrição, então
   a força fica "a confirmar");
 - [Rota pública da página de divulgação da InHire](https://docs.inhire.com.br/guides/guias/pagina-de-divulgacao/listar/)
   (sem autenticação; o tenant vai no cabeçalho `X-Tenant`): Alelo, Nuvemshop, Loggi, Olist,
-  Webmotors, Neoway, Sympla, Conta Azul, Daki, Dock, Livelo, Cielo e outras 10. Sem
-  descrição na lista, então a força fica "a confirmar". "BR" no fim do local vira "Brasil";
-  remoto só quando a vaga declara.
+  Webmotors, Neoway, Sympla, Conta Azul, Daki, Dock, Livelo, Cielo, Mottu, BRQ, Jeitto,
+  Sicredi, B3, Alice, Frete.com e outras 47. Sem descrição na lista, então a força fica
+  "a confirmar". "BR" no fim do local vira "Brasil"; remoto só quando a vaga declara.
+- [Feed RSS da página de vagas do Teamtailor](https://support.teamtailor.com/en/articles/11171756-rss-feed-how-to-guide)
+  (público, sem autenticação): Loft e Swile. Traz descrição, local e modalidade. A Swile
+  publica no Lever e no Teamtailor; a mesma vaga nos dois aparece com o aviso de equivalente.
+
+As fontes são consultadas em paralelo (8 de cada vez); o relatório segue a ordem da lista.
 
 Para incluir outra empresa que use uma dessas plataformas, basta uma linha em `FONTES`
 (`agente_vagas.py`), por exemplo `Fonte("Empresa", "ashby", "slug-no-ashby", chave="ashby:slug")`.
@@ -180,6 +186,31 @@ desligar: Ctrl+C no terminal. Fechar a aba não perde nada.
   (ignorando só `#...` e parâmetros de rastreio como `utm_*`), a tela avisa e nada muda.
   Empresa bloqueada é recusada. Se uma busca depois trouxer o mesmo link, fica um cartão
   só, com o seu status, motivo e observação.
+- **Confirmar no portal oficial** (opção no mesmo formulário). A tela consulta a rota pública
+  da plataforma antes de adicionar: Greenhouse, Lever, Ashby, SmartRecruiters, InHire e
+  Teamtailor. Se a vaga estiver encerrada, não entra. Se estiver aberta, entra como confirmada
+  e ganha os avisos de requisitos da descrição oficial. Amazon, Meta e Mercado Livre não têm rota pública: entram
+  como "não confirmada".
+- **Situação** de cada vaga, numa etiqueta: `Nova pra mim`, `Já recomendada`, `Aplicado` ou
+  `Equivalente a uma já aplicada`. A mesma vaga com outro ID é achada comparando descrição,
+  equipe, escopo e local; uma candidatura registrada por e-mail com o mesmo ID também conta.
+  Na dúvida, a etiqueta é **Possível equivalente**: nada é unido nem escondido.
+- **Disponibilidade**, em outra etiqueta: `Aberta`, `Encerrada` ou `A confirmar`.
+- **Requisitos explícitos antes de abrir a vaga**, com o trecho do anúncio, separados em
+  **obrigatório** e **desejável**. Os tipos são:
+  - vaga afirmativa ou exclusiva (ex.: PcD, em vermelho);
+  - experiência num domínio específico;
+  - idioma;
+  - viagens;
+  - formação.
+
+  Uma **recusa anterior na mesma equipe** aparece só como contexto discreto. Nada disso muda
+  status nem ordem.
+- Depois de cada "Atualizar vagas", a tela confere no portal oficial as vagas que sumiram da
+  busca ou foram adicionadas por link. Só a API oficial da plataforma (Greenhouse, Lever,
+  SmartRecruiters) encerra. Link quebrado, erro ou bloqueio ficam `A confirmar`. Uma vaga
+  encerrada `A revisar`/`Em espera` vai para `Descartado`, com o motivo "Vaga encerrada ou
+  link indisponível". Se você já aplicou, o status fica e a vaga só mostra `Encerrada`.
 
 Opções: `--dados PASTA` (onde ficam referência, CSV e fila; padrão: esta pasta),
 `--criterios ARQUIVO` (padrão: `perfil/criterios.json`), `--porta 8766` (se a 8765 estiver
@@ -210,10 +241,74 @@ python negativas.py --emails negativas_entrada.json --simular  # só mostra
 - A vaga precisa estar como `Aplicado`, a empresa precisa aparecer no remetente, no nome do
   remetente ou no assunto, e o cargo é comparado com o texto. Casamento claro → `Reprovado`,
   com a negativa anotada na observação (a observação antiga fica).
-- Qualquer dúvida (ex.: duas vagas da mesma empresa sem cargo no e-mail) → nada muda; o
-  e-mail aparece em "A decidir" no `negativas_relatorio.md` até você marcar na tela.
-- Cada e-mail é processado uma vez (`negativas_estado.json`). Com a tela aberta, ela relê
-  a fila quando o arquivo muda, então nenhuma marcação se perde.
+- Qualquer dúvida (ex.: duas vagas da mesma empresa sem cargo no e-mail, ou a empresa só
+  no corpo e o cargo da fila escrito de outro jeito) → nada muda; o e-mail aparece em
+  "A decidir" no `negativas_relatorio.md` até você marcar na tela.
+- Cada e-mail é processado uma vez (`negativas_estado.json`). Exceção: um e-mail que antes
+  não parecia negativa é relido se reaparecer e uma frase nova o reconhecer (a tarefa busca
+  os últimos 7 dias). Com a tela aberta, ela relê a fila quando o arquivo muda, inclusive
+  antes de gravar o resultado da busca. Se mesmo assim uma negativa sumir da fila (a vaga
+  voltou a `Aplicado` com data anterior à negativa), a próxima execução a refaz e avisa em
+  "Reprovado refeito". `Aplicado` marcado por você depois da negativa é respeitado.
+- **Confirmações de candidatura** ("Recebemos sua candidatura… (ID: 123)", "Thanks for
+  applying") **só viram sugestões**; nada é gravado sem você confirmar. O relatório separa:
+  "Sugestão: marcar Aplicado" (o ID ou o link da vaga está no e-mail) e "Possível candidatura"
+  (só o cargo bate). Sem vaga na fila, a sugestão é de **candidatura externa**. Para gravar:
+
+  ```powershell
+  python negativas.py --confirmar ID_DO_EMAIL                 # a vaga sugerida
+  python negativas.py --confirmar ID_DO_EMAIL=CHAVE_DA_VAGA   # quando há mais de uma
+  ```
+
+  A vaga da fila vai para `Aplicado`, com nota; a externa entra no `negativas_estado.json`.
+  Uma negativa posterior marca a externa como `reprovada`. A tela usa esse registro para as
+  etiquetas de situação e de equivalente.
+
+### Disponibilidade no portal oficial (`verificar_links.py`)
+
+```powershell
+python verificar_links.py --simular   # só mostra
+python verificar_links.py             # grava a disponibilidade
+```
+
+Confere as mesmas vagas que a tela confere depois de "Atualizar", até 40 por rodada, incluindo
+as que você já aplicou. Só a API oficial da plataforma encerra. Link quebrado, falha de rede,
+bloqueio ou portal sem rota pública ficam `A confirmar`, sem mudar o status. `Aplicado` e
+`Reprovado` nunca viram `Descartado`.
+
+### Entrada por portal oficial (`entrada_portal.py`)
+
+```powershell
+python entrada_portal.py --links links.json --simular
+python entrada_portal.py --links links.json
+```
+
+`links.json` é uma lista de `{"link": "https://…", "empresa": "Nome"}`, por exemplo vinda de
+uma busca na web. Só entra na fila a vaga que o portal devolve como aberta, com cargo e local
+do próprio portal. As demais vão para o relatório com o motivo. Amazon, Meta e Mercado Livre
+nunca entram por aqui, porque não têm rota pública para confirmar.
+
+### Exportar candidaturas (`exportar.py`)
+
+Na tela, abra **Exportar candidaturas**. A planilha (.xlsx) traz as vagas `Aplicado`,
+`Reprovado` e `Descartado`, mais as candidaturas registradas por e-mail fora da fila, com:
+empresa, cargo, status, data da inscrição, data da reprovação ou do descarte, motivo do
+descarte, local, modalidade, link, origem e um identificador fixo. A observação livre não sai.
+
+- **Data da inscrição:** o dia em que a vaga foi marcada `Aplicado` (campo `aplicado_em`).
+  Ela fica quando a vaga vira `Reprovado`, não muda ao editar a observação e é apagada se a
+  vaga volta para `A revisar` ou `Em espera`. Confirmação por e-mail usa a data do e-mail.
+- **Só o que é novo:** `exportacoes_estado.json` guarda o status com que cada item saiu. A
+  exportação seguinte traz só o que é novo (coluna Novidade = "Nova") ou mudou de status
+  ("Mudou: Aplicado → Reprovado"). Nada novo → nenhum arquivo. "Exportar tudo de novo" inclui
+  o que já foi enviado, como "Já enviada".
+- Os arquivos ficam em `exportacoes/` (fora do Git) e baixam no navegador.
+
+```powershell
+python exportar.py            # novidades
+python exportar.py --tudo     # tudo
+python exportar.py --simular  # só as contagens
+```
 
 ### Etiqueta "Usar currículo N" (`curriculos.py`)
 
@@ -383,14 +478,21 @@ Remove-Item teste_estado.json, teste_vagas.csv
 - `web/index.html`: a tela (HTML, CSS e JavaScript num arquivo, sem nada externo).
 - `fila.py`: regras da fila (juntar a busca com suas marcações, marcar, gravar).
 - `localizacao.py`: grupo de localização de cada vaga, só para organizar a tela.
+- `requisitos.py`: requisitos explícitos do anúncio (obrigatório ou desejável).
+- `equivalencia.py`: mesma vaga com outro ID, situação, disponibilidade e recusa na equipe.
+- `portais.py`: confirma no portal oficial (rotas públicas) se uma vaga está aberta.
+- `verificar_links.py`: disponibilidade das vagas que sumiram da busca (só a API oficial encerra).
+- `entrada_portal.py`: insere na fila só vagas confirmadas no portal oficial.
+- `negativas.py`: negativas e confirmações de candidatura vindas do e-mail.
+- `exportar.py`: planilha das candidaturas, só com o que é novo desde a última exportação.
 - `fila_status.json`: suas marcações (fora do Git).
 - `resumo.py`: monta o resumo diário (`--resumo`) a partir do que o app já calculou.
 - `resumo_vagas.md`: o resumo gerado (fora do Git).
 - `criterios.exemplo.json`: formato dos critérios, com dados fictícios.
 - `perfil/` (fora do Git): critérios pessoais e cópias fixas de calibração.
 - `novidades.py`: referência por fonte e comparação para detectar vagas novas.
-- `tests/`: testes das regras, do fluxo completo, das vagas novas, do Lever, do Ashby, de VTEX, QuintoAndar, EBANX, Jusbrasil, Jeeves e Airwallex, da descoberta ampla, do SmartRecruiters e da InHire, da localização, da
-  aderência, do resumo, da fila e da tela (dados fictícios), com uma busca falsa. `tests/dados/` tem as respostas fixas e o gabarito "antes".
+- `tests/`: testes das regras, do fluxo completo, das vagas novas, do Lever, do Ashby, de VTEX, QuintoAndar, EBANX, Jusbrasil, Jeeves e Airwallex, da descoberta ampla, do SmartRecruiters, da InHire e do Teamtailor
+  (lote de dezembro), da localização, da aderência, do resumo, da fila e da tela (dados fictícios), com uma busca falsa. `tests/dados/` tem as respostas fixas e o gabarito "antes".
 - `estado_vagas.json`: referência local, gerada na primeira execução e fora do Git.
 - `SPEC.md`: escopo e decisões.
 - `PROJETO.md`: etapas, o que falta e o próximo passo.

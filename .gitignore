@@ -17,3 +17,7 @@ __pycache__/
 
 # Dados pessoais: currículo, pitch, matriz de valor (nunca versionar)
 perfil/
+
+# Exportações de candidaturas (dados pessoais)
+exportacoes/
+exportacoes_estado.json*

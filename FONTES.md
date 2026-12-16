@@ -1,6 +1,6 @@
 # FONTES: mapa de empresas (etapa 8B)
 
-Pesquisa concluída em 2026-12-04; atualizado em 2026-12-07. **Mapa, não integração:** só as empresas marcadas como
+Pesquisa concluída em 2026-12-04; atualizado em 2026-12-16. **Mapa, não integração:** só as empresas marcadas como
 "no app" são consultadas pelo agente; as demais ficam aqui como referência. Links abertos e
 conferidos em 2026-12-04. Regras: só APIs públicas documentadas ou feeds autorizados; nada
 de login, credencial da empresa, contornar bloqueio, LinkedIn ou Glassdoor.
@@ -69,6 +69,67 @@ de login, credencial da empresa, contornar bloqueio, LinkedIn ou Glassdoor.
 | Celcoin | https://celcoin.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote InHire + Getnet) |
 | Cora | https://cora.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote InHire + Getnet) |
 | Unico | https://unico.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote InHire + Getnet) |
+| OpenFX | https://job-boards.greenhouse.io/openfx | Greenhouse | API pública do Job Board (lote de dezembro) |
+| Exame | https://job-boards.greenhouse.io/exame | Greenhouse | API pública do Job Board (lote de dezembro) |
+| LumiMeds | https://job-boards.greenhouse.io/lumimeds | Greenhouse | API pública do Job Board (lote de dezembro) |
+| CharterUP | https://job-boards.greenhouse.io/charterup | Greenhouse | API pública do Job Board (lote de dezembro) |
+| AE Studio | https://job-boards.greenhouse.io/aestudio | Greenhouse | API pública do Job Board (lote de dezembro) |
+| CodeRoad | https://job-boards.greenhouse.io/coderoad | Greenhouse | API pública do Job Board (lote de dezembro) |
+| Arionkoder | https://job-boards.greenhouse.io/arionkoder | Greenhouse | API pública do Job Board (lote de dezembro) |
+| Alpaca | https://job-boards.greenhouse.io/alpaca | Greenhouse | API pública do Job Board (lote de dezembro) |
+| Enter | https://jobs.ashbyhq.com/enter-ai | Ashby | API pública de publicação de vagas (lote de dezembro) |
+| PPRO | https://jobs.ashbyhq.com/ppro | Ashby | API pública de publicação de vagas (lote de dezembro) |
+| Oscilar | https://jobs.ashbyhq.com/oscilar | Ashby | API pública de publicação de vagas (lote de dezembro) |
+| Avra | https://jobs.ashbyhq.com/avra | Ashby | API pública de publicação de vagas (lote de dezembro) |
+| Banco BV | https://jobs.lever.co/bv | Lever | API pública de postings (lote de dezembro) |
+| Oowlish | https://jobs.lever.co/oowlish | Lever | API pública de postings (lote de dezembro) |
+| Remedy Product Studio | https://jobs.lever.co/remedyproductstudio | Lever | API pública de postings (lote de dezembro) |
+| Loft | https://loft.teamtailor.com/jobs | Teamtailor | feed RSS público documentado (lote de dezembro) |
+| Swile (2º quadro) | https://swile.teamtailor.com/jobs | Teamtailor | feed RSS público documentado (lote de dezembro) |
+| Mottu | https://mottu.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| BRQ | https://brq.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| Jeitto | https://jeitto.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| Makasí | https://makasi.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| UpFlux | https://upflux.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| Grupo Algar | https://algar.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| Sicredi | https://sicredi.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| Banco BS2 | https://bancobs2.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| Toro Investimentos | https://toroinvestimentos.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| Vórtx | https://vortx.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| Foxbit | https://foxbit.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| Matera | https://matera.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| Transfero | https://transfero.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| CERC | https://cerc.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| B3 | https://b3.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| Hubla | https://hubla.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| Kiwify | https://kiwify.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| Nomad | https://nomadglobal.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| Pier | https://pier.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| Azos | https://azos.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| Pipo Saúde | https://piposaude.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| Mevo | https://mevo.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| Sanar | https://sanar.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| Medway | https://medway.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| Orizon | https://orizon.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| Alice | https://alice.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| Tera | https://tera.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| AMARO | https://amaro.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| Westwing | https://westwing.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| Frete.com | https://frete.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| Quero Passagem | https://queropassagem.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| Omnibees | https://omnibees.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| Housi | https://housi.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| Estapar | https://estapar.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| Paytrack | https://paytrack.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| InstaCarro | https://instacarro.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| Vammo | https://vammo.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| Nibo | https://nibo.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| Involves | https://involves.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| Neogrid | https://neogrid.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| Venturus | https://venturus.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| dti digital | https://dtidigital.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| Objective | https://objective.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| South System | https://southsystem.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
 
 ## Descoberta ampla (2026-12-07)
 
@@ -317,5 +378,117 @@ Total do lote: **10 vagas adicionais**. São 8 no Brasil compatíveis com a seni
 "a confirmar", porque a lista não traz descrição. "Abaixo da senioridade-alvo" é só uma
 separação deste relatório; o app não filtra por senioridade.
 
-**Cobertura atual do app:** 60 empresas. São 25 no Greenhouse, 6 no Lever, 3 no Ashby, 4 no
-SmartRecruiters e 22 na InHire, mais as vagas adicionadas por link.
+**Cobertura do app ao fim deste lote:** 60 empresas. São 25 no Greenhouse, 6 no Lever, 3 no
+Ashby, 4 no SmartRecruiters e 22 na InHire, mais as vagas adicionadas por link. Depois: ver
+"Lote de dezembro", no fim deste arquivo.
+
+## Piloto: remoto internacional que aceita o Brasil (2026-12-11, só leitura)
+
+Regras (estritas): vaga de PM Sênior a Head, 100% remota.
+- **Brasil aceito** só com prova escrita: o Brasil entre os países ou locais aceitos; LATAM ou
+  "Americas" só quando o anúncio autoriza contratar na região sem excluir o Brasil; "global" ou
+  "anywhere" sem restrição. Menção à Deel ou à Remote, sozinha, fica **a confirmar**.
+- **Moeda estrangeira confirmada** só com código ou símbolo inequívoco (USD, EUR, GBP, €, £,
+  "$… USD") numa frase de salário que valha para quem mora no Brasil. `$` sem contexto fica a
+  confirmar.
+- **Nova** = não está na fila (nem pelo link, nem pela empresa e cargo).
+- Agregadores só como pista: cada vaga foi procurada no quadro oficial da empresa e só contou
+  se estava lá. Nada foi gravado no código nem na fila.
+
+Fontes: as 60 do app e 59 empresas remote-first com quadro público (Greenhouse, Lever, Ashby).
+As 119 responderam, com 8.672 vagas lidas. Pistas: Himalayas e RemoteOK (o Remotive não trouxe
+vaga do perfil). Das 16 pistas distintas, 5 estavam no quadro oficial; as outras 11 ficaram de
+fora.
+
+| Grupo (65 vagas remotas de PM Sênior a Head) | Novas | Já na fila |
+|---|---|---|
+| Brasil aceito, moeda estrangeira confirmada para o Brasil | **0** | 0 |
+| Brasil aceito, moeda a confirmar | 3 | 4 |
+| Brasil a confirmar | 5 | 3 |
+| Restrita a outros países | 46 | 4 |
+
+- Brasil aceito (novas): Wikimedia, Group PM Data Platforms e Senior PM Mobile Apps
+  (Contract), com "Countries: Brazil, …"; Supabase, Product Lead Infrastructure ("Remote,
+  Global"). A faixa em US$ da Wikimedia vale só para quem mora nos EUA, então a moeda para o
+  Brasil fica a confirmar.
+- Brasil a confirmar (novas): Consensys (2 vagas; LATAM só no texto de remuneração, locais
+  EUA e EMEA), Cloudflare, Grafana (uma das vagas) e Magic Eden ("Remote", sem país).
+- Restritas com moeda estrangeira escrita: n8n (5 vagas, lista europeia, €) e Grafana (4, EUR
+  e GBP, Alemanha, Irlanda, Espanha e Reino Unido). Não servem para quem mora no Brasil.
+- Das 5 pistas confirmadas no quadro oficial, nenhuma aceita o Brasil: 4 são restritas
+  (EUA ou Israel) e 1 fica a confirmar (Magic Eden).
+- Brasil aceito já na fila: Wellhub, Jeeves, Sympla e Conta Azul, com pagamento local
+  esperado.
+
+**Agregadores de vagas remotas (termos conferidos, não consultados):**
+- [We Work Remotely](https://weworkremotely.com/api-terms-and-guidelines) proíbe copiar ou
+  guardar dados fora da API.
+- O [Remotive](https://remotive.com/remote-jobs/api) atrasa as vagas em 24h. Os
+  [termos do site](https://remotive.com/terms-of-use) proíbem raspagem.
+- O [RemoteOK](https://www.remoteok.com/legal) exige link e crédito em cada uso.
+- O [Himalayas](https://himalayas.app/api) é aberto, com pedido de crédito e limite de volume.
+
+Nenhum deles entra no app. No máximo servem de pista lida na hora, confirmada no portal oficial
+com `entrada_portal.py`, sem guardar o conteúdo do agregador.
+
+## Lote de dezembro (2026-12-16)
+
+Pedido da pessoa: mais portais e mais empresas, para chegarem mais vagas. Só leitura, com as
+mesmas regras: rotas públicas documentadas, sem login, sem credencial e sem contornar
+bloqueio.
+
+**Como foi feita**
+- **Sistemas novos com acesso público documentado:**
+  - Teamtailor: feed RSS da página de vagas
+    (https://support.teamtailor.com/en/articles/11171756-rss-feed-how-to-guide).
+  - Workable: `www.workable.com/api/accounts/{conta}` (https://workable.readme.io/docs/jobs-1).
+  - Personio: feed XML (https://developer.personio.de/v1.0/reference/get_xml).
+- **Sondagem:** ~490 nomes novos (fintech, saúde, educação, varejo, logística, SaaS,
+  mobilidade, mídia, games e globais com escritório no Brasil) nos 5 sistemas do app e nos 3
+  novos. Os ~480 nomes já testados antes foram testados só nos 3 novos.
+- **Descoberta por cargo:** busca na web e listas públicas de vagas de PM no Brasil (Built In
+  e startup.jobs), só para achar nomes; ~100 empresas testadas numa segunda rodada. O app não
+  lê agregador.
+- **Conferência:** nome do quadro (o `tenantName` na InHire) e locais das vagas.
+
+**Entraram (60 fontes; 60 → 120 empresas)**
+
+| Sistema | Empresas | Com Produto no Brasil na validação |
+|---|---|---|
+| InHire (44) | Mottu, BRQ, Jeitto, Makasí, UpFlux, Grupo Algar, Sicredi, Banco BS2, Toro, Vórtx, Foxbit, Matera, Transfero, CERC, B3, Hubla, Kiwify, Nomad, Pier, Azos, Pipo Saúde, Mevo, Sanar, Medway, Orizon, Alice, Tera, AMARO, Westwing, Frete.com, Quero Passagem, Omnibees, Housi, Estapar, Paytrack, InstaCarro, Vammo, Nibo, Involves, Neogrid, Venturus, dti digital, Objective, South System | Mottu 3, BRQ 3, Jeitto 1, Makasí 1 |
+| Greenhouse (8) | OpenFX, Exame, LumiMeds, CharterUP, AE Studio, CodeRoad, Arionkoder, Alpaca | OpenFX 1 (PM Regional LatAm) |
+| Ashby (4) | Enter, PPRO, Oscilar, Avra | Enter 2 (Staff PM e PM, São Paulo) |
+| Lever (3) | Banco BV, Oowlish, Remedy Product Studio | Remedy 1 (remoto, Brasil) |
+| Teamtailor (2) | Loft, Swile | 0 hoje |
+
+A Swile publica no Lever e no Teamtailor (as vagas de dezembro estão nos dois). As duas
+fontes ficam; a mesma vaga nos dois aparece com o aviso de equivalente na tela.
+
+**Validação (cópia da fila real; hashes dos dados reais iguais antes e depois):** busca
+completa, nenhuma fonte com falha. 27 vagas novas: 12 no Brasil (7 locais, 5 remotas) e 15 a
+confirmar (Alpaca 9 remotas Américas/global, Arionkoder 2 e CodeRoad 1 remotas LatAm, OpenFX
+2 no exterior, Oscilar 1 remota sem país). Os 12 links do Brasil abriram na API oficial com o
+mesmo título. As da InHire entram com força "a confirmar" (a lista não traz descrição).
+
+**Encontradas e não cadastradas**
+
+| Quadro | Motivo |
+|---|---|
+| Hopper (Ashby), Decagon (Ashby), SumUp (Greenhouse), Sumsub (Teamtailor), Sezzle (Greenhouse), Clutch (Ashby) | Produto quase todo no exterior (ou estágio, na Sezzle). O grupo de localização só recolhe presencial/híbrido declarado; o resto encheria a lista principal em "a confirmar". Hopper e Decagon tinham 1 vaga no Brasil cada: dá para usar "Adicionar vaga por link" |
+| OKX, Bybit, Figma, Pinterest, Twilio, Okta, Lyft, Agoda e outras globais | quase nada de Produto no Brasil |
+| Riachuelo, Puma, Sephora, Samsung (InHire) | vagas de loja ou de terceiros; "Gerente de Produto" da Riachuelo é de coleção (varejo) |
+| EstrelaBet, Esportes da Sorte (InHire), Betano e outras | apostas: fora até a pessoa pedir |
+| `inhire:next` | é a InHire Next, não o Banco Next |
+| `ashby:globo`, `lever:azul`, `greenhouse:ame` | quadros de outras empresas com o mesmo nome |
+| Addi (Ashby), Kueski (Ashby) | só Colômbia ou México |
+| dLocal (Lever) | quadro vazio hoje |
+| Workable (Joom, Novibet) | a rota documentada respondeu HTTP 429 (Cloudflare) durante a sondagem, mesmo devagar; sem conector. Ganho conhecido: 1 vaga (Joom, São Paulo) |
+| Personio | nenhum quadro com vaga no Brasil |
+| Hotmart (Greenhouse UE) | o quadro está em `job-boards.eu.greenhouse.io`, e a API pública devolve vazio para ele; o endereço da API UE não está na documentação do Greenhouse. Fonte mantida; vagas pelo portal e por "Adicionar vaga por link" |
+
+**Coleta:** com ~120 fontes, a busca em sequência levava ~70 s; agora as fontes são
+consultadas em paralelo (8 por vez) e a coleta leva ~11 s.
+
+**Cobertura atual do app:** 120 empresas. São 33 no Greenhouse, 9 no Lever, 7 no Ashby, 4
+no SmartRecruiters, 66 na InHire e 2 no Teamtailor (a Swile está no Lever e no Teamtailor),
+mais as vagas adicionadas por link.

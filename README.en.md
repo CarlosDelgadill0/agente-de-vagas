@@ -12,16 +12,21 @@ It's a personal project, built with Claude Code as a pair programmer.
 
 1. **Collects** openings from the public, documented job-board APIs that companies use:
    - [Greenhouse Job Board API](https://docs.greenhouse.io/job-board): iFood, Wellhub,
-     VTEX, QuintoAndar, EBANX, Jusbrasil, Clara, BTG Pactual, C6 Bank, XP and others
+     VTEX, QuintoAndar, EBANX, Jusbrasil, Clara, BTG Pactual, C6 Bank, XP, OpenFX, Alpaca
+     and others
    - [Lever Postings API](https://github.com/lever/postings-api): CI&T, Jeeves, Flash,
-     Swile, Neon, Despegar
+     Swile, Neon, Despegar, Banco BV, Oowlish, Remedy Product Studio
    - [Ashby Public Job Posting API](https://developers.ashbyhq.com/docs/public-job-posting-api):
-     Nubank, Airwallex, Belvo
+     Nubank, Airwallex, Belvo, Enter, PPRO, Oscilar, Avra
    - [SmartRecruiters Posting API](https://developers.smartrecruiters.com/docs/posting-api)
      (paginated, Brazil only): Serasa Experian, Itaú Unibanco, Bosch, Wise
    - [InHire public career page route](https://docs.inhire.com.br/guides/guias/pagina-de-divulgacao/listar/)
      (no authentication; tenant in the `X-Tenant` header): Alelo, Nuvemshop, Loggi, Olist,
-     Webmotors, Conta Azul, Sympla and 15 other Brazilian companies
+     Webmotors, Conta Azul, Sympla, Mottu, BRQ, Jeitto and 56 other Brazilian companies
+   - [Teamtailor careers-page RSS feed](https://support.teamtailor.com/en/articles/11171756-rss-feed-how-to-guide)
+     (public, no authentication): Loft, Swile
+
+   Sources are fetched in parallel (8 at a time); the report keeps the list order.
 2. **Filters** Product roles (PM, PO, GPM, Head of Product…) and removes duplicates.
 3. **Detects new openings** per source since that source's last successful run. A failed or
    suspiciously empty source never resets the baseline, so nothing old is re-announced.
@@ -75,7 +80,7 @@ python agente_vagas.py --criterios perfil/criterios.json
 python -m unittest -v
 ```
 
-230 offline tests with fictitious data and a fake fetcher: filtering, new-job detection,
+367 offline tests with fictitious data and a fake fetcher: filtering, new-job detection,
 each connector, fit scoring, the queue rules and the local server.
 
 ## Code map
@@ -89,6 +94,10 @@ each connector, fit scoring, the queue rules and the local server.
 | `aderencia.py` | fit scoring (worth applying, points to confirm, strength, order) |
 | `localizacao.py` | location grouping for the screen |
 | `fila.py` | queue rules (merge searches with decisions, statuses, validation) |
+| `negativas.py` | rejection e-mails; application confirmations become suggestions, saved only with `--confirmar` |
+| `requisitos.py` | explicit requirements with the posting excerpt, split into required and nice-to-have |
+| `equivalencia.py` | same job under another ID (or "possible equivalent" when in doubt), status and availability labels, past rejection in the same team as discreet context |
+| `portais.py`, `entrada_portal.py`, `verificar_links.py` | confirm a job on the official portal's public API; insert only confirmed jobs; availability (Open, Closed, To confirm): only the platform's official API closes a job, and applied jobs keep their status |
 | `servidor.py`, `web/index.html` | local server and single-file web page |
 | `resumo.py` | short daily summary (`--resumo`) |
 | `tests/` | test suite and fixed API samples |

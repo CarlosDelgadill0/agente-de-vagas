@@ -24,8 +24,13 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 import aderencia
 import agente_vagas
 import curriculos
+import equivalencia
+import exportar
 import fila
+import negativas
 import novidades
+import portais
+import verificar_links
 
 RAIZ = os.path.dirname(os.path.abspath(__file__))
 PAGINA = os.path.join(RAIZ, "web", "index.html")
@@ -38,8 +43,13 @@ class App:
     """Estado da tela: caminhos, critérios e a fila em memória (sempre igual ao arquivo)."""
 
     def __init__(self, dados, criterios, buscar=agente_vagas.buscar_fonte, fontes=None,
-                 relogio=agente_vagas.agora_iso, config_curriculos=None):
+                 relogio=agente_vagas.agora_iso, config_curriculos=None, abrir_url=None):
         self.config_curriculos = config_curriculos  # None = sem etiqueta de currículo
+        # abrir_url: GET de portais.py, para confirmar vaga no portal e fechar link fora do
+        # ar. None = a tela não abre link nenhum (padrão nos testes).
+        self.abrir_url = abrir_url
+        self.dados = dados
+        self.arquivo_negativas = os.path.join(dados, negativas.ARQUIVO_ESTADO)
         self.estado = os.path.join(dados, "estado_vagas.json")
         self.csv = os.path.join(dados, "vagas_produto.csv")
         self.arquivo_fila = os.path.join(dados, "fila_status.json")
@@ -83,11 +93,49 @@ class App:
     def tela(self):
         self.sincronizar()
         vagas = fila.listar(self.fila)
+        equivalencia.anotar(vagas, self._externas())  # situação, equivalente, equipe que recusou
         for v in vagas:  # calculado na hora; nunca gravado na fila
             v["curriculo"] = curriculos.recomendar(v, self.config_curriculos)
+            v["situacao_rotulo"] = equivalencia.ROTULOS[v["situacao"]]
+            v.pop("assinatura", None)  # só serve para comparar; a tela não precisa
         return {"vagas": vagas, "contagens": fila.contagens(self.fila),
                 "ultima_busca": self.fila["ultima_busca"], "status": fila.STATUS,
-                "motivos_descarte": fila.MOTIVOS_DESCARTE}
+                "motivos_descarte": fila.MOTIVOS_DESCARTE, "exportacao": self._previa_exportacao()}
+
+    def _previa_exportacao(self):
+        """Quanto sairia numa exportação de novidades. Estado ilegível -> None (a tela abre)."""
+        try:
+            return exportar.previa(self.fila, exportar.carregar_externas(self.dados),
+                                   exportar.carregar_estado(self.dados))
+        except (OSError, ValueError):
+            return None
+
+    def exportar(self, tudo=False):
+        """Grava a planilha em exportacoes/. Devolve a tela com o resultado da exportação."""
+        self.sincronizar()
+        r = exportar.exportar(self.dados, self.fila, self.relogio(), tudo=tudo is True)
+        resposta = self.tela()
+        resposta["exportado"] = {k: r[k] for k in ("arquivo", "novas", "mudaram", "ja_enviadas", "total")}
+        return resposta
+
+    def arquivo_exportado(self, nome):
+        """Bytes de uma planilha de exportacoes/, só com o nome no formato gerado aqui."""
+        if not exportar.NOME_VALIDO.match(nome or ""):
+            return None
+        caminho = os.path.join(self.dados, exportar.PASTA, nome)
+        if not os.path.isfile(caminho):
+            return None
+        with open(caminho, "rb") as f:
+            return f.read()
+
+    def _externas(self):
+        """Candidaturas registradas por e-mail fora da fila (negativas_estado.json).
+        Arquivo ausente ou ilegível -> nenhuma (a tela abre do mesmo jeito)."""
+        try:
+            with open(self.arquivo_negativas, encoding="utf-8-sig") as f:
+                return negativas.externas_da_tela(json.load(f))
+        except (OSError, ValueError, AttributeError):
+            return []
 
     def marcar(self, k, status, observacao, motivo=None, aguardando=None):
         self.sincronizar()
@@ -95,13 +143,30 @@ class App:
         self._gravar(nova)
 
     def adicionar(self, corpo):
-        """Vaga por link (o link não é aberto). Devolve a tela com "adicionada" (chave nova)
-        ou "ja_na_fila" (a vaga que já estava lá, sem mudança). Erro -> ValueError/OSError."""
+        """Vaga por link. Devolve a tela com "adicionada" (chave nova) ou "ja_na_fila" (a vaga
+        que já estava lá, sem mudança). Erro -> ValueError/OSError.
+
+        Com "confirmar": true, a vaga é conferida no portal oficial (portais.py) antes de
+        entrar: encerrada -> não entra; aberta -> entra como confirmada; sem rota pública
+        ou falha -> entra com a pendência e o motivo. Sem "confirmar", nada é aberto."""
         self.sincronizar()
+        confirmacao = None
+        link = corpo.get("link")
+        ja = isinstance(link, str) and any(fila.normalizar_link(e.get("link")) == fila.normalizar_link(link)
+                                           for e in self.fila["vagas"].values())
+        if corpo.get("confirmar") is True and not ja and isinstance(link, str) \
+                and fila._LINK_VALIDO.match(link.strip()):
+            if self.abrir_url is None:
+                confirmacao = {"estado": portais.FALHOU, "motivo": "confirmação desligada nesta tela"}
+            else:
+                confirmacao = portais.confirmar(link.strip(), self.abrir_url)
+            if confirmacao["estado"] == portais.ENCERRADA:
+                raise ValueError(f"a vaga está encerrada no portal oficial ({confirmacao['motivo']}); "
+                                 "não foi adicionada")
         nova, k, existia = fila.adicionar_manual(
             self.fila, corpo.get("link"), corpo.get("empresa"), corpo.get("cargo"),
             self.relogio(), self.criterios, corpo.get("localidade"), corpo.get("modalidade"),
-            corpo.get("observacao"))
+            corpo.get("observacao"), confirmacao=confirmacao)
         resposta = self.tela()
         if existia:
             e = self.fila["vagas"][k]
@@ -111,6 +176,8 @@ class App:
         self._gravar(nova)
         resposta = self.tela()
         resposta["adicionada"] = k
+        if confirmacao:
+            resposta["confirmacao"] = {"estado": confirmacao["estado"], "motivo": confirmacao["motivo"]}
         return resposta
 
     def atualizar(self):
@@ -119,6 +186,7 @@ class App:
         guardada = {}
 
         def gravar_fila(r):  # chamado ANTES de salvar a referência de vagas novas
+            self.sincronizar()  # a busca demora: outro programa pode ter gravado a fila
             nova = fila.juntar(self.fila, r["finais"], r["avaliacoes"], r["chaves_novas"],
                                r["relatorio"], r["situacao"], r["agora"])
             fila.salvar(self.arquivo_fila, nova)
@@ -138,7 +206,30 @@ class App:
                     "tente de novo. Suas marcações e a referência ficaram como estavam.")
         self.fila = guardada["fila"]
         self._versao = self._versao_do_arquivo()
+        self.fechar_links_fora_do_ar()
         return None
+
+    def fechar_links_fora_do_ar(self):
+        """Depois da busca: confere os links das vagas que sumiram da busca ou foram
+        adicionadas por link (verificar_links.py). Só a API oficial encerra; o resto fica
+        "A confirmar". Falha ao gravar não desfaz a busca: as vagas ficam como estavam e o
+        resumo diz que não foi gravado."""
+        if self.abrir_url is None:
+            return
+        self.sincronizar()
+        nova, resultados = verificar_links.verificar(self.fila, self.relogio(), self.abrir_url)
+        fechadas = [f"{r['cargo']} · {r['empresa']}" for r in resultados if r["fechada"]]
+        aplicadas = [f"{r['cargo']} · {r['empresa']}" for r in resultados
+                     if r["disponibilidade"] == portais.DISP_ENCERRADA and not r["fechada"]]
+        a_confirmar = sum(r["disponibilidade"] == portais.DISP_A_CONFIRMAR for r in resultados)
+        nova = json.loads(json.dumps(nova))
+        nova["ultima_busca"]["links"] = {"verificados": len(resultados), "encerradas": fechadas,
+                                         "encerradas_aplicadas": aplicadas, "a_confirmar": a_confirmar}
+        try:
+            self._gravar(nova)
+        except OSError:
+            self.fila["ultima_busca"]["links"] = {"verificados": len(resultados), "encerradas": [],
+                                                   "erro": "não foi possível gravar"}
 
 
 def criar_handler(app, porta):
@@ -173,6 +264,20 @@ def criar_handler(app, porta):
                     self._enviar(200, f.read(), "text/html; charset=utf-8")
             elif self.path == "/api/fila":
                 self._enviar(200, app.tela())
+            elif self.path.startswith("/api/exportacoes/"):
+                nome = self.path[len("/api/exportacoes/"):]
+                dados = app.arquivo_exportado(nome)
+                if dados is None:
+                    self._enviar(404, {"erro": "arquivo não encontrado"})
+                    return
+                self.send_response(200)
+                self.send_header("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+                self.send_header("Content-Disposition", f'attachment; filename="{nome}"')
+                self.send_header("Content-Length", str(len(dados)))
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.end_headers()
+                self.wfile.write(dados)
             else:
                 self._enviar(404, {"erro": "não encontrado"})
 
@@ -212,6 +317,14 @@ def criar_handler(app, porta):
                 except OSError as exc:
                     self._enviar(500, {"erro": f"Não foi possível salvar ({exc}). A vaga não foi "
                                                "adicionada. Tente de novo."})
+                    return
+                self._enviar(200, resposta)
+            elif self.path == "/api/exportar":
+                try:
+                    resposta = app.exportar(corpo.get("tudo"))
+                except (OSError, ValueError) as exc:
+                    self._enviar(500, {"erro": f"Não foi possível exportar ({exc}). Nada foi "
+                                               "marcado como enviado. Tente de novo."})
                     return
                 self._enviar(200, resposta)
             elif self.path == "/api/atualizar":
@@ -283,7 +396,7 @@ def main(argv=None):
         config_curriculos = None
     os.makedirs(args.dados, exist_ok=True)
     try:
-        app = App(args.dados, criterios, config_curriculos=config_curriculos)
+        app = App(args.dados, criterios, config_curriculos=config_curriculos, abrir_url=portais.abrir)
     except fila.FilaInvalida as exc:
         print(f"[ERRO] fila ilegível ({exc}). Nada foi alterado. Corrija ou renomeie "
               f"{os.path.join(args.dados, 'fila_status.json')}.", file=sys.stderr)
