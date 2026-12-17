@@ -559,6 +559,16 @@ Lever e Ashby).
     - `coletar` busca as fontes em paralelo (8 por vez) e lê e relata na ordem da lista;
       com ~120 fontes, a coleta caiu de ~70 s para ~11 s. A falha de uma fonte continua
       isolada.
+73. **Seções "Preferred" e "Essentials" do anúncio** (2026-12-17). Títulos soltos na linha,
+    sem dois-pontos ("Essentials", "Preferred", "Preferred Experience"), não eram
+    reconhecidos, e o que vinha depois de "Preferred" ficava como obrigatório (ex.: "2–3 anos
+    de PM em fintech"). Agora entram também "Must-haves", "Basic
+    qualifications", "Esperamos de você", "Nice-to-haves", "Good to have", "Bonus",
+    "Requisitos desejáveis" e "Desejável". O título mais longo vence ("requisitos desejáveis"
+    é diferencial). Palavras soltas ("Preferred", "Bonus", "Essentials", "Desejável") só são
+    título se forem a linha inteira. "Master" só conta como formação com cara de diploma
+    ("master's", "masters in/of/degree"). Vale para os avisos de requisitos e para a força:
+    nos 106 anúncios salvos, a força mudou em 8, todas na direção do que o anúncio diz.
 
 ## Próximos passos possíveis
 

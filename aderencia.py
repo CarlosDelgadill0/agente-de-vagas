@@ -317,11 +317,17 @@ _TITULOS = {
                 "what you ll need", "what you will need", "what we re looking for",
                 "what we are looking for", "qualifications", "minimum qualifications",
                 "o que buscamos", "o que esperamos", "o que voce precisa", "must have",
-                "you have", "you should have"],
+                "must haves", "you have", "you should have", "basic qualifications",
+                "esperamos de voce", "essentials", "essential"],
     DIFERENCIAL: ["para realcar o sabor", "diferenciais", "diferencial", "sera um diferencial",
-                  "nice to have", "preferred qualifications", "bonus points", "it s a plus",
-                  "plus"],
+                  "nice to have", "nice to haves", "good to have", "preferred qualifications",
+                  "preferred experience", "preferred skills", "preferred requirements",
+                  "preferred", "bonus points", "bonus", "it s a plus", "plus",
+                  "requisitos desejaveis", "qualificacoes desejaveis", "desejavel", "desejaveis"],
 }
+# Palavras soltas que só são título se forem a linha inteira ("Preferred", "Bonus"): evita
+# tratar "Preferred location: São Paulo" ou "Bonus anual" como começo de seção.
+_SO_A_LINHA = {"essential", "essentials", "preferred", "bonus", "desejavel", "desejaveis"}
 _RE_DIFERENCIAL_NA_FRASE = re.compile(
     r"\b(diferencial|nice to have|is a plus|e um plus|sera um plus|preferred)\b")
 
@@ -339,9 +345,11 @@ def _tipo_titulo(linha):
     norm = normalizar(texto)
     if len(norm.split()) > 8:
         return None
-    for tipo, titulos in _TITULOS.items():
-        if any(norm == t or norm.startswith(t + " ") for t in titulos):
-            return tipo
+    # O título mais longo vence: "requisitos desejaveis" é diferencial, não requisito.
+    casados = [(len(t), tipo) for tipo, titulos in _TITULOS.items() for t in titulos
+               if norm == t or (t not in _SO_A_LINHA and norm.startswith(t + " "))]
+    if casados:
+        return max(casados)[1]
     letras = [c for c in texto if c.isalpha()]
     if texto.endswith(":") or (letras and texto.upper() == texto):
         return OUTRA

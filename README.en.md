@@ -80,7 +80,7 @@ python agente_vagas.py --criterios perfil/criterios.json
 python -m unittest -v
 ```
 
-369 offline tests with fictitious data and a fake fetcher: filtering, new-job detection,
+373 offline tests with fictitious data and a fake fetcher: filtering, new-job detection,
 each connector, fit scoring, the queue rules and the local server.
 
 ## Code map

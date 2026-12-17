@@ -110,6 +110,35 @@ class TestRequisitos(unittest.TestCase):
         self.assertEqual(requisitos.eliminatorios("PM", "Requisitos:\nInglês fluente para um produto diferenciado.")[0]["nivel"],
                          "obrigatorio")
 
+    def test_secao_preferred_sozinha_na_linha_e_desejavel(self):
+        # Formato visto em anúncio real: "Essentials" e "Preferred" como títulos soltos, sem
+        # dois-pontos; o que vem depois de "Preferred" é desejável, mesmo dentro de
+        # "What we're looking for".
+        desc = ("WHAT WE'RE LOOKING FOR\nEssentials\n - Fluency in English and Portuguese\n"
+                "Preferred\n - 2–3 years of direct experience in a dedicated product management role in a fintech company\n"
+                " - A bachelor's degree in Computer Science\n")
+        self.assertEqual([(a["tipo"], a["nivel"]) for a in requisitos.eliminatorios("Senior PM", desc)],
+                         [("idioma", "obrigatorio"), ("experiencia", "desejavel"), ("formacao", "desejavel")])
+
+    def test_titulos_de_diferencial_reconhecidos(self):
+        for titulo in ["Preferred Experience", "Requisitos desejáveis:", "Nice-to-haves", "Bonus",
+                       "Good to have", "Desejável:"]:
+            with self.subTest(titulo=titulo):
+                achados = requisitos.eliminatorios("PM", f"Requisitos:\n{titulo}\n- Mestrado em economia.")
+                self.assertEqual([a["nivel"] for a in achados], ["desejavel"])
+
+    def test_palavra_solta_so_e_titulo_se_for_a_linha_inteira(self):
+        # "Preferred location: ..." e "Bonus anual" não abrem a seção de diferenciais.
+        for linha in ["Preferred location: São Paulo.", "Bonus anual por resultado."]:
+            with self.subTest(linha=linha):
+                achados = requisitos.eliminatorios("PM", f"Requisitos:\n{linha}\n- Mestrado em economia.")
+                self.assertEqual([a["nivel"] for a in achados], ["obrigatorio"])
+
+    def test_master_sem_cara_de_diploma_nao_e_formacao(self):
+        desc = "Requisitos:\nOne system serves two masters, our books and our customers.\nMaster data quality."
+        self.assertEqual(self.tipos("PM", desc), [])
+        self.assertEqual(self.tipos("PM", "Requisitos:\nMaster's degree or equivalent."), ["formacao"])
+
     def test_anos_de_produto_em_geral_nao_contam(self):
         desc = ("Requisitos:\n5+ anos de experiência em gestão de produtos digitais.\n"
                 "3+ years of experience with B2B SaaS products.")

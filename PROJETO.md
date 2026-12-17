@@ -436,6 +436,10 @@ o servidor recusava pedidos sem ler o corpo, e no Windows o cliente às vezes pe
 resposta (`test_erros_sao_recusados_sem_gravar` falhava ~1 rodada em 13). Agora o corpo é
 lido antes de responder, e a conexão parada é largada após 10 s.
 
+**Requisito desejável lido como obrigatório (2026-12-17, mesmo branch; SPEC decisão 73;
+373 testes OK):** a seção "Preferred" solta na linha não era reconhecida.
+A força das vagas muda na próxima atualização.
+
 ## Próximo
 
 A pessoa reabre a tela pelo atalho e clica em "Atualizar" na fila real (Jeeves e

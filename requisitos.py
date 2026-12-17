@@ -75,7 +75,8 @@ _RE_VIAGEM_EXIGE = re.compile(r"(\d{1,3}\s*%|\b(frequent\w*|disponibilidade|avai
                               r"willing\w*|requer\w*|up to|ate|regular\w*|occasional\w*|"
                               r"eventua\w*|domestic|international\w*|nacionais|internacionais|"
                               r"clientes|clients|customers)\b)")
-_RE_FORMACAO = re.compile(r"\b(bachelor\w*|masters?|master s|mba|phd|doctorate|"
+# "master" só com cara de diploma: "serves two masters" e "master data" não são formação.
+_RE_FORMACAO = re.compile(r"\b(bachelor\w*|master s|masters? (?:degree|in|of)|mba|phd|doctorate|"
                           r"(university|college|academic|advanced) degree|degree (in|or|from)|"
                           r"graduacao|graduado|bacharel\w*|ensino superior|formacao superior|"
                           r"pos graduacao|mestrado|doutorado|licenciatura|titulo universitario|"
