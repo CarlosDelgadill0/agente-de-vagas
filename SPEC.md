@@ -269,7 +269,11 @@ Lever e Ashby).
     `127.0.0.1`; a página não carrega nada externo (política de conteúdo `default-src
     'none'`). Pedidos com outro `Host` são recusados, e os que mudam dados exigem o
     cabeçalho `X-Fila-Vagas` com JSON, que outro site não consegue enviar. Sem login,
-    porque nada sai do computador.
+    porque nada sai do computador. Desde 2026-12-17, o corpo do pedido (até 1 MB) é lido
+    antes de qualquer resposta, também na recusa: no Windows, fechar a conexão com dados por
+    ler fazia o cliente perder a resposta (WinError 10053), e um teste falhava de vez em
+    quando. Como o servidor atende um pedido por vez, a conexão que fica 10 s sem mandar
+    nada é largada.
 47. **Chave da vaga = fonte + ID** (ex.: `ifoodcarreiras:8882122002`).
 48. **Status:** `A revisar`, `Aplicado`, `Descartado`. `Aplicado` é sempre uma marcação
     manual. Status fora da lista é recusado. Uma fila antiga com `Candidatado` é lida como

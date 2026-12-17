@@ -431,6 +431,11 @@ testes OK):**
   LatAm/Américas).
 - Workable fica sem conector (HTTP 429 na sondagem). Detalhes no [FONTES.md](FONTES.md).
 
+**Teste intermitente da tela (2026-12-17, mesmo branch; SPEC decisão 46; 369 testes OK):**
+o servidor recusava pedidos sem ler o corpo, e no Windows o cliente às vezes perdia a
+resposta (`test_erros_sao_recusados_sem_gravar` falhava ~1 rodada em 13). Agora o corpo é
+lido antes de responder, e a conexão parada é largada após 10 s.
+
 ## Próximo
 
 A pessoa reabre a tela pelo atalho e clica em "Atualizar" na fila real (Jeeves e

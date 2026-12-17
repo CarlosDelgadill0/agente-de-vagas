@@ -7,8 +7,10 @@ import http.client
 import io
 import json
 import os
+import socket
 import tempfile
 import threading
+import time
 import unittest
 import urllib.error
 from contextlib import redirect_stderr, redirect_stdout
@@ -182,6 +184,37 @@ class TestServidor(BaseServidor):
         self.assertEqual(self.pedir("GET", "/api/fila", host="evil.example")[0], 403)
         _, tela, _ = self.pedir("GET", "/api/fila")
         self.assertEqual(self.status_de(tela, "um:1")["status"], "A revisar")
+
+    def test_recusa_chega_mesmo_com_corpo_grande(self):
+        # Sem ler o corpo antes de recusar, o Windows cortava a conexão e o cliente perdia a
+        # resposta (WinError 10053): com 300 KB, em cerca de 2 de cada 3 pedidos.
+        self.ligar()
+        grande = {"chave": "um:1", "status": "Descartado", "observacao": "x" * 300_000}
+        for _ in range(5):
+            self.assertEqual(self.pedir("POST", "/api/marcar", grande, tela=False)[0], 403)
+            self.assertEqual(self.pedir("POST", "/api/marcar", grande, host="evil.example:80")[0], 403)
+            self.assertEqual(self.pedir("POST", "/api/marcar", grande)[:2],
+                             (400, {"erro": "pedido inválido"}))
+        self.assertFalse(os.path.exists(os.path.join(self.d, "fila_status.json")))
+
+    def test_conexao_parada_nao_prende_a_tela(self):
+        # O servidor atende um pedido por vez e lê o corpo antes de responder: um pedido que
+        # anuncia um corpo e não o manda é largado depois de ESPERA_CONEXAO segundos.
+        with mock.patch.object(servidor, "ESPERA_CONEXAO", 0.5):
+            self.ligar()
+        for tela in [False, True]:
+            with self.subTest(tela=tela):
+                parada = socket.create_connection(("127.0.0.1", self.porta), timeout=10)
+                try:
+                    parada.sendall((f"POST /api/marcar HTTP/1.1\r\nHost: 127.0.0.1:{self.porta}\r\n"
+                                    "Content-Type: application/json\r\n"
+                                    + ("X-Fila-Vagas: 1\r\n" if tela else "")
+                                    + "Content-Length: 100\r\n\r\n").encode())
+                    inicio = time.monotonic()
+                    self.assertEqual(self.pedir("GET", "/api/fila")[0], 200)
+                    self.assertLess(time.monotonic() - inicio, 5)
+                finally:
+                    parada.close()
 
     def test_status_invalido_e_recusado(self):
         self.ligar()

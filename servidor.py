@@ -35,6 +35,9 @@ import verificar_links
 RAIZ = os.path.dirname(os.path.abspath(__file__))
 PAGINA = os.path.join(RAIZ, "web", "index.html")
 CABECALHO_DA_TELA = "X-Fila-Vagas"  # outro site não consegue mandar este cabeçalho sem permissão
+LIMITE_CORPO = 20000          # bytes; o que a tela manda cabe com folga
+LIMITE_LEITURA = 1_000_000    # bytes lidos (e descartados) de um pedido recusado
+ESPERA_CONEXAO = 10           # segundos sem receber nada antes de largar a conexão
 CSP = ("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
        "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 
@@ -236,8 +239,35 @@ def criar_handler(app, porta):
     hosts = {f"127.0.0.1:{porta}", f"localhost:{porta}"}
 
     class Handler(BaseHTTPRequestHandler):
+        # O servidor atende um pedido por vez: uma conexão parada não pode prender a tela.
+        timeout = ESPERA_CONEXAO
+
         def log_message(self, *args):  # silencioso: o terminal mostra só o essencial
             pass
+
+        def _ler_corpo(self):
+            """O corpo do pedido, lido por inteiro antes de qualquer resposta; None se o
+            tamanho declarado for inválido.
+
+            A conexão fecha depois de cada resposta (HTTP/1.0). Fechar com parte do corpo
+            ainda por ler faz o Windows cortar a conexão, e o cliente pode perder a resposta,
+            até a de um pedido recusado (WinError 10053). Por isso o corpo é lido mesmo
+            quando o pedido vai ser recusado. Além de LIMITE_LEITURA, o resto não é lido.
+            """
+            try:
+                tamanho = int(self.headers.get("Content-Length") or 0)
+            except ValueError:
+                return None
+            if tamanho < 0:
+                return None
+            partes, restante = [], min(tamanho, LIMITE_LEITURA)
+            while restante > 0:
+                pedaco = self.rfile.read(min(restante, 65536))
+                if not pedaco:
+                    break
+                partes.append(pedaco)
+                restante -= len(pedaco)
+            return b"".join(partes)
 
         def _enviar(self, codigo, corpo, tipo="application/json; charset=utf-8"):
             dados = corpo if isinstance(corpo, bytes) else json.dumps(corpo, ensure_ascii=False).encode("utf-8")
@@ -282,6 +312,7 @@ def criar_handler(app, porta):
                 self._enviar(404, {"erro": "não encontrado"})
 
         def do_POST(self):
+            dados = self._ler_corpo()  # antes de recusar: ver _ler_corpo
             if not self._host_ok():
                 return
             if (self.headers.get(CABECALHO_DA_TELA) != "1"
@@ -289,8 +320,9 @@ def criar_handler(app, porta):
                 self._enviar(403, {"erro": "pedido recusado: não veio da tela"})
                 return
             try:
-                tamanho = int(self.headers.get("Content-Length") or 0)
-                corpo = json.loads(self.rfile.read(min(tamanho, 20000)) or b"{}")
+                if dados is None or len(dados) > LIMITE_CORPO:
+                    raise ValueError
+                corpo = json.loads(dados or b"{}")
                 if not isinstance(corpo, dict):
                     raise ValueError
             except ValueError:
