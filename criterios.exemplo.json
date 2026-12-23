@@ -38,5 +38,7 @@
     {"id": "H04", "nome": "Apps móveis", "nota": 4, "mesmo_que": "mobile", "termos": ["app movel", "mobile app"]}
   ],
   "empresas_favoritas": ["Empresa Exemplo"],
-  "bonus_remoto": true
+  "bonus_remoto": true,
+  "_exterior_so_remoto": "true = vaga do exterior só entra na fila se for remota e aceitar quem mora no Brasil. false ou ausente = nada é descartado pelo local.",
+  "exterior_so_remoto": true
 }

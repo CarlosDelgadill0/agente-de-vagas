@@ -347,18 +347,20 @@ function mostrarAvisos(erro) {
   document.getElementById("ultima").textContent =
     (b.origem === "csv" ? "Fila montada a partir do CSV já coletado em " : "Última busca: ") + data(b.em);
   const linha = el("div", {class: "resumo"});
+  const doExterior = b.fora_do_brasil ? " " + n(b.fora_do_brasil, "vaga do exterior ficou", "vagas do exterior ficaram") +
+    " de fora por não aceitar quem mora no Brasil." : "";
   if (b.origem === "csv") {
     linha.append(chip("neutro", "Fila montada do CSV · " + b.elegiveis + " vagas",
       "Todas entraram como “A revisar”. Clique em “Atualizar vagas” para buscar de novo."));
   } else if (b.completa) {
     linha.append(chip("ok", "Busca completa · " + n(b.novas, "nova", "novas"),
       el("div", {}, el("b", {}, n(b.fontes.length, "fonte respondeu", "fontes responderam")), ". " +
-        (b.vetadas ? n(b.vetadas, "vaga vetada ficou", "vagas vetadas ficaram") + " fora da fila." : "Nenhuma vaga vetada."))));
+        (b.vetadas ? n(b.vetadas, "vaga vetada ficou", "vagas vetadas ficaram") + " fora da fila." : "Nenhuma vaga vetada.") + doExterior)));
   } else {
     const nomes = b.problemas.map(x => x.empresa);
     const titulo = "Busca parcial · " + (nomes.length <= 2 ? nomes.join(", ") : n(nomes.length, "fonte falhou", "fontes falharam"));
     linha.append(chip("atencao", titulo,
-      el("div", {}, "Estas fontes não responderam direito; vagas delas podem estar faltando. Suas marcações foram mantidas."),
+      el("div", {}, "Estas fontes não responderam direito; vagas delas podem estar faltando. Suas marcações foram mantidas." + doExterior),
       lista(b.problemas.map(x => el("span", {}, el("b", {}, x.empresa), " — " + x.erro)))));
   }
   if (b.links && b.links.verificados) {
@@ -420,10 +422,12 @@ function itemDaVaga(v) {
                      "Usar currículo " + v.curriculo.id + " · " + v.curriculo.nome) : null);
   const url = linkSeguro(v.link);
   const sep = () => el("span", {class: "sep", "aria-hidden": "true"}, "·");
+  // Condição de uso da Himalayas: crédito visível, com o link da vaga lá.
+  const rotuloLink = (v.fonte || "").startsWith("himalayas:") ? "Ver vaga na Himalayas ↗" : "Abrir vaga oficial ↗";
   const empresa = el("div", {class: "meta"}, el("span", {class: "empresa"}, v.empresa),
     v.localidade ? sep() : null, v.localidade || null,
     v.modalidade ? sep() : null, v.modalidade || null, sep(),
-    url ? el("a", {href: url, target: "_blank", rel: "noopener noreferrer"}, "Abrir vaga oficial ↗") : "link indisponível");
+    url ? el("a", {href: url, target: "_blank", rel: "noopener noreferrer"}, rotuloLink) : "link indisponível");
   const sel = el("select", {"aria-label": "Status da vaga"});
   for (const s of dados.status) {
     const o = el("option", {value: s}, s);
@@ -674,7 +678,8 @@ function mostrar(erro) {
     fora.length ? "Nenhuma vaga com status “" + filtro + "” na lista principal."
                 : "Nenhuma vaga com status “" + filtro + "”."));
   for (const v of principais) lista.append(itemDaVaga(v));
-  // A seção fica sempre visível com a contagem; aberta ou fechada como a pessoa deixou.
+  // Sem vaga de fora, a seção some; com vaga, fica aberta ou fechada como a pessoa deixou.
+  document.getElementById("fora").hidden = !fora.length;
   document.getElementById("fora-titulo").textContent = "Fora do Brasil (" + fora.length + ")";
   const listaFora = document.getElementById("lista-fora");
   listaFora.replaceChildren();

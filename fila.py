@@ -14,6 +14,10 @@ rede nem muda ranking, vetos ou detecção de novas: só junta o resultado do mo
   nunca é dada como fechada.
 - Vagas vetadas ("não") não entram na fila. Uma vaga que já estava na fila e passou a ser
   vetada fica guardada (com sua marcação), mas escondida da lista.
+- Vaga do exterior que não aceita quem mora no Brasil ("exterior_so_remoto" nos critérios)
+  também não entra. Se já estava na fila sem nenhuma marcação sua, sai dela; com marcação
+  (aplicada, reprovada, em espera, descartada, com observação ou adicionada por link), fica
+  como está e continua visível.
 - Vaga adicionada por link (etapa 8): link oficial, empresa e cargo digitados pela pessoa.
   O link nunca é aberto nem lido. Fonte "manual"; a busca não a marca como ausente. Se uma
   coleta trouxer o mesmo link normalizado, vira um cartão só, com status, motivo e
@@ -136,6 +140,14 @@ def _dados_da_vaga(v, a, nova):
             "assinatura": equivalencia.assinatura(v.get("descricao"))}
 
 
+def sem_marcacao(fila, k):
+    """True se a pessoa nunca mexeu na vaga e nenhuma outra em espera aponta para ela."""
+    e = fila["vagas"][k]
+    return (e["status"] == A_REVISAR and not (e.get("observacao") or "").strip()
+            and e.get("origem") != "link" and e.get("fonte") != FONTE_MANUAL
+            and not any((o.get("aguardando") or {}).get("vaga") == k for o in fila["vagas"].values()))
+
+
 def juntar(fila, finais, avaliacoes, chaves_novas, relatorio, situacao, agora):
     """Devolve uma NOVA fila: dados atualizados pela busca, marcações preservadas."""
     fila = json.loads(json.dumps(fila or vazia()))  # cópia: a original não muda
@@ -146,7 +158,7 @@ def juntar(fila, finais, avaliacoes, chaves_novas, relatorio, situacao, agora):
             manuais.setdefault(normalizar_link(e.get("link")), k)
     respondeu = {r["token"] for r in relatorio
                  if r["ok"] and situacao[r["token"]]["tipo"] != novidades.VAZIA_SUSPEITA}
-    vistas, novas_na_fila, vetadas = set(), 0, 0
+    vistas, novas_na_fila, vetadas, fora_do_brasil, sairam = set(), 0, 0, 0, 0
     for v, a in zip(finais, avaliacoes):
         k = chave(v["fonte"], v["id"])
         mesmo_link = manuais.pop(normalizar_link(v.get("link")), None)
@@ -160,6 +172,14 @@ def juntar(fila, finais, avaliacoes, chaves_novas, relatorio, situacao, agora):
                     e["aguardando"] = {"vaga": k}
         vistas.add(k)
         if a["vale"] != SIM:
+            if a.get("fora_do_alcance"):
+                fora_do_brasil += 1
+                if k in vagas and sem_marcacao(fila, k):
+                    del vagas[k]
+                    sairam += 1
+                elif k in vagas:  # histórico da pessoa: não some da tela
+                    vagas[k].update(nova=False, vetada=False, situacao_busca=PRESENTE, ultima_vez=agora)
+                continue
             vetadas += 1
             if k in vagas:
                 vagas[k]["vetada"] = True
@@ -188,7 +208,7 @@ def juntar(fila, finais, avaliacoes, chaves_novas, relatorio, situacao, agora):
         "em": agora, "origem": "busca", "completa": not problemas, "problemas": problemas,
         "fontes": [r["empresa"] for r in relatorio], "primeira_consulta": iniciais,
         "elegiveis": sum(1 for a in avaliacoes if a["vale"] == SIM),
-        "vetadas": vetadas, "novas": sum(1 for e in vagas.values()
+        "vetadas": vetadas, "fora_do_brasil": fora_do_brasil, "sairam_da_fila": sairam, "novas": sum(1 for e in vagas.values()
                                          if e.get("nova") and not e.get("vetada")),
         "entraram_na_fila": novas_na_fila}
     return fila

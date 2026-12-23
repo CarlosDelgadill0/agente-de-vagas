@@ -17,7 +17,7 @@ Regras:
 import os
 
 import novidades
-from aderencia import SIM
+from aderencia import FORA_DO_BRASIL, SIM
 
 LIMITE = 5
 
@@ -137,6 +137,7 @@ def montar_resumo(vagas, avaliacoes, candidatas, chaves_novas, relatorio, situac
         if a["vale"] != SIM:
             motivo = ("empresa bloqueada" if "bloqueada" in a["motivo_nao"]
                       else "salário abaixo do mínimo" if a["motivo_nao"].startswith("salário")
+                      else FORA_DO_BRASIL if a["motivo_nao"].startswith(FORA_DO_BRASIL)
                       else a["motivo_nao"])
             vetadas[motivo] = vetadas.get(motivo, 0) + 1
     out.append("---")

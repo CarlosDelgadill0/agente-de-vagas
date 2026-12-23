@@ -1,8 +1,9 @@
 """Regra de aderência v2 (etapa 5): duas perguntas separadas.
 
 1. "Vale candidatar?"  -> "sim" ou "não".
-   Só vira "não" por um limite confirmado pela pessoa (hoje: empresa bloqueada, ou
-   salário declarado, claramente comparável e abaixo do mínimo). Tudo o que não está claro vira
+   Só vira "não" por um limite confirmado pela pessoa (hoje: empresa bloqueada; salário
+   declarado, claramente comparável e abaixo do mínimo; ou, com "exterior_so_remoto", vaga
+   do exterior que não aceita quem mora no Brasil, ver localizacao.alcance). Tudo o que não está claro vira
    PENDÊNCIA ("a confirmar") e NÃO impede o "sim".
    Núcleo do trabalho distante nunca é decidido aqui: sem evidência, a vaga ganha a
    pendência "núcleo: revisar" e quem decide é a pessoa.
@@ -24,6 +25,7 @@ Nada aqui acessa a rede ou envia dados a lugar nenhum.
 import json
 import re
 
+import localizacao
 from regras import normalizar
 
 SIM, NAO = "sim", "não"
@@ -78,6 +80,8 @@ def validar_criterios(dados):
     for campo in ("empresas_bloqueadas", "preferencia_empresas"):
         if not isinstance(dados.get(campo, []), list):
             raise CriteriosInvalidos(f"{campo} deve ser uma lista")
+    if not isinstance(dados.get("exterior_so_remoto", False), bool):
+        raise CriteriosInvalidos("exterior_so_remoto deve ser true ou false")
     return dados
 
 
@@ -264,6 +268,26 @@ def avaliar_local(vaga, remoto):
     return ["modalidade a confirmar (não declarada)"]
 
 
+FORA_DO_BRASIL = "fora do Brasil"  # começo do motivo; o resumo agrupa por ele
+
+
+def avaliar_alcance(vaga, remoto, criterios):
+    """(motivo do "não" ou None, pendências). Só com "exterior_so_remoto": true a vaga do
+    exterior precisa ser remota e aceitar quem mora no Brasil; sem isso, vale avaliar_local."""
+    if not criterios.get("exterior_so_remoto"):
+        return None, avaliar_local(vaga, remoto)
+    resposta, motivo = localizacao.alcance(vaga.get("localidade"), vaga.get("modalidade"),
+                                           vaga.get("descricao"))
+    if resposta == localizacao.NAO_ALCANCA:
+        return f"{FORA_DO_BRASIL}: {motivo}", []
+    if resposta == localizacao.ALCANCA and vaga.get("modalidade") in ("presencial", "híbrido"):
+        return None, []  # o local tem o Brasil
+    pendencias = avaliar_local(vaga, remoto)
+    if resposta == localizacao.CONFIRMAR and motivo:
+        pendencias.append(motivo)
+    return None, pendencias
+
+
 # --- Contratante -------------------------------------------------------------------
 # Sinais de que quem publica NÃO é quem contrata (recrutadora, vaga confidencial).
 # "Atuar no cliente X" (consultoria) não entra aqui: nesse caso a consultoria contrata.
@@ -273,7 +297,7 @@ _RE_CONTRATANTE_INDEFINIDO = re.compile(
     r"\b(empresa confidencial|cliente confidencial|vaga confidencial|confidential company|"
     r"confidential client|contratando para (o )?nosso cliente|contratacao para (o )?nosso cliente|"
     r"vaga para (o )?nosso cliente|recrutando para (o )?nosso cliente|hiring for our client|"
-    r"on behalf of our client|our client is hiring|nosso cliente esta contratando)\b")
+    r"on behalf of (our client|(a|our) partner( company)?)|our client is hiring|nosso cliente esta contratando)\b")
 
 
 def _contem_nome(texto_norm, nome):
@@ -424,10 +448,11 @@ def avaliar(vaga, remoto, criterios):
 
     motivo_nao, pendencias = avaliar_remuneracao(vaga["cargo"], frases(descricao), criterios)
     bloqueio, pend_contratante = avaliar_contratante(vaga, frases(descricao), criterios)
-    if bloqueio:  # limite confirmado pela pessoa: vem antes do salário
-        motivo_nao = bloqueio
+    fora, pend_local = avaliar_alcance(vaga, remoto, criterios)
+    if bloqueio or fora:  # limites confirmados pela pessoa: vêm antes do salário
+        motivo_nao = bloqueio or fora
     pendencias = pend_contratante + pendencias
-    pendencias += avaliar_local(vaga, remoto)
+    pendencias += pend_local
 
     sinais = []
     for d in criterios.get("dominios", []):
@@ -471,7 +496,7 @@ def avaliar(vaga, remoto, criterios):
 
     return {"vale": NAO if motivo_nao else SIM, "motivo_nao": motivo_nao,
             "pendencias": pendencias, "forca": forca, "sinais": sinais, "bonus": bonus,
-            "preferencia": posicao}
+            "preferencia": posicao, "fora_do_alcance": bool(fora) and not bloqueio}
 
 
 def chave_de_ordem(a):
