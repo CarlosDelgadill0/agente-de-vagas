@@ -58,6 +58,7 @@ class App:
         self.arquivo_fila = os.path.join(dados, "fila_status.json")
         self.criterios, self.buscar, self.relogio = criterios, buscar, relogio
         self.fontes = agente_vagas.FONTES if fontes is None else fontes
+        self.descricoes = {}  # chave -> texto do anúncio na última busca (só em memória; lote.py usa)
         # Fila ilegível -> FilaInvalida sobe e nada é sobrescrito.
         self.fila = fila.carregar(self.arquivo_fila)
         self._versao = self._versao_do_arquivo()
@@ -194,6 +195,7 @@ class App:
                                r["relatorio"], r["situacao"], r["agora"])
             fila.salvar(self.arquivo_fila, nova)
             guardada["fila"] = nova
+            self.descricoes = {fila.chave(v["fonte"], v["id"]): v.get("descricao") or "" for v in r["finais"]}
 
         try:
             agente_vagas.executar(self.estado, self.csv, self.criterios, self.buscar,

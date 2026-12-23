@@ -40,7 +40,8 @@ Lever e Ashby).
 - Fontes fora de `agente_vagas.FONTES` (lista e motivos em FONTES.md). Gupy, Workday e
   afins ficam de fora: sem acesso público documentado. (InHire e Teamtailor entraram
   depois: decisões 69 e 72.)
-- Filtro por país ou localidade.
+- Filtro por país ou localidade para vagas no Brasil. (Vaga do exterior passou a ter filtro:
+  decisão 74.)
 - Envio de candidaturas.
 - IA ou qualquer API externa para ler a vaga ou o perfil: a aderência usa palavras-chave.
 - O filtro de Produto continua usando só o título (a descrição serve só à aderência).
@@ -348,7 +349,9 @@ Lever e Ashby).
 61. **Jeeves e Airwallex** entram como as outras (chaves `lever:tryjeeves` e
     `ashby:airwallex`, regras da decisão 57). Como a maior parte das vagas de Produto
     delas é fora do Brasil, entram junto com a seção recolhida da decisão 62.
-62. **Seção recolhida "Fora do Brasil"** na tela (`localizacao.py`). Cada vaga ganha um
+62. **Seção recolhida "Fora do Brasil"** na tela (`localizacao.py`). Com o critério
+    `exterior_so_remoto` ligado (decisão 74), essas vagas nem entram na fila, e a seção só
+    aparece se sobrar alguma que você marcou. Sem o critério, vale o texto abaixo. Cada vaga ganha um
     grupo, calculado na hora de mostrar e nunca gravado: local no Brasil, remoto
     confirmado para o Brasil, a confirmar ou fora do Brasil.
     - Só vai para a seção recolhida o que é claramente incompatível: presencial ou
@@ -569,9 +572,40 @@ Lever e Ashby).
     título se forem a linha inteira. "Master" só conta como formação com cara de diploma
     ("master's", "masters in/of/degree"). Vale para os avisos de requisitos e para a força:
     nos 106 anúncios salvos, a força mudou em 8, todas na direção do que o anúncio diz.
+74. **Do exterior, só vaga remota que aceite quem mora no Brasil** (2026-12-23). Critério
+    `exterior_so_remoto` (`true` liga; ausente = desligado). `localizacao.alcance` responde
+    por vaga: alcança, a confirmar ou não alcança.
+    - Local no Brasil: sempre alcança, em qualquer modalidade.
+    - Exterior presencial, híbrido ou sem remoto declarado: não alcança.
+    - Exterior remoto: alcança se o local ou o texto citar Brasil, América Latina, Américas
+      ou "de qualquer lugar"; não alcança se só citar outro país ou região. O texto do
+      anúncio pesa porque é nele que aparece "é preciso morar em X".
+    - "Trabalhe de onde quiser" como benefício não vence um local estrangeiro declarado.
+    - Remota sem país e sem pista no texto: entra com a pendência "confirmar se aceita quem
+      mora no Brasil".
+    - Na fila, a vaga que não alcança não entra; se já estava e você nunca mexeu nela, sai.
+      Com status, observação, link seu ou vínculo de espera, fica. A tela mostra quantas do
+      exterior ficaram de fora na última busca.
+75. **Agregador Himalayas e fontes do remoto internacional** (2026-12-23). Detalhes em FONTES.md.
+    - Conector `himalayas`: API pública sem chave, com `country=BR`. Cada vaga traz a própria
+      empresa. Condições de uso: candidatura pelo link deles, crédito visível ("Ver vaga na
+      Himalayas") e só uso pessoal. Vaga expirada e nível só júnior ficam de fora.
+    - Empresa com quadro próprio em `FONTES` vem do quadro, não do agregador.
+    - Vagas novas e contagens do relatório passam a ser por fonte, não por nome de empresa.
+    - `Fonte.filtro`: parâmetro documentado da plataforma, no fim da URL. A Jobgether usa
+      `&location=Brazil` e recebe a pendência "contratante a confirmar".
+    - `normalizar` guarda os resultados em memória: a avaliação de 431 vagas caiu de 51 s para
+      8 s, com resultado idêntico. São 12 consultas em paralelo.
+76. **Lote do dia** (2026-12-23, `lote.py`). Roda a mesma busca da tela e grava em
+    `perfil/lotes/AAAA-MM-DD.json` (fora do Git) as próximas 20 vagas `A revisar`, por força e
+    ordem de preparo, com descrição, requisitos, currículo indicado e as perguntas do formulário
+    (só o Greenhouse publica). Uma rotina diária do Claude lê o arquivo e escreve a recomendação.
+    - O script não envia candidatura, não manda dado pessoal e não muda status.
+    - Vaga afirmativa, equivalente a uma já aplicada ou que sumiu da busca fica numa lista à
+      parte, para a pessoa decidir.
+    - `--marcar CHAVE STATUS` grava um status já decidido, com as mesmas regras da tela.
 
 ## Próximos passos possíveis
 
 - Mais empresas (mapa da etapa 8B), em `FONTES` ou num arquivo de configuração.
-- Agendamento diário (Agendador de Tarefas do Windows).
 - Usar `offices` além de `location.name` para a localidade no Greenhouse.

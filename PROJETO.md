@@ -440,6 +440,14 @@ lido antes de responder, e a conexão parada é largada após 10 s.
 373 testes OK):** a seção "Preferred" solta na linha não era reconhecida.
 A força das vagas muda na próxima atualização.
 
+**Limpeza das vagas do exterior e novas fontes (2026-12-23; SPEC decisões 74 a 76; 410 testes OK):**
+- Regra nova: do exterior, só vaga remota que aceite quem mora no Brasil.
+- Fila real: 54 vagas saíram (40 `A revisar`, 13 `Descartado`, 1 `Em espera`), nenhuma com
+  candidatura. Cópia do estado anterior em `perfil/backups/` (fora do Git).
+- 33 fontes novas, entre elas Himalayas e Jobgether: 94 vagas entraram. Total `A revisar`: 117.
+- Ensaio em cópia, duas buscas seguidas: na segunda, nada entrou nem saiu.
+- `lote.py` separa as próximas vagas para candidatura (SPEC decisão 76), usado pela rotina diária.
+
 ## Próximo
 
 A pessoa reabre a tela pelo atalho e clica em "Atualizar" na fila real (Jeeves e

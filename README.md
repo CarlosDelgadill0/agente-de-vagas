@@ -2,16 +2,17 @@
 
 > **English:** [README.en.md](README.en.md)
 
-Lê as vagas públicas de 120 empresas e gera um CSV com as vagas de Produto. A lista
+Lê as vagas públicas de 151 empresas e de 2 agregadores e gera um CSV com as vagas de Produto. A lista
 completa, com links, está em [FONTES.md](FONTES.md) ("No app"). As plataformas:
 
 - [API de leitura do Greenhouse Job Board](https://docs.greenhouse.io/job-board): iFood,
   Wellhub, VTEX, QuintoAndar, EBANX, Jusbrasil, Clara, BTG Pactual, C6 Bank, XP, Getnet, OpenFX,
-  Exame, Alpaca e outras;
+  Exame, Alpaca, OKX, Wikimedia, Canonical, Binance, GitLab e outras;
 - [API pública de postings do Lever](https://github.com/lever/postings-api#get-a-list-of-job-postings):
-  CI&T, Jeeves, Flash, Swile, Neon, Decolar, Banco BV, Oowlish e Remedy Product Studio;
+  CI&T, Jeeves, Flash, Swile, Neon, Decolar, Banco BV, Oowlish, Remedy Product Studio,
+  Metabase, Loadsmart, Superside e Jobgether (agregador, só vagas no Brasil);
 - [API pública de publicação de vagas do Ashby](https://developers.ashbyhq.com/docs/public-job-posting-api):
-  Nubank, Airwallex, Belvo, Enter, PPRO, Oscilar e Avra;
+  Nubank, Airwallex, Belvo, Enter, PPRO, Oscilar, Avra, Kraken, Supabase, Hopper, PostHog e outras;
 - [Posting API do SmartRecruiters](https://developers.smartrecruiters.com/docs/posting-api):
   Serasa Experian, Itaú Unibanco, Bosch e Wise (só vagas no Brasil; sem descrição, então
   a força fica "a confirmar");
@@ -23,8 +24,11 @@ completa, com links, está em [FONTES.md](FONTES.md) ("No app"). As plataformas:
 - [Feed RSS da página de vagas do Teamtailor](https://support.teamtailor.com/en/articles/11171756-rss-feed-how-to-guide)
   (público, sem autenticação): Loft e Swile. Traz descrição, local e modalidade. A Swile
   publica no Lever e no Teamtailor; a mesma vaga nos dois aparece com o aviso de equivalente.
+- [API pública da Himalayas](https://himalayas.app/docs/remote-jobs-api) (agregador de vagas
+  remotas, sem chave): só as abertas a quem mora no Brasil. O link leva à Himalayas, como
+  pedem os termos deles.
 
-As fontes são consultadas em paralelo (8 de cada vez); o relatório segue a ordem da lista.
+As fontes são consultadas em paralelo (12 de cada vez); o relatório segue a ordem da lista.
 
 Para incluir outra empresa que use uma dessas plataformas, basta uma linha em `FONTES`
 (`agente_vagas.py`), por exemplo `Fonte("Empresa", "ashby", "slug-no-ashby", chave="ashby:slug")`.
@@ -172,6 +176,10 @@ desligar: Ctrl+C no terminal. Fechar a aba não perde nada.
   busca apaga uma marcação. Vaga que some fica com o aviso "não apareceu na última busca";
   fonte que falha deixa o aviso "fonte falhou na última busca". Nada é dado como fechado.
 - Vagas vetadas ficam fora da fila.
+- **Vagas do exterior:** com `"exterior_so_remoto": true` nos critérios, só entram as 100%
+  remotas que aceitam quem mora no Brasil (Brasil, América Latina, Américas ou qualquer
+  lugar). As outras não entram, e as que já estavam sem nenhuma marcação sua saem na busca
+  seguinte. A tela mostra quantas ficaram de fora. O próximo item vale sem esse critério.
 - Cada cartão mostra a localidade e a modalidade. Vagas **claramente** fora do Brasil
   (presencial ou híbrido com todos os locais no exterior) ficam numa seção recolhida no
   fim, **"Fora do Brasil (N)"**, que abre com um clique. Nada é descartado: status, motivo
@@ -180,6 +188,8 @@ desligar: Ctrl+C no terminal. Fechar a aba não perde nada.
 - Na primeira abertura, a fila é montada com as vagas elegíveis do `vagas_produto.csv` já
   coletado (com `--criterios`), todas como `A revisar`.
 - O `vagas_produto.csv` continua sendo gravado a cada busca, só como exportação.
+- **Lote do dia:** `python lote.py` faz a mesma busca e separa as próximas 20 vagas para
+  candidatura em `perfil/lotes/` (fora do Git). Não envia nada nem muda status.
 - **Adicionar vaga por link** (no topo da tela): cole o link oficial (`https://`) e digite
   empresa e cargo. A tela não abre nem lê a página. A vaga entra como `A revisar`, com a
   etiqueta "adicionada por link", e não vai para o CSV. Se o link já estiver na fila
@@ -477,7 +487,8 @@ Remove-Item teste_estado.json, teste_vagas.csv
 - `Fila de Vagas.cmd`: abre a tela com dois cliques (sem terminal).
 - `web/index.html`: a tela (HTML, CSS e JavaScript num arquivo, sem nada externo).
 - `fila.py`: regras da fila (juntar a busca com suas marcações, marcar, gravar).
-- `localizacao.py`: grupo de localização de cada vaga, só para organizar a tela.
+- `localizacao.py`: grupo de localização de cada vaga na tela e a regra que diz se uma vaga
+  do exterior aceita quem mora no Brasil.
 - `requisitos.py`: requisitos explícitos do anúncio (obrigatório ou desejável).
 - `equivalencia.py`: mesma vaga com outro ID, situação, disponibilidade e recusa na equipe.
 - `portais.py`: confirma no portal oficial (rotas públicas) se uma vaga está aberta.
@@ -486,6 +497,7 @@ Remove-Item teste_estado.json, teste_vagas.csv
 - `negativas.py`: negativas e confirmações de candidatura vindas do e-mail.
 - `exportar.py`: planilha das candidaturas, só com o que é novo desde a última exportação.
 - `fila_status.json`: suas marcações (fora do Git).
+- `lote.py`: atualiza a fila e separa o lote do dia (`perfil/lotes/`), sem enviar nada.
 - `resumo.py`: monta o resumo diário (`--resumo`) a partir do que o app já calculou.
 - `resumo_vagas.md`: o resumo gerado (fora do Git).
 - `criterios.exemplo.json`: formato dos critérios, com dados fictícios.
