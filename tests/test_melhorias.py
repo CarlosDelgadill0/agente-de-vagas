@@ -101,6 +101,12 @@ class TestRequisitos(unittest.TestCase):
                           ("experiencia", "desejavel")])
         self.assertEqual(achados[0]["texto"], "Idioma: «Inglês avançado.»")
 
+    def test_a_strong_plus_e_desejavel(self):
+        for frase in ("Fluency in Mandarin is a strong plus.", "MBA is a big plus.", "Fluent Spanish is an added plus."):
+            with self.subTest(frase=frase):
+                achados = requisitos.eliminatorios("PM", "Requirements\n" + frase)
+                self.assertEqual([a["nivel"] for a in achados], ["desejavel"])
+
     def test_palavra_de_preferencia_na_frase_e_desejavel(self):
         achados = requisitos.eliminatorios("PM", "Requisitos:\nMBA is preferred.\nBachelor's degree required.")
         self.assertEqual([(a["nivel"], a["texto"]) for a in achados],

@@ -29,7 +29,7 @@ ROTULOS = {AFIRMATIVA: "Vaga afirmativa/exclusiva", EXPERIENCIA: "Experiência",
            IDIOMA: "Idioma", VIAGEM: "Viagens", FORMACAO: "Formação"}
 OBRIGATORIO, DESEJAVEL = "obrigatorio", "desejavel"
 _RE_DESEJAVEL = re.compile(r"\b(preferred|preferably|preferable|nice to have|ideally|is a plus|"
-                           r"a plus|bonus|desirable|diferencial|diferenciais|desejave\w*|desejad\w*|"
+                           r"an? (?:(?:strong|big|huge|great|major|definite|added) )?plus|bonus|desirable|diferencial|diferenciais|desejave\w*|desejad\w*|"
                            r"preferencia\w*|seria otimo|sera um plus|deseable|valoraremos|"
                            r"se valorara)\b")
 
