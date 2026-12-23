@@ -63,7 +63,7 @@ class TestCadastro(unittest.TestCase):
     def test_lote_vem_depois_do_lote_inhire_com_chave_unica(self):
         chaves = [f.chave for f in agente_vagas.FONTES]
         inicio = 10 + len(NOVAS_CHAVES) + 1 + len(TENANTS)
-        self.assertEqual(chaves[inicio:], LOTE)
+        self.assertEqual(chaves[inicio:inicio + len(LOTE)], LOTE)
         self.assertEqual(len(set(chaves)), len(chaves))
 
     def test_urls_das_rotas_publicas_documentadas(self):

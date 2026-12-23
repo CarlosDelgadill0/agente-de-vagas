@@ -109,7 +109,10 @@ def comparar(vagas, relatorio, estado, agora):
             }
             continue
 
-        ids_atuais = {str(v["id"]) for v in vagas if v["empresa"] == empresa}
+        # Pela fonte: num agregador, cada vaga traz a sua empresa.
+        da_fonte = [v for v in vagas
+                    if (v["fonte"] == token if v.get("fonte") else v["empresa"] == empresa)]
+        ids_atuais = {str(v["id"]) for v in da_fonte}
 
         # Zero vagas válidas numa fonte que tinha vagas: não confiamos. Se gravássemos
         # essa lista vazia, na volta ao normal TODAS as vagas antigas pareceriam novas.
@@ -127,7 +130,7 @@ def comparar(vagas, relatorio, estado, agora):
         else:
             tipo, desde = COMPARADA, anterior.get("consultado_em")
             novos = ids_atuais - {str(i) for i in anterior["ids"]}
-            chaves_novas.update((empresa, i) for i in novos)
+            chaves_novas.update((v["empresa"], str(v["id"])) for v in da_fonte if str(v["id"]) in novos)
 
         fontes[token] = {"empresa": empresa, "consultado_em": agora, "ids": sorted(ids_atuais)}
         situacao[token] = {

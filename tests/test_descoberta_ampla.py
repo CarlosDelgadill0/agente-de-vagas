@@ -63,7 +63,8 @@ class TestCadastro(unittest.TestCase):
         dominios = {"greenhouse": "https://boards-api.greenhouse.io/v1/boards/",
                     "lever": "https://api.lever.co/v0/postings/",
                     "ashby": "https://api.ashbyhq.com/posting-api/job-board/",
-                    "smartrecruiters": "https://api.smartrecruiters.com/v1/companies/"}
+                    "smartrecruiters": "https://api.smartrecruiters.com/v1/companies/",
+                    "himalayas": "https://himalayas.app/jobs/api/search?country="}
         for f in agente_vagas.FONTES:
             if f.plataforma in ("inhire", "teamtailor"):  # test_inhire.py e test_lote_dezembro.py
                 continue

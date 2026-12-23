@@ -1,6 +1,6 @@
 # FONTES: mapa de empresas (etapa 8B)
 
-Pesquisa concluída em 2026-12-04; atualizado em 2026-12-16. **Mapa, não integração:** só as empresas marcadas como
+Pesquisa concluída em 2026-12-04; atualizado em 2026-12-23. **Mapa, não integração:** só as empresas marcadas como
 "no app" são consultadas pelo agente; as demais ficam aqui como referência. Links abertos e
 conferidos em 2026-12-04. Regras: só APIs públicas documentadas ou feeds autorizados; nada
 de login, credencial da empresa, contornar bloqueio, LinkedIn ou Glassdoor.
@@ -168,7 +168,7 @@ no Brasil; as da Decolar e da Swile hoje ficam na seção "Fora do Brasil".
 **Encontradas e não cadastradas**
 | Quadro | Motivo |
 |---|---|
-| Jobgether (Lever `jobgether`) | agregador que publica para empresas parceiras; contratante não fica claro |
+| Jobgether (Lever `jobgether`) | agregador que publica para empresas parceiras; contratante não fica claro. **Entrou em 2026-12-23**, só com vagas no Brasil e o aviso "contratante a confirmar" |
 | Um quadro de contratante vetada pela pessoa (nome omitido) | contratante vetada |
 | Axon, Stripe, Adyen, Coinbase, Binance, Datadog, Spotify, Ebury, Payoneer, Epic Games, MongoDB, Elastic e outras globais | quase todas as vagas de Produto fora do Brasil ou remotas sem país; muito ruído para pouca vaga no Brasil |
 | Valtech, Topsort, CharterUP, Launch Potato, Teachable, B Lab | sem vaga de Produto no Brasil ou quadro com poucas vagas fora do foco |
@@ -427,8 +427,9 @@ fora.
   [termos do site](https://remotive.com/terms-of-use) proíbem raspagem.
 - O [RemoteOK](https://www.remoteok.com/legal) exige link e crédito em cada uso.
 - O [Himalayas](https://himalayas.app/api) é aberto, com pedido de crédito e limite de volume.
+  **Entrou no app em 2026-12-23** (ver o fim deste arquivo).
 
-Nenhum deles entra no app. No máximo servem de pista lida na hora, confirmada no portal oficial
+Os outros não entram no app. No máximo servem de pista lida na hora, confirmada no portal oficial
 com `entrada_portal.py`, sem guardar o conteúdo do agregador.
 
 ## Lote de dezembro (2026-12-16)
@@ -489,6 +490,35 @@ mesmo título. As da InHire entram com força "a confirmar" (a lista não traz d
 **Coleta:** com ~120 fontes, a busca em sequência levava ~70 s; agora as fontes são
 consultadas em paralelo (8 por vez) e a coleta leva ~11 s.
 
-**Cobertura atual do app:** 120 empresas. São 33 no Greenhouse, 9 no Lever, 7 no Ashby, 4
+**Cobertura em 2026-12-16:** 120 empresas. São 33 no Greenhouse, 9 no Lever, 7 no Ashby, 4
 no SmartRecruiters, 66 na InHire e 2 no Teamtailor (a Swile está no Lever e no Teamtailor),
 mais as vagas adicionadas por link.
+
+## Remoto internacional (2026-12-23)
+
+Com a regra que só aceita vaga do exterior remota e aberta ao Brasil (SPEC decisão 74), o
+ruído dos quadros globais deixou de ser motivo para ficar de fora.
+
+| Fonte | Entraram | Vagas que passaram na 1ª busca |
+|---|---|---|
+| Greenhouse (16) | OKX, Wikimedia Foundation, Canonical, SumUp, Binance, Brex, Adyen, Ebury, Coinbase, Payoneer, Customer.io, GitLab, Caylent, Consensys, Braze, Valtech | OKX 2, Wikimedia 1 |
+| Ashby (12) | Kraken, Supabase, Hopper, ARQ, Decagon, Truelogic, TRM Labs, Resend, Addi, Simetrik, PostHog, LatamCent | Supabase 5, Kraken 3, Hopper 1, ARQ 1, Decagon 1, PostHog 1, LatamCent 1 |
+| Lever (3) | Metabase, Loadsmart, Superside | Metabase 1 |
+| Jobgether (Lever, `&location=Brazil`) | intermediária; contratante a confirmar | 4 |
+| Himalayas (API pública, `country=BR`) | agregador; cinco buscas por cargo | 73 |
+
+**Condições da Himalayas** ([termos](https://himalayas.app/terms#api)): uso pessoal permitido
+com crédito visível, candidatura pelo link deles, sem repassar as vagas e sem abrir as
+páginas de vaga de forma automática. Muitas dessas vagas são de empresas que usam a Gupy,
+que não tem acesso público para o app.
+
+**Avaliadas e fora:** Jobicy (só 2 vagas a mais que as fontes já cadastradas), CookUnity
+(Produto só nos EUA), OpenAI, Databricks, Datadog, MongoDB, Twilio, Stripe e Cloudflare (quase
+nada aberto ao Brasil) e Epic Games ("Multiple Locations", sem país).
+
+**Busca real:** 153 de 154 fontes responderam (a Hotmart segue com o quadro na UE), em 25 s.
+Das vagas de Produto lidas, 261 do exterior ficaram de fora por não aceitarem o Brasil.
+
+**Cobertura atual do app:** 151 empresas e 2 agregadores (Jobgether e Himalayas): 49 quadros no
+Greenhouse, 13 no Lever, 19 no Ashby, 4 no SmartRecruiters, 66 na InHire, 2 no Teamtailor e a
+Himalayas.

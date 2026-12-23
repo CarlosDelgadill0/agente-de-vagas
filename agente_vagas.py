@@ -25,7 +25,7 @@ import conectores
 import novidades
 import resumo
 from conectores import Fonte
-from regras import classificar_remoto, deduplicar, eh_vaga_de_produto
+from regras import classificar_remoto, deduplicar, eh_vaga_de_produto, normalizar
 
 # A "chave" é o nome da fonte na referência (estado_vagas.json). iFood e Wellhub
 # mantêm a chave antiga (o token) para a referência existente continuar valendo.
@@ -113,6 +113,27 @@ FONTES = [
         ("Vammo", "vammo"), ("Nibo", "nibo"), ("Involves", "involves"), ("Neogrid", "neogrid"),
         ("Venturus", "venturus"), ("dti digital", "dtidigital"), ("Objective", "objective"),
         ("South System", "southsystem")]],
+    # Remoto internacional (2026-12-23): empresas de fora que têm hoje vaga (de qualquer área)
+    # no Brasil, na América Latina ou "de qualquer lugar". Antes ficavam de fora porque a maior
+    # parte do Produto delas é no exterior; o critério "exterior_so_remoto" agora barra essa
+    # parte. Ver FONTES.md.
+    *[Fonte(nome, "greenhouse", slug, chave=f"greenhouse:{slug}") for nome, slug in [
+        ("OKX", "okx"), ("Wikimedia Foundation", "wikimedia"), ("Canonical", "canonical"), ("SumUp", "sumup"),
+        ("Binance", "binance"), ("Brex", "brex"), ("Adyen", "adyen"), ("Ebury", "ebury"),
+        ("Coinbase", "coinbase"), ("Payoneer", "payoneer"), ("Customer.io", "customerio"),
+        ("GitLab", "gitlab"), ("Caylent", "caylent"), ("Consensys", "consensys"),
+        ("Braze", "braze"), ("Valtech", "valtech")]],
+    *[Fonte(nome, "ashby", slug, chave=f"ashby:{slug}") for nome, slug in [
+        ("Kraken", "kraken.com"), ("Supabase", "supabase"), ("Hopper", "hopper"), ("ARQ", "arq"),
+        ("Decagon", "decagon"), ("Truelogic", "truelogic"), ("TRM Labs", "trm-labs"),
+        ("Resend", "resend"), ("Addi", "addi"), ("Simetrik", "simetrik"), ("PostHog", "posthog"),
+        ("LatamCent", "latamcent")]],
+    *[Fonte(nome, "lever", slug, chave=f"lever:{slug}") for nome, slug in [
+        ("Metabase", "metabase"), ("Loadsmart", "loadsmart"), ("Superside", "superside")]],
+    # Intermediária: publica para empresas parceiras (a tela avisa "contratante a confirmar").
+    # São ~3.700 vagas; "location" é filtro documentado da Lever.
+    Fonte("Jobgether", "lever", "jobgether", chave="lever:jobgether", filtro="&location=Brazil"),
+    Fonte("Himalayas", "himalayas", "BR", chave="himalayas:BR"),
 ]
 
 COLUNAS = ["nova", "empresa", "id_vaga", "cargo", "localidade", "remoto_explicito", "link",
@@ -159,7 +180,7 @@ def descrever_erro(exc):
     return f"{type(exc).__name__}: {exc}"
 
 
-CONSULTAS_EM_PARALELO = 8  # ~120 fontes: ~70 s em sequência, ~15 s assim
+CONSULTAS_EM_PARALELO = 12  # ~155 fontes
 
 
 def coletar(fontes, buscar=buscar_fonte):
@@ -181,6 +202,8 @@ def coletar(fontes, buscar=buscar_fonte):
     # relatório seguem a ordem das fontes, como antes.
     with ThreadPoolExecutor(max_workers=max(1, min(CONSULTAS_EM_PARALELO, len(fontes)))) as ex:
         respostas = list(ex.map(baixar, fontes))
+    diretas = {normalizar(f.empresa) for f in fontes
+               if not conectores.CONECTORES[f.plataforma].get("agregador")}
     vagas, relatorio = [], []
     for fonte, (dados, erro_busca) in zip(fontes, respostas):
         item = {"empresa": fonte.empresa, "token": fonte.chave, "plataforma": fonte.plataforma,
@@ -193,6 +216,9 @@ def coletar(fontes, buscar=buscar_fonte):
             item["erro"] = descrever_erro(exc)
             relatorio.append(item)
             continue
+        if conectores.CONECTORES[fonte.plataforma].get("agregador"):
+            # Empresa com quadro próprio na lista vem de lá, com o link oficial: aqui repetiria.
+            vagas_da_fonte = [v for v in vagas_da_fonte if normalizar(v["empresa"]) not in diretas]
         for v in vagas_da_fonte:
             v["fonte"] = fonte.chave  # fonte + ID identificam a vaga na fila da tela
         vagas.extend(vagas_da_fonte)
@@ -289,7 +315,8 @@ def imprimir_relatorio(relatorio, vagas_finais, duplicadas, caminho, situacao,
     out = out or sys.stderr
     print("\n=== Relatório por fonte ===", file=out)
     for r in relatorio:
-        da_fonte = [v for v in vagas_finais if v["empresa"] == r["empresa"]]
+        da_fonte = [v for v in vagas_finais if v.get("fonte", r["token"]) == r["token"]
+                    and ("fonte" in v or v["empresa"] == r["empresa"])]
         novas_produto = sum(1 for v in da_fonte if eh_nova(v, chaves_novas))
         s = situacao[r["token"]]
         if s["tipo"] == novidades.VAZIA_SUSPEITA:

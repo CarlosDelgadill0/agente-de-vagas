@@ -30,7 +30,8 @@ import re
 import urllib.error
 import urllib.request
 
-from conectores import descricao_lever, html_para_texto, itens_teamtailor, localidade_inhire
+from conectores import (descricao_lever, html_para_texto, itens_teamtailor, localidade_himalayas,
+                        localidade_inhire)
 
 ABERTA, ENCERRADA, NAO_LISTADA, NAO_VERIFICAVEL, FALHOU = (
     "aberta", "encerrada", "nao_listada", "nao_verificavel", "falhou")
@@ -55,6 +56,7 @@ _RE_LEVER = re.compile(r"^https://jobs\.(eu\.)?lever\.co/([\w.-]+)/([0-9a-f-]{36
 _RE_ASHBY = re.compile(r"^https://jobs\.ashbyhq\.com/([^/?#]+)/([0-9a-f-]{36})")
 _RE_SMART = re.compile(r"^https://(?:jobs|careers)\.smartrecruiters\.com/([\w-]+)/(\d+)")
 _RE_INHIRE = re.compile(r"^https://([\w-]+)\.inhire\.app/vagas/([0-9a-f-]{36})")
+_RE_HIMALAYAS = re.compile(r"^https://himalayas\.app/companies/([\w.-]+)/jobs/([\w.-]+)")
 _RE_TEAMTAILOR = re.compile(r"^https://([\w-]+)\.teamtailor\.com/(?:[a-z]{2}(?:-[A-Za-z]{2})?/)?jobs/(\d+)")
 
 
@@ -76,7 +78,8 @@ def identificar(link):
     portais sem rota pública; ("pagina", None) para os demais."""
     link = (link or "").strip()
     for nome, regex in (("greenhouse", _RE_GREENHOUSE), ("smartrecruiters", _RE_SMART),
-                        ("ashby", _RE_ASHBY), ("inhire", _RE_INHIRE), ("teamtailor", _RE_TEAMTAILOR)):
+                        ("ashby", _RE_ASHBY), ("inhire", _RE_INHIRE), ("teamtailor", _RE_TEAMTAILOR),
+                        ("himalayas", _RE_HIMALAYAS)):
         m = regex.match(link)
         if m:
             return nome, m.groups()
@@ -155,6 +158,16 @@ def confirmar(link, abrir_url=abrir):
                               local, desc.strip())
         return _por_status(status, texto, "SmartRecruiters") if status != 200 else \
             _resultado(FALHOU, "SmartRecruiters: formato inesperado")
+    if plataforma == "himalayas":
+        # A documentação pede este endereço para saber se a vaga segue aberta (404 = saiu).
+        status, texto = abrir_url("https://himalayas.app/jobs/api/companies/{}/jobs/{}".format(*partes))
+        job = (_json(texto) or {}).get("job") if status == 200 else None
+        if isinstance(job, dict) and job.get("title"):
+            return _resultado(ABERTA, "Himalayas (API pública)", job["title"].strip(),
+                              localidade_himalayas(job.get("locationRestrictions")),
+                              html_para_texto(job.get("description")))
+        return _por_status(status, texto, "Himalayas") if status != 200 else \
+            _resultado(FALHOU, "Himalayas: formato inesperado")
     if plataforma in ("ashby", "inhire"):
         if plataforma == "ashby":
             quadro, id_vaga = partes

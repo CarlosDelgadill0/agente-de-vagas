@@ -5,8 +5,10 @@ Nada aqui acessa a rede; tudo é testável com exemplos locais (ver tests/).
 
 import re
 import unicodedata
+from functools import lru_cache
 
 
+@lru_cache(maxsize=100_000)  # a avaliação consulta as mesmas frases uma vez por termo
 def normalizar(texto):
     """Minúsculas, sem acentos e com espaços simples: 'Gerente Sênior' -> 'gerente senior'."""
     texto = unicodedata.normalize("NFKD", texto or "")

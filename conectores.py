@@ -24,28 +24,35 @@ APIs oficiais, públicas e só de leitura (sem credenciais):
   Teamtailor: GET https://{empresa}.teamtailor.com/jobs.rss  (feed RSS da página de vagas)
               https://support.teamtailor.com/en/articles/11171756-rss-feed-how-to-guide
               (feed público documentado, sem autenticação; traz descrição, local e modalidade)
+  Himalayas:  GET https://himalayas.app/jobs/api/search?country=BR&q={cargo}  (agregador)
+              https://himalayas.app/docs/remote-jobs-api
+              (sem chave; uso pessoal permitido com crédito e com o link deles)
 
 Empresa nova numa plataforma que já tem conector = só uma linha em agente_vagas.FONTES.
 """
 
 import html
 import re
+import time
 import unicodedata
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from html.parser import HTMLParser
+from urllib.parse import quote
 
 
 @dataclass(frozen=True)
 class Fonte:
     empresa: str     # nome exibido no CSV e no relatório
-    plataforma: str  # "greenhouse", "lever", "ashby", "smartrecruiters", "inhire" ou "teamtailor"
+    plataforma: str  # "greenhouse", "lever", "ashby", "smartrecruiters", "inhire", "teamtailor"
+                     # ou "himalayas" (agregador: cada vaga traz a própria empresa)
     slug: str        # identificador da empresa na plataforma
     chave: str       # chave da fonte na referência (estado_vagas.json) e no relatório
+    filtro: str = "" # parâmetro extra documentado pela plataforma, ex.: "&location=Brazil" (Lever)
 
     @property
     def url(self):
-        return CONECTORES[self.plataforma]["url"].format(slug=self.slug)
+        return CONECTORES[self.plataforma]["url"].format(slug=self.slug) + self.filtro
 
 
 def ler(fonte, dados):
@@ -374,6 +381,68 @@ def ler_teamtailor(dados, empresa):
     return vagas, len(itens), incompletas
 
 
+# --- Himalayas (agregador de vagas remotas) -----------------------------------
+# API pública documentada (https://himalayas.app/docs/remote-jobs-api), sem chave. Condições
+# de uso (https://himalayas.app/terms#api): o link de candidatura é sempre o applicationLink
+# deles, a tela dá crédito visível, as vagas não são repassadas e as expiradas saem.
+# country=BR: só vagas remotas abertas a quem mora no Brasil (inclui as do mundo todo).
+HIMALAYAS_BUSCAS = ("product manager", "product owner", "head of product", "gerente de produto",
+                    "head de produto")
+HIMALAYAS_MAX_PAGINAS = 15  # 20 vagas por página, das mais recentes para as mais antigas
+
+
+def buscar_himalayas(fonte, buscar_json):
+    """Junta as buscas por cargo, sem repetir vaga. Uma página que falha derruba a fonte."""
+    vagas = {}
+    for termo in HIMALAYAS_BUSCAS:
+        for pagina in range(1, HIMALAYAS_MAX_PAGINAS + 1):
+            dados = buscar_json(f"{fonte.url}&q={quote(termo)}&sort=recent&page={pagina}")
+            jobs = dados.get("jobs") if isinstance(dados, dict) else None
+            if not isinstance(jobs, list):
+                raise ValueError("resposta sem a lista 'jobs' da Himalayas (formato inesperado)")
+            for j in jobs:
+                if isinstance(j, dict):
+                    vagas.setdefault(j.get("guid"), j)
+            if not jobs:  # a documentação pede parar só na página vazia
+                break
+    return {"jobs": list(vagas.values())}
+
+
+def localidade_himalayas(paises):
+    """Países aceitos -> texto curto. Lista vazia = qualquer país."""
+    paises = [p for p in (paises or []) if isinstance(p, str)]
+    if not paises:
+        return "Remoto, global"
+    if "Brazil" in paises:
+        outros = len(paises) - 1
+        return "Brasil" + (f" e mais {outros} {'país' if outros == 1 else 'países'}" if outros else "")
+    return "; ".join(paises[:6])
+
+
+def ler_himalayas(dados, empresa, agora=None):
+    jobs = dados.get("jobs") if isinstance(dados, dict) else None
+    if not isinstance(jobs, list):
+        raise ValueError("resposta sem a lista 'jobs' da Himalayas (formato inesperado)")
+    agora = time.time() if agora is None else agora
+    vagas, incompletas = [], 0
+    for j in jobs:
+        m = re.match(r"^https://himalayas\.app/companies/([\w.-]+)/jobs/([\w.-]+)", _texto(j.get("guid")))
+        titulo, contratante = _texto(j.get("title")), _texto(j.get("companyName"))
+        link = _texto(j.get("applicationLink"))
+        if not m or not titulo or not contratante or not link.startswith("https://himalayas.app/"):
+            incompletas += 1
+            continue
+        expira = j.get("expiryDate")
+        if isinstance(expira, (int, float)) and expira < agora:
+            continue
+        if j.get("seniority") == ["Entry-level"]:  # estágio e júnior
+            continue
+        vagas.append({"empresa": contratante, "id": f"{m.group(1)}/{m.group(2)}", "cargo": titulo,
+                      "localidade": localidade_himalayas(j.get("locationRestrictions")), "link": link,
+                      "modalidade": "remoto", "descricao": html_para_texto(j.get("description"))})
+    return vagas, len(jobs), incompletas
+
+
 CONECTORES = {
     # content=true: a mesma consulta já traz a descrição de cada vaga (sem chamadas extras).
     "greenhouse": {"url": "https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true",
@@ -391,4 +460,7 @@ CONECTORES = {
     # Feed RSS (XML, não JSON): "texto" faz a busca devolver o texto da resposta.
     "teamtailor": {"url": "https://{slug}.teamtailor.com/jobs.rss",
                    "ler": ler_teamtailor, "texto": True},
+    # "agregador": as vagas são de várias empresas; ver agente_vagas.coletar.
+    "himalayas": {"url": "https://himalayas.app/jobs/api/search?country={slug}",
+                  "ler": ler_himalayas, "buscar": buscar_himalayas, "agregador": True},
 }
