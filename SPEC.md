@@ -604,6 +604,25 @@ Lever e Ashby).
     - Vaga afirmativa, equivalente a uma já aplicada ou que sumiu da busca fica numa lista à
       parte, para a pessoa decidir.
     - `--marcar CHAVE STATUS` grava um status já decidido, com as mesmas regras da tela.
+77. **Agregador 4dayweek e expansão de fontes** (2026-12-26). Detalhes em FONTES.md.
+    - Conector `4dayweek`: API pública sem chave, com `country=Brazil&category=product`. Condições
+      de uso: crédito visível ("Ver vaga no 4dayweek") e link da vaga lá; o app só usa a API.
+    - A modalidade é a do local no Brasil, quando a vaga tem um. Vaga remota sem local só é
+      "Remoto, global" se a empresa declara contratar no mundo todo; senão, fica a confirmar.
+    - Na conferência por link, 404 vira "não está mais na lista deles", não "encerrada": a
+      documentação não diz que 404 significa vaga fechada na empresa.
+    - Entre agregadores, a mesma vaga (empresa e cargo) entra uma vez, pelo primeiro da lista.
+      `OUTROS_NOMES` cobre a empresa que o agregador chama por outro nome (Experian).
+    - Quando a empresa entra na lista com quadro próprio, a vaga que chegava por agregador muda de
+      ID. O cartão passa para a fonte oficial e mantém status, observação e datas, só se for a
+      única com a mesma empresa, o mesmo cargo e a mesma modalidade. Na dúvida, ficam dois.
+    - Página da InHire marcada como interna não é cadastrada.
+    - Teamtailor: sem `per_page` o feed traz só as 100 primeiras vagas. O conector e a conferência
+      por link pedem 200 por página e seguem com `offset` (documentados) até o fim do quadro.
+    - Fonte que falha por erro do servidor (5xx) ou demora tem uma segunda tentativa. Bloqueio
+      (403, 429) e quadro inexistente (404) não são repetidos.
+    - A Hotmart saiu do Greenhouse da Europa (portal e API respondem 404) e publica na InHire: a
+      fonte dela foi trocada.
 
 ## Próximos passos possíveis
 

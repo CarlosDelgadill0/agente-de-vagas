@@ -2,31 +2,37 @@
 
 > **English:** [README.en.md](README.en.md)
 
-Lê as vagas públicas de 151 empresas e de 2 agregadores e gera um CSV com as vagas de Produto. A lista
+Lê as vagas públicas de 383 empresas e de 3 agregadores e gera um CSV com as vagas de Produto. A lista
 completa, com links, está em [FONTES.md](FONTES.md) ("No app"). As plataformas:
 
 - [API de leitura do Greenhouse Job Board](https://docs.greenhouse.io/job-board): iFood,
   Wellhub, VTEX, QuintoAndar, EBANX, Jusbrasil, Clara, BTG Pactual, C6 Bank, XP, Getnet, OpenFX,
-  Exame, Alpaca, OKX, Wikimedia, Canonical, Binance, GitLab e outras;
+  Exame, Alpaca, OKX, Wikimedia, Canonical, Binance, GitLab, Intercom, Axon e outras;
 - [API pública de postings do Lever](https://github.com/lever/postings-api#get-a-list-of-job-postings):
   CI&T, Jeeves, Flash, Swile, Neon, Decolar, Banco BV, Oowlish, Remedy Product Studio,
-  Metabase, Loadsmart, Superside e Jobgether (agregador, só vagas no Brasil);
+  Metabase, Loadsmart, Superside, DEUNA, Toptal e outras, e Jobgether (agregador, só vagas no
+  Brasil);
 - [API pública de publicação de vagas do Ashby](https://developers.ashbyhq.com/docs/public-job-posting-api):
-  Nubank, Airwallex, Belvo, Enter, PPRO, Oscilar, Avra, Kraken, Supabase, Hopper, PostHog e outras;
+  Nubank, Airwallex, Belvo, Enter, PPRO, Oscilar, Avra, Kraken, Supabase, Hopper, PostHog, Mural Pay,
+  Sensor Tower, ClickHouse e outras;
 - [Posting API do SmartRecruiters](https://developers.smartrecruiters.com/docs/posting-api):
   Serasa Experian, Itaú Unibanco, Bosch e Wise (só vagas no Brasil; sem descrição, então
   a força fica "a confirmar");
 - [Rota pública da página de divulgação da InHire](https://docs.inhire.com.br/guides/guias/pagina-de-divulgacao/listar/)
   (sem autenticação; o tenant vai no cabeçalho `X-Tenant`): Alelo, Nuvemshop, Loggi, Olist,
   Webmotors, Neoway, Sympla, Conta Azul, Daki, Dock, Livelo, Cielo, Mottu, BRQ, Jeitto,
-  Sicredi, B3, Alice, Frete.com e outras 47. Sem descrição na lista, então a força fica
-  "a confirmar". "BR" no fim do local vira "Brasil"; remoto só quando a vaga declara.
+  Sicredi, B3, Alice, Frete.com, Solfácil, Reclame AQUI, Mercado Bitcoin e outras 189. Sem
+  descrição na lista, então a força fica "a confirmar". "BR" no fim do local vira "Brasil"; remoto só quando a vaga declara.
 - [Feed RSS da página de vagas do Teamtailor](https://support.teamtailor.com/en/articles/11171756-rss-feed-how-to-guide)
-  (público, sem autenticação): Loft e Swile. Traz descrição, local e modalidade. A Swile
+  (público, sem autenticação): Loft, Swile, Leroy Merlin, Keyrus, Sinch e outras 7. Traz
+  descrição, local e modalidade. A Swile
   publica no Lever e no Teamtailor; a mesma vaga nos dois aparece com o aviso de equivalente.
 - [API pública da Himalayas](https://himalayas.app/docs/remote-jobs-api) (agregador de vagas
   remotas, sem chave): só as abertas a quem mora no Brasil. O link leva à Himalayas, como
   pedem os termos deles.
+- [API pública do 4dayweek](https://4dayweek.io/developers) (agregador de vagas com jornada
+  flexível ou remotas, sem chave): só as de Produto que aceitam o Brasil. Crédito a
+  [4dayweek.io](https://4dayweek.io), com o link da vaga lá.
 
 As fontes são consultadas em paralelo (12 de cada vez); o relatório segue a ordem da lista.
 

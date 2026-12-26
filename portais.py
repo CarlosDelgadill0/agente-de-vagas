@@ -30,8 +30,8 @@ import re
 import urllib.error
 import urllib.request
 
-from conectores import (descricao_lever, html_para_texto, itens_teamtailor, localidade_himalayas,
-                        localidade_inhire)
+from conectores import (descricao_lever, html_para_texto, local_4dayweek, localidade_himalayas,
+                        localidade_inhire, markdown_para_texto, paginas_teamtailor)
 
 ABERTA, ENCERRADA, NAO_LISTADA, NAO_VERIFICAVEL, FALHOU = (
     "aberta", "encerrada", "nao_listada", "nao_verificavel", "falhou")
@@ -57,6 +57,7 @@ _RE_ASHBY = re.compile(r"^https://jobs\.ashbyhq\.com/([^/?#]+)/([0-9a-f-]{36})")
 _RE_SMART = re.compile(r"^https://(?:jobs|careers)\.smartrecruiters\.com/([\w-]+)/(\d+)")
 _RE_INHIRE = re.compile(r"^https://([\w-]+)\.inhire\.app/vagas/([0-9a-f-]{36})")
 _RE_HIMALAYAS = re.compile(r"^https://himalayas\.app/companies/([\w.-]+)/jobs/([\w.-]+)")
+_RE_4DAYWEEK = re.compile(r"^https://4dayweek\.io/job/([\w-]+)")
 _RE_TEAMTAILOR = re.compile(r"^https://([\w-]+)\.teamtailor\.com/(?:[a-z]{2}(?:-[A-Za-z]{2})?/)?jobs/(\d+)")
 
 
@@ -79,7 +80,7 @@ def identificar(link):
     link = (link or "").strip()
     for nome, regex in (("greenhouse", _RE_GREENHOUSE), ("smartrecruiters", _RE_SMART),
                         ("ashby", _RE_ASHBY), ("inhire", _RE_INHIRE), ("teamtailor", _RE_TEAMTAILOR),
-                        ("himalayas", _RE_HIMALAYAS)):
+                        ("himalayas", _RE_HIMALAYAS), ("4dayweek", _RE_4DAYWEEK)):
         m = regex.match(link)
         if m:
             return nome, m.groups()
@@ -168,6 +169,16 @@ def confirmar(link, abrir_url=abrir):
                               html_para_texto(job.get("description")))
         return _por_status(status, texto, "Himalayas") if status != 200 else \
             _resultado(FALHOU, "Himalayas: formato inesperado")
+    if plataforma == "4dayweek":
+        status, texto = abrir_url(f"https://4dayweek.io/api/v2/jobs/{partes[0]}")
+        job = _json(texto) if status == 200 else None
+        if isinstance(job, dict) and isinstance(job.get("title"), str) and job["title"].strip():
+            return _resultado(ABERTA, "4dayweek (API pública)", job["title"].strip(), local_4dayweek(job)[0],
+                              markdown_para_texto(job.get("description")))
+        if status in (404, 410):  # a documentação não diz que 404 é vaga encerrada na empresa
+            return _resultado(NAO_LISTADA, "4dayweek: a vaga não está mais na lista deles")
+        return _por_status(status, texto, "4dayweek") if status != 200 else \
+            _resultado(FALHOU, "4dayweek: formato inesperado")
     if plataforma in ("ashby", "inhire"):
         if plataforma == "ashby":
             quadro, id_vaga = partes
@@ -195,14 +206,23 @@ def confirmar(link, abrir_url=abrir):
                           _local_da_lista(plataforma, job), desc or "")
     if plataforma == "teamtailor":
         empresa, id_vaga = partes
-        status, texto = abrir_url(f"https://{empresa}.teamtailor.com/jobs.rss")
-        if status != 200:
-            return _por_status(status, texto, "Teamtailor")
+        respostas = []
+
+        def abrir_pagina(url):
+            respostas.append(abrir_url(url))
+            status, texto = respostas[-1]
+            return texto if status == 200 else ""  # vazio: a leitura recusa e cai no except
+
         try:
-            itens = itens_teamtailor(texto)
+            item = next((i for itens in paginas_teamtailor(empresa, abrir_pagina)
+                         for i in itens if i["id"] == id_vaga), None)
         except ValueError:
-            return _resultado(FALHOU, "Teamtailor: formato inesperado")
-        item = next((i for i in itens if i["id"] == id_vaga), None)
+            status, texto = respostas[-1]
+            if status == 200:
+                return _resultado(FALHOU, "Teamtailor: formato inesperado")
+            if len(respostas) > 1:  # o quadro existe; só não deu para ler até o fim
+                return _resultado(FALHOU, "Teamtailor: não foi possível ler todas as páginas do quadro")
+            return _por_status(status, texto, "Teamtailor")
         if item is None:
             return _resultado(NAO_LISTADA, "Teamtailor: a vaga não está no feed público do quadro")
         return _resultado(ABERTA, "Teamtailor (feed RSS público)", item["titulo"], "; ".join(item["locais"]),

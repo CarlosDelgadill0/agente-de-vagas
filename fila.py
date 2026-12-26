@@ -22,6 +22,8 @@ rede nem muda ranking, vetos ou detecção de novas: só junta o resultado do mo
   O link nunca é aberto nem lido. Fonte "manual"; a busca não a marca como ausente. Se uma
   coleta trouxer o mesmo link normalizado, vira um cartão só, com status, motivo e
   observação preservados. Links diferentes nunca são tratados como a mesma vaga.
+- Vaga que vinha de um agregador e passa a vir do quadro da própria empresa: também um cartão
+  só, com a marcação preservada. Exige mesma empresa, mesmo cargo e modalidade, sem dúvida.
 - Disponibilidade (verificar_links.py), separada do status: "Aberta", "Encerrada" ou
   "A confirmar", com motivo e data, em "disponibilidade". Só a API oficial da plataforma
   encerra (404/410 ou vaga inativa); link quebrado de outro site, erro ou bloqueio ficam
@@ -37,11 +39,13 @@ import os
 import re
 
 import aderencia
+import conectores
 import equivalencia
 import localizacao
 import novidades
 import requisitos
 from aderencia import SIM
+from regras import normalizar
 from resumo import _curto, _pendencia_curta
 
 A_REVISAR, EM_ESPERA, APLICADO, DESCARTADO = "A revisar", "Em espera", "Aplicado", "Descartado"
@@ -148,6 +152,37 @@ def sem_marcacao(fila, k):
             and not any((o.get("aguardando") or {}).get("vaga") == k for o in fila["vagas"].values()))
 
 
+def _de_agregador(fonte):
+    conector = conectores.CONECTORES.get((fonte or "").split(":")[0])
+    return bool(conector and conector.get("agregador"))
+
+
+def _mesma_vaga_no_quadro_oficial(vagas, finais):
+    """{chave da vaga no quadro da empresa: chave dela na fila, vinda de um agregador}.
+
+    Quando a empresa entra na lista com quadro próprio, a vaga que chegava por agregador passa
+    a vir de lá com outro ID. Só vale quando não há dúvida: mesma empresa e mesmo cargo, uma
+    única de cada lado, e modalidade igual (ou não declarada no quadro).
+    """
+    def par(v):
+        return normalizar(v["empresa"]), normalizar(v["cargo"])
+
+    antigas, diretas = {}, {}
+    for k, e in vagas.items():
+        if _de_agregador(e.get("fonte")):
+            antigas.setdefault(par(e), []).append(k)
+    for v in finais:
+        if not _de_agregador(v["fonte"]):
+            diretas.setdefault(par(v), []).append(v)
+    mapa = {}
+    for p, ks in antigas.items():
+        modalidade = vagas[ks[0]].get("modalidade") or ""
+        iguais = [v for v in diretas.get(p, []) if (v.get("modalidade") or modalidade) == modalidade]
+        if len(ks) == 1 and len(iguais) == 1 and chave(iguais[0]["fonte"], iguais[0]["id"]) not in vagas:
+            mapa[chave(iguais[0]["fonte"], iguais[0]["id"])] = ks[0]
+    return mapa
+
+
 def juntar(fila, finais, avaliacoes, chaves_novas, relatorio, situacao, agora):
     """Devolve uma NOVA fila: dados atualizados pela busca, marcações preservadas."""
     fila = json.loads(json.dumps(fila or vazia()))  # cópia: a original não muda
@@ -158,17 +193,19 @@ def juntar(fila, finais, avaliacoes, chaves_novas, relatorio, situacao, agora):
             manuais.setdefault(normalizar_link(e.get("link")), k)
     respondeu = {r["token"] for r in relatorio
                  if r["ok"] and situacao[r["token"]]["tipo"] != novidades.VAZIA_SUSPEITA}
+    do_agregador = _mesma_vaga_no_quadro_oficial(vagas, finais)
     vistas, novas_na_fila, vetadas, fora_do_brasil, sairam = set(), 0, 0, 0, 0
     for v, a in zip(finais, avaliacoes):
         k = chave(v["fonte"], v["id"])
-        mesmo_link = manuais.pop(normalizar_link(v.get("link")), None)
-        if mesmo_link is not None and k not in vagas:
-            # A coleta achou a vaga que a pessoa adicionou por link: um cartão só, que passa
-            # a ser da fonte e mantém status, motivo, observação e data da marcação.
-            vagas[k] = vagas.pop(mesmo_link)
+        mesma = manuais.pop(normalizar_link(v.get("link")), None) or do_agregador.get(k)
+        if mesma is not None and k not in vagas:
+            # A coleta achou, no quadro da empresa, a vaga que a pessoa adicionou por link ou
+            # que vinha de um agregador: um cartão só, que passa a ser da fonte e mantém
+            # status, motivo, observação e data da marcação.
+            vagas[k] = vagas.pop(mesma)
             vagas[k].update(fonte=v["fonte"], id=str(v["id"]), link=v["link"])
-            for e in vagas.values():  # "Em espera" que aguardava a vaga manual segue apontando
-                if (e.get("aguardando") or {}).get("vaga") == mesmo_link:
+            for e in vagas.values():  # "Em espera" que aguardava a vaga antiga segue apontando
+                if (e.get("aguardando") or {}).get("vaga") == mesma:
                     e["aguardando"] = {"vaga": k}
         vistas.add(k)
         if a["vale"] != SIM:

@@ -68,8 +68,8 @@ class TestCadastro(unittest.TestCase):
 
     def test_urls_das_rotas_publicas_documentadas(self):
         por_chave = {f.chave: f for f in agente_vagas.FONTES}
-        self.assertEqual(por_chave["teamtailor:loft"].url, "https://loft.teamtailor.com/jobs.rss")
-        self.assertEqual(TT.url, "https://empresa-tt.teamtailor.com/jobs.rss")
+        self.assertEqual(por_chave["teamtailor:loft"].url, "https://loft.teamtailor.com/jobs.rss?per_page=200")
+        self.assertEqual(TT.url, "https://empresa-tt.teamtailor.com/jobs.rss?per_page=200")
         self.assertEqual(por_chave["ashby:enter-ai"].url, "https://api.ashbyhq.com/posting-api/job-board/enter-ai")
         self.assertEqual(por_chave["lever:bv"].url, "https://api.lever.co/v0/postings/bv?mode=json")
         self.assertEqual(por_chave["greenhouse:openfx"].url,
@@ -133,11 +133,24 @@ class TestLerTeamtailor(unittest.TestCase):
 
 class TestBusca(unittest.TestCase):
     def test_teamtailor_busca_texto_e_nao_json(self):
-        with mock.patch.object(agente_vagas, "buscar_texto", return_value=feed()) as texto, \
+        with mock.patch.object(agente_vagas, "buscar_texto",
+                               return_value=feed(item(101), item(102, titulo=""))) as texto, \
                 mock.patch.object(agente_vagas, "buscar_json") as js:
-            self.assertEqual(agente_vagas.buscar_fonte(TT), feed())
-        texto.assert_called_once_with("https://empresa-tt.teamtailor.com/jobs.rss")
+            dados = agente_vagas.buscar_fonte(TT)
+        self.assertEqual(conectores.ler(TT, dados), conectores.ler(TT, feed(item(101), item(102, titulo=""))))
+        texto.assert_called_once_with(TT.url)
         js.assert_not_called()
+
+    def test_quadro_com_mais_de_uma_pagina_vem_inteiro_e_sem_repetir(self):
+        paginas = {TT.url: feed(*(item(n) for n in range(1, 201))),
+                   TT.url + "&offset=200": feed(*(item(n) for n in range(200, 231)))}  # a 200 repete
+        vagas, total, inc = conectores.ler(TT, conectores.buscar_teamtailor(TT, paginas.__getitem__))
+        self.assertEqual(([v["id"] for v in vagas], total, inc), ([str(n) for n in range(1, 231)], 230, 0))
+
+    def test_pagina_que_falha_derruba_a_fonte(self):
+        paginas = {TT.url: feed(*(item(n) for n in range(1, 201))), TT.url + "&offset=200": "<html/>"}
+        with self.assertRaises(ValueError):
+            conectores.buscar_teamtailor(TT, paginas.__getitem__)
 
     def test_coleta_em_paralelo_mantem_a_ordem_e_isola_falhas(self):
         fontes = [conectores.Fonte(f"E{i}", "greenhouse", f"e{i}", chave=f"e{i}") for i in range(12)]
@@ -162,7 +175,7 @@ class TestBusca(unittest.TestCase):
 
 
 class TestConfirmarLink(unittest.TestCase):
-    RSS = "https://empresa-tt.teamtailor.com/jobs.rss"
+    RSS = "https://empresa-tt.teamtailor.com/jobs.rss?per_page=200"
 
     def test_identifica_links_do_teamtailor(self):
         for link, esperado in [("https://empresa-tt.teamtailor.com/jobs/101-vaga", ("empresa-tt", "101")),
@@ -185,6 +198,16 @@ class TestConfirmarLink(unittest.TestCase):
         r = portais.confirmar("https://empresa-tt.teamtailor.com/jobs/101-vaga", abrir)
         self.assertEqual(r["estado"], portais.NAO_LISTADA)
         self.assertEqual(portais.disponibilidade(r["estado"]), portais.DISP_A_CONFIRMAR)
+
+    def test_procura_nas_outras_paginas_do_quadro(self):
+        cheia, link = feed(*(item(n) for n in range(1, 201))), "https://empresa-tt.teamtailor.com/jobs/{}-vaga"
+        seguinte = self.RSS + "&offset=200"
+        abrir = FakeAbrir({self.RSS: (200, cheia), seguinte: (200, feed(item(777)))})
+        self.assertEqual(portais.confirmar(link.format(777), abrir)["estado"], portais.ABERTA)
+        self.assertEqual(portais.confirmar(link.format(778), abrir)["estado"], portais.NAO_LISTADA)
+        for resposta in ((404, ""), (500, ""), (None, "timeout")):  # o quadro existe: nunca "encerrada"
+            r = portais.confirmar(link.format(777), FakeAbrir({self.RSS: (200, cheia), seguinte: resposta}))
+            self.assertEqual(r["estado"], portais.FALHOU)
 
     def test_quadro_404_falha_e_formato_estranho(self):
         link = "https://empresa-tt.teamtailor.com/jobs/101-vaga"

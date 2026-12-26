@@ -1,6 +1,6 @@
 # Job Search Agent (prototype)
 
-A local tool that finds Product Management openings at 151 companies, scores how well
+A local tool that finds Product Management openings at 383 companies, scores how well
 each one fits a candidate profile, and keeps them in a simple review queue in the browser.
 It's a personal project, built with Claude Code as a pair programmer.
 
@@ -22,11 +22,13 @@ It's a personal project, built with Claude Code as a pair programmer.
      (paginated, Brazil only): Serasa Experian, Itaú Unibanco, Bosch, Wise
    - [InHire public career page route](https://docs.inhire.com.br/guides/guias/pagina-de-divulgacao/listar/)
      (no authentication; tenant in the `X-Tenant` header): Alelo, Nuvemshop, Loggi, Olist,
-     Webmotors, Conta Azul, Sympla, Mottu, BRQ, Jeitto and 56 other Brazilian companies
+     Webmotors, Conta Azul, Sympla, Mottu, BRQ, Jeitto and 201 other Brazilian companies
    - [Teamtailor careers-page RSS feed](https://support.teamtailor.com/en/articles/11171756-rss-feed-how-to-guide)
-     (public, no authentication): Loft, Swile
+     (public, no authentication): Loft, Swile, Leroy Merlin, Keyrus, Sinch and 7 others
    - [Himalayas public API](https://himalayas.app/docs/remote-jobs-api) (remote-job
      aggregator, no key): only jobs open to people living in Brazil, linked back to Himalayas
+   - [4dayweek public API](https://4dayweek.io/developers) (aggregator of flexible-schedule and
+     remote jobs, no key): Product jobs open to Brazil, credited and linked back to 4dayweek.io
 
    Sources are fetched in parallel (12 at a time); the report keeps the list order.
 2. **Filters** Product roles (PM, PO, GPM, Head of Product…) and removes duplicates.

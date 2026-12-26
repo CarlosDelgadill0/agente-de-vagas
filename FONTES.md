@@ -1,6 +1,6 @@
 # FONTES: mapa de empresas (etapa 8B)
 
-Pesquisa concluída em 2026-12-04; atualizado em 2026-12-23. **Mapa, não integração:** só as empresas marcadas como
+Pesquisa concluída em 2026-12-04; atualizado em 2026-12-26. **Mapa, não integração:** só as empresas marcadas como
 "no app" são consultadas pelo agente; as demais ficam aqui como referência. Links abertos e
 conferidos em 2026-12-04. Regras: só APIs públicas documentadas ou feeds autorizados; nada
 de login, credencial da empresa, contornar bloqueio, LinkedIn ou Glassdoor.
@@ -27,7 +27,7 @@ de login, credencial da empresa, contornar bloqueio, LinkedIn ou Glassdoor.
 | Inter | https://boards.greenhouse.io/inter | Greenhouse | API pública do Job Board (descoberta ampla) |
 | Stone | https://job-boards.greenhouse.io/stone | Greenhouse | API pública do Job Board (descoberta ampla) |
 | Banco PAN | https://job-boards.greenhouse.io/bancopan | Greenhouse | API pública do Job Board (descoberta ampla) |
-| Hotmart | https://job-boards.eu.greenhouse.io/hotmartcareersbr | Greenhouse | API pública do Job Board (descoberta ampla) |
+| Hotmart | https://hotmart.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (mudou do Greenhouse; trocada em 26/12) |
 | Wildlife Studios | https://job-boards.greenhouse.io/wildlifestudios | Greenhouse | API pública do Job Board (descoberta ampla) |
 | Blip | https://job-boards.greenhouse.io/blip-global | Greenhouse | API pública do Job Board (descoberta ampla) |
 | RD Station | https://job-boards.greenhouse.io/rdstation | Greenhouse | API pública do Job Board (descoberta ampla) |
@@ -130,6 +130,241 @@ de login, credencial da empresa, contornar bloqueio, LinkedIn ou Glassdoor.
 | dti digital | https://dtidigital.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
 | Objective | https://objective.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
 | South System | https://southsystem.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote de dezembro) |
+| 180 Seguros | https://180seguros.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Barte | https://barte.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Betha Sistemas | https://betha.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Cappta | https://cappta.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Cubos Tecnologia | https://cubos.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| DB1 Group | https://db1.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Direcional Engenharia | https://direcionalengenharia.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Eclipseworks | https://eclipseworks.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| FacilitaPay | https://facilitapay.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Familhão | https://familhao.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Gogroup | https://gogroup.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Growdev | https://growdev.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Grupo Comolatti | https://grupocomolatti.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Banco Daycoval | https://grupodaycoval.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Grupo Protege | https://grupoprotege.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| SRM | https://gruposrm.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| GX2 Tecnologia | https://gx2.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| hunterstack.io | https://hunterstackio.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| ICON Solutions | https://iconit.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| MATH | https://mathgroup.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Media Hero | https://mediahero.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| MJV Innovation | https://mjv.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Plusoft | https://plusoft.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Premiersoft | https://premiersoft.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Projectiva | https://projectivaholding.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| QuickSoft | https://quicksoft.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Reclame AQUI | https://reclameaqui.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Rock Encantech | https://rockencantech.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Segura | https://segura.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Solfácil | https://solfacil.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Tinnova | https://tinnova.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| TownSq | https://townsq.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Trampay | https://trampay.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| ValeCard | https://valecard.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Vertigo Tecnologia | https://vertigo.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| wehandle | https://wehandle.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Zappts | https://zappts.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Aarin | https://aarin.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Alloyal | https://alloyal.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| allu | https://allugator.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Alura e FIAP | https://alun.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Autopass | https://autopass.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Auvo | https://auvotecnologia.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Banco Pine | https://bancopine.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Bankme | https://bankme.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Bemobi | https://bemobi.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| benup | https://benup.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Bipa | https://bipa.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Brick | https://brick.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| CAF | https://caf.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| CAF | https://certta.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Car Big Data | https://carbigdata.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| CashMe | https://cashme.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| ClickBus | https://clickbus.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Cobli | https://cobli.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Conta Simples | https://contasimples.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Contabilizei | https://contabilizei.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| CrediPronto | https://credipronto.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Crown | https://crown.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| CSU Digital | https://csu.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| DealerSpace | https://dealerspace.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| DM | https://vocedm.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Educbank | https://educbank.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| EQI | https://eqi.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| EXA | https://exa.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Extractta | https://extractta.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Farmtech | https://farmtech.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| FindUP | https://findup.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Fretadão | https://fretadao.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Gabriel | https://gabriel.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| GCB | https://grupogcb.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Genyo | https://genyo.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Grupo Boticário | https://grupoboticario.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| i4pro | https://i4pro.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Icatu Seguros | https://icatu.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| idwall | https://idwall.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Infleet | https://infleet.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Insider Store | https://insiderstore.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Justos | https://justos.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Kamino | https://kamino.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Kanastra | https://kanastra.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Kobe Apps | https://kobe.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Labi Saúde | https://labisaude.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Lastlink | https://lastlink.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Lemon Energia | https://lemonenergia.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Letrus | https://letrus.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Líber | https://liber.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Listo | https://listo.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| LiveMode | https://livemode.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Liv Up | https://livup.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| LWSA | https://lwsa.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Magazine Luiza | https://magazineluiza.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Magazord | https://magazord.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Mercado Bitcoin | https://mb.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Monkey | https://monkey.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| nstech | https://nstech.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Núclea | https://nuclea.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Pottencial | https://pottencial.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Praso | https://praso.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Pravaler | https://pravaler.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| PX.Center | https://pxcenter.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Qeevo | https://qeevo.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Qive | https://qive.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Quero Delivery | https://querodelivery.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| RankMyApp | https://rankmyapp.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Remessa Online | https://remessaonline.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Rentcars | https://rentcars.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Seazone | https://seazone.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Skyone | https://skyone.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Stoque | https://stoque.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| SuperFrete | https://superfrete.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Superlógica | https://superlogica.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Tarken | https://tarken.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| TC | https://tc.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Telavita | https://telavita.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Ticket360 | https://ticket360.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Turbi | https://turbi.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Ubots | https://ubots.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Ume | https://ume.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| V360 | https://v360.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| vhsys | https://vhsys.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Vixtra | https://vixtra.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Vobi | https://vobi.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| VOLL | https://govoll.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Warren | https://warren.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Wellz by Wellhub | https://wellz.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Winnin | https://winnin.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Yampi | https://yampi.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Yandeh | https://yandeh.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Zig | https://zig.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| AMcom | https://amcom.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Avivatec | https://avivatec.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| DBServices | https://dbservices.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Deal Group | https://deal.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| e-Core | https://ecore.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| EloGroup | https://elogroup.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Indicium | https://indicium.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Luby | https://luby.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Lyncas | https://lyncas.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| NAVA | https://nava.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Peers | https://peers.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Platform Builders | https://platformbuilders.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| TQI | https://tqi.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Zallpy | https://zallpy.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (expansão de 26/12) |
+| Intercom | https://job-boards.greenhouse.io/intercom | Greenhouse | API pública do Job Board (expansão de 26/12) |
+| Axon | https://job-boards.greenhouse.io/axon | Greenhouse | API pública do Job Board (expansão de 26/12) |
+| Enveritas | https://job-boards.greenhouse.io/enveritas | Greenhouse | API pública do Job Board (expansão de 26/12) |
+| DoorDash | https://job-boards.greenhouse.io/doordashinternational | Greenhouse | API pública do Job Board (expansão de 26/12) |
+| Coforge | https://job-boards.greenhouse.io/encora10 | Greenhouse | API pública do Job Board (expansão de 26/12) |
+| Capco | https://job-boards.greenhouse.io/capco | Greenhouse | API pública do Job Board (expansão de 26/12) |
+| Enforce | https://job-boards.greenhouse.io/enforce | Greenhouse | API pública do Job Board (expansão de 26/12) |
+| Incognia | https://job-boards.greenhouse.io/incognia | Greenhouse | API pública do Job Board (expansão de 26/12) |
+| Agilize | https://job-boards.greenhouse.io/agilize | Greenhouse | API pública do Job Board (expansão de 26/12) |
+| Kunumi | https://job-boards.greenhouse.io/kunumi | Greenhouse | API pública do Job Board (expansão de 26/12) |
+| Sezzle | https://job-boards.greenhouse.io/sezzle | Greenhouse | API pública do Job Board (expansão de 26/12) |
+| Navan | https://job-boards.greenhouse.io/tripactions | Greenhouse | API pública do Job Board (expansão de 26/12) |
+| Riskified | https://job-boards.greenhouse.io/riskified | Greenhouse | API pública do Job Board (expansão de 26/12) |
+| Verifone | https://job-boards.greenhouse.io/verifone | Greenhouse | API pública do Job Board (expansão de 26/12) |
+| Ripple | https://job-boards.greenhouse.io/ripple | Greenhouse | API pública do Job Board (expansão de 26/12) |
+| Bybit | https://job-boards.greenhouse.io/bybit | Greenhouse | API pública do Job Board (expansão de 26/12) |
+| Miro | https://job-boards.greenhouse.io/realtimeboardglobal | Greenhouse | API pública do Job Board (expansão de 26/12) |
+| Fever | https://job-boards.greenhouse.io/feverup | Greenhouse | API pública do Job Board (expansão de 26/12) |
+| Amplemarket | https://job-boards.greenhouse.io/amplemarket | Greenhouse | API pública do Job Board (expansão de 26/12) |
+| Cision | https://job-boards.greenhouse.io/cision | Greenhouse | API pública do Job Board (expansão de 26/12) |
+| Appnovation | https://job-boards.greenhouse.io/appnovation | Greenhouse | API pública do Job Board (expansão de 26/12) |
+| Syndigo | https://job-boards.greenhouse.io/syndigo | Greenhouse | API pública do Job Board (expansão de 26/12) |
+| Taboola | https://job-boards.greenhouse.io/taboola | Greenhouse | API pública do Job Board (expansão de 26/12) |
+| dunnhumby | https://job-boards.greenhouse.io/dunnhumby | Greenhouse | API pública do Job Board (expansão de 26/12) |
+| Modus Create | https://job-boards.greenhouse.io/moduscreate | Greenhouse | API pública do Job Board (expansão de 26/12) |
+| Nimble Gravity | https://job-boards.greenhouse.io/nimblegravity | Greenhouse | API pública do Job Board (expansão de 26/12) |
+| SecurityScorecard | https://job-boards.greenhouse.io/securityscorecard | Greenhouse | API pública do Job Board (expansão de 26/12) |
+| OpenMined | https://job-boards.greenhouse.io/openmined | Greenhouse | API pública do Job Board (expansão de 26/12) |
+| DoiT | https://job-boards.greenhouse.io/doitintl | Greenhouse | API pública do Job Board (expansão de 26/12) |
+| Mural Pay | https://jobs.ashbyhq.com/careers.mural | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| Sensor Tower | https://jobs.ashbyhq.com/sensor-tower | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| ClickHouse | https://jobs.ashbyhq.com/clickhouse | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| Trust Wallet | https://jobs.ashbyhq.com/trust-wallet | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| Ava Labs | https://jobs.ashbyhq.com/ava-labs | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| Nomic Foundation | https://jobs.ashbyhq.com/nomic.foundation | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| Skydropx | https://jobs.ashbyhq.com/skydropx | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| Doctoralia | https://jobs.ashbyhq.com/doctoralia-brasil | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| Docplanner | https://jobs.ashbyhq.com/docplanner | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| Articul8 | https://jobs.ashbyhq.com/articul8 | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| Taktile | https://jobs.ashbyhq.com/taktile | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| Trustly | https://jobs.ashbyhq.com/trustly | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| Amplitude | https://jobs.ashbyhq.com/amplitude | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| Constructor | https://jobs.ashbyhq.com/constructor | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| Hostinger | https://jobs.ashbyhq.com/hostinger | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| UiPath | https://jobs.ashbyhq.com/uipath | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| Aplazo | https://jobs.ashbyhq.com/aplazo | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| Paymentology | https://jobs.ashbyhq.com/paymentology | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| Manychat | https://jobs.ashbyhq.com/manychat | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| Snyk | https://jobs.ashbyhq.com/snyk | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| DuckDuckGo | https://jobs.ashbyhq.com/duck-duck-go | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| RevenueCat | https://jobs.ashbyhq.com/revenuecat | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| Circle.so | https://jobs.ashbyhq.com/circle | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| Oneleet | https://jobs.ashbyhq.com/oneleet | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| Clipboard Health | https://jobs.ashbyhq.com/clipboard | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| Oyster | https://jobs.ashbyhq.com/oyster | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| Toku | https://jobs.ashbyhq.com/toku | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| Voldex | https://jobs.ashbyhq.com/voldex | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| Optery | https://jobs.ashbyhq.com/optery | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| Mimica | https://jobs.ashbyhq.com/mimica | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| adjoe | https://jobs.ashbyhq.com/adjoe | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| HappyRobot | https://jobs.ashbyhq.com/happyrobot.ai | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| Aleph | https://jobs.ashbyhq.com/aleph | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| Flex | https://jobs.ashbyhq.com/flex | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| Fonio | https://jobs.ashbyhq.com/fonio | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| Clutch | https://jobs.ashbyhq.com/withclutch | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| Nivoda | https://jobs.ashbyhq.com/nivoda | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| ElevenLabs | https://jobs.ashbyhq.com/elevenlabs | Ashby | API pública de publicação de vagas (expansão de 26/12) |
+| Distru | https://jobs.lever.co/distru | Lever | API pública de postings (expansão de 26/12) |
+| DEUNA | https://jobs.lever.co/deuna | Lever | API pública de postings (expansão de 26/12) |
+| Okendo | https://jobs.lever.co/okendo | Lever | API pública de postings (expansão de 26/12) |
+| ActiveCampaign | https://jobs.lever.co/activecampaign | Lever | API pública de postings (expansão de 26/12) |
+| Veritran | https://jobs.lever.co/veritran | Lever | API pública de postings (expansão de 26/12) |
+| BlaBlaCar | https://jobs.lever.co/blablacar | Lever | API pública de postings (expansão de 26/12) |
+| Lalamove | https://jobs.lever.co/lalamove | Lever | API pública de postings (expansão de 26/12) |
+| Toptal | https://jobs.lever.co/toptal | Lever | API pública de postings (expansão de 26/12) |
+| Nium | https://jobs.lever.co/nium | Lever | API pública de postings (expansão de 26/12) |
+| Anchorage Digital | https://jobs.lever.co/anchorage | Lever | API pública de postings (expansão de 26/12) |
+| Fanatee | https://jobs.lever.co/fanatee | Lever | API pública de postings (expansão de 26/12) |
+| doola | https://jobs.lever.co/doola | Lever | API pública de postings (expansão de 26/12) |
+| VRChat | https://jobs.lever.co/vrchat | Lever | API pública de postings (expansão de 26/12) |
+| Leroy Merlin | https://leroymerlinbrasil.teamtailor.com/jobs | Teamtailor | feed RSS público documentado (expansão de 26/12) |
+| Keyrus | https://keyrusgroup.teamtailor.com/jobs | Teamtailor | feed RSS público documentado (expansão de 26/12) |
+| Search Atlas | https://searchatlas.na.teamtailor.com/jobs | Teamtailor | feed RSS público documentado (expansão de 26/12) |
+| Sinch | https://sinchgroup.teamtailor.com/jobs | Teamtailor | feed RSS público documentado (expansão de 26/12) |
+| Ripio | https://ripio.teamtailor.com/jobs | Teamtailor | feed RSS público documentado (expansão de 26/12) |
+| Marvik | https://marvik.na.teamtailor.com/jobs | Teamtailor | feed RSS público documentado (expansão de 26/12) |
+| edrone | https://edrone.teamtailor.com/jobs | Teamtailor | feed RSS público documentado (expansão de 26/12) |
+| Moove | https://mooveafrica.teamtailor.com/jobs | Teamtailor | feed RSS público documentado (expansão de 26/12) |
+| Crystal Intelligence | https://crystalintelligence.teamtailor.com/jobs | Teamtailor | feed RSS público documentado (expansão de 26/12) |
+| Insense | https://insense.na.teamtailor.com/jobs | Teamtailor | feed RSS público documentado (expansão de 26/12) |
+| 4dayweek | https://4dayweek.io/ | agregador | API pública, com crédito e link (expansão de 26/12) |
 
 ## Descoberta ampla (2026-12-07)
 
@@ -519,6 +754,88 @@ nada aberto ao Brasil) e Epic Games ("Multiple Locations", sem país).
 **Busca real:** 153 de 154 fontes responderam (a Hotmart segue com o quadro na UE), em 25 s.
 Das vagas de Produto lidas, 261 do exterior ficaram de fora por não aceitarem o Brasil.
 
-**Cobertura atual do app:** 151 empresas e 2 agregadores (Jobgether e Himalayas): 49 quadros no
+**Cobertura em 2026-12-23:** 151 empresas e 2 agregadores (Jobgether e Himalayas): 49 quadros no
 Greenhouse, 13 no Lever, 19 no Ashby, 4 no SmartRecruiters, 66 na InHire, 2 no Teamtailor e a
 Himalayas.
+
+## Expansão de empresas e sites de vagas (2026-12-26)
+
+**Como foi feita:** em vez de adivinhar nomes, a lista de quadros existentes veio de dois
+índices públicos de endereços da web, o [Internet Archive](https://web.archive.org) e o
+[Common Crawl](https://commoncrawl.org). Cada nome foi testado na API pública do próprio
+sistema. O app não usa esses índices.
+
+| Sistema | Quadros testados | Entraram |
+|---|---|---|
+| InHire | 459 | 144 |
+| Ashby | 2.478 | 38 |
+| Greenhouse | 7.049 | 29 |
+| Lever | 1.798 | 13 |
+| Teamtailor | 3.809 | 10 |
+| Lever da Europa | 70 | 0: nenhuma vaga de Produto que aceite o Brasil, então não há conector |
+
+Os índices não têm todos os quadros que existem, principalmente os do Lever: pode haver empresa
+fora desta lista. No Teamtailor faltaram 349 quadros, porque o site passou a recusar as consultas
+(HTTP 403) pelo volume da sondagem. O app faz só uma ou duas consultas por empresa.
+
+**Critério:** empresa com vaga de Produto hoje no Brasil ou aberta a ele; ou de tecnologia,
+finanças, seguros e comércio digital com vagas no Brasil, na América Latina ou de qualquer
+lugar, mesmo sem Produto hoje.
+
+- **InHire, com vaga de Produto no dia:** 180 Seguros, Barte, Betha Sistemas, Cappta, Cubos Tecnologia, DB1 Group, Direcional Engenharia, Eclipseworks, FacilitaPay, Familhão, Gogroup, Growdev, Grupo Comolatti, Banco Daycoval, Grupo Protege, SRM, GX2 Tecnologia, hunterstack.io, ICON Solutions, MATH, Media Hero, MJV Innovation, Plusoft, Premiersoft, Projectiva, QuickSoft, Reclame AQUI, Rock Encantech, Segura, Solfácil, Tinnova, TownSq, Trampay, ValeCard, Vertigo Tecnologia, wehandle, Zappts.
+- **InHire, sem vaga de Produto no dia:** Aarin, Alloyal, allu, Alura e FIAP, Autopass, Auvo, Banco Pine, Bankme, Bemobi, benup, Bipa, Brick, CAF (dois quadros), Car Big Data, CashMe, ClickBus, Cobli, Conta Simples, Contabilizei, CrediPronto, Crown, CSU Digital, DealerSpace, DM, Educbank, EQI, EXA, Extractta, Farmtech, FindUP, Fretadão, Gabriel, GCB, Genyo, Grupo Boticário, i4pro, Icatu Seguros, idwall, Infleet, Insider Store, Justos, Kamino, Kanastra, Kobe Apps, Labi Saúde, Lastlink, Lemon Energia, Letrus, Líber, Listo, LiveMode, Liv Up, LWSA, Magazine Luiza, Magazord, Mercado Bitcoin, Monkey, nstech, Núclea, Pottencial, Praso, Pravaler, PX.Center, Qeevo, Qive, Quero Delivery, RankMyApp, Remessa Online, Rentcars, Seazone, Skyone, Stoque, SuperFrete, Superlógica, Tarken, TC, Telavita, Ticket360, Turbi, Ubots, Ume, V360, vhsys, Vixtra, Vobi, VOLL, Warren, Wellz by Wellhub, Winnin, Yampi, Yandeh, Zig, AMcom, Avivatec, DBServices, Deal Group, e-Core, EloGroup, Indicium, Luby, Lyncas, NAVA, Peers, Platform Builders, TQI, Zallpy.
+- **Greenhouse:** Intercom, Axon, Enveritas, DoorDash, Coforge, Capco, Enforce, Incognia, Agilize, Kunumi, Sezzle, Navan, Riskified, Verifone, Ripple, Bybit, Miro, Fever, Amplemarket, Cision, Appnovation, Syndigo, Taboola, dunnhumby, Modus Create, Nimble Gravity, SecurityScorecard, OpenMined, DoiT.
+- **Ashby:** Mural Pay, Sensor Tower, ClickHouse, Trust Wallet, Ava Labs, Nomic Foundation, Skydropx, Doctoralia, Docplanner, Articul8, Taktile, Trustly, Amplitude, Constructor, Hostinger, UiPath, Aplazo, Paymentology, Manychat, Snyk, DuckDuckGo, RevenueCat, Circle.so, Oneleet, Clipboard Health, Oyster, Toku, Voldex, Optery, Mimica, adjoe, HappyRobot, Aleph, Flex, Fonio, Clutch, Nivoda, ElevenLabs.
+- **Lever:** Distru, DEUNA, Okendo, ActiveCampaign, Veritran, BlaBlaCar, Lalamove, Toptal, Nium, Anchorage Digital, Fanatee, doola, VRChat.
+- **Teamtailor:** Leroy Merlin, Keyrus, Search Atlas, Sinch, Ripio, Marvik, edrone, Moove, Crystal Intelligence, Insense.
+
+A **Hotmart** saiu do Greenhouse da Europa (portal e API respondem 404) e publica na InHire; a
+fonte dela foi trocada.
+
+### Sites de vagas avaliados
+
+| Site | Resultado |
+|---|---|
+| [4dayweek](https://4dayweek.io/developers) | **Entrou.** API pública sem chave, com filtro por país e área. [Termos](https://4dayweek.io/terms): crédito e link para a vaga lá, até 60 consultas por minuto, sem abrir as páginas de forma automática e sem montar outro site de vagas. Vaga nova pode levar até 48 h para aparecer |
+| [Get on Board](https://www.getonbrd.com/doc/openapi.yaml) | API pública; 18 vagas de Produto, nenhuma aberta ao Brasil e 2 sem dizer o país |
+| Jobicy | API pública; 55 de Produto, só 1 nova (CookUnity) |
+| Remote First Jobs | API pública; 94 de Produto, nenhuma nova que cite o Brasil |
+| Real Work From Anywhere | 2 vagas novas, mas os termos de uso não estão publicados |
+| Remotive, Working Nomads, RemoteOK, Arbeitnow | nada de Produto novo aberto ao Brasil |
+| The Muse | a API documentada respondeu 404 |
+| Gupy | continua exigindo o token de cada empresa |
+| Remotar, Trampos, Programathor, Vagas.com, Coodesh | sem API ou feed público documentado |
+| We Work Remotely | fora pelos termos de uso |
+
+### Sistemas avaliados e sem conector
+
+| Sistema | Motivo |
+|---|---|
+| Workable | a rota documentada voltou a responder, mas bloqueou (HTTP 429) depois de ~25 consultas e seguia bloqueada minutos depois, mesmo com uma consulta isolada |
+| Pinpoint | feed público documentado, mas as buscas não acharam nenhuma empresa com vaga de Produto aberta ao Brasil |
+| Gem | API pública documentada; respondeu 503 |
+| Recruitee | vai exigir token a partir de fevereiro de 2027 |
+| Breezy, Rippling, JazzHR, Quickin | sem rota pública documentada sem autenticação |
+
+### Encontradas e não cadastradas
+
+| Quadro | Motivo |
+|---|---|
+| Quadro de uma contratante vetada (Greenhouse) | veto da pessoa |
+| EstrelaBet, Flutter, BetMGM, Rei do Pitaco (InHire), Growe (Ashby), Sporty (Greenhouse) | apostas: fora até a pessoa pedir |
+| Azion, Cayena, BIX, Framework (InHire) | a página está marcada como interna; a da Azion pede para não usar aquele link |
+| `inhire:asa` | é uma indústria de alimentos, não o banco ASA |
+| Riachuelo (InHire) | "Gerente de Produto" é de coleção, como em dezembro |
+| Jobler, Trinnus, Share People Hub, Dartz (InHire); Scale Army, Hire Hangar (Ashby) | agências: a contratante não aparece |
+| OpenAI, Snowflake, Cognition (Ashby); Databricks, MongoDB, Datadog, Elastic, Stripe, Figma, Flexport (Greenhouse) | no Brasil só vendas e atendimento; o Produto fica no exterior |
+| Farfetch (Lever) | uma vaga no Brasil, e o Produto no Porto, em Portugal |
+| Civitatis, Fyghr (Teamtailor) | o Produto fica em Madri e em Buenos Aires |
+| OPSWAT (Greenhouse) | continua pela Himalayas, que filtra por país; o quadro próprio só diz "AMER" |
+
+**Busca real em cópia da fila:** as 389 fontes responderam, em ~30 s. Entraram 66 vagas de Produto
+novas para revisar, a segunda busca não trouxe repetidas, e uma amostra dos links foi confirmada
+na API oficial.
+
+**Cobertura atual do app:** 383 empresas e 3 agregadores (Jobgether, Himalayas e 4dayweek):
+77 quadros no Greenhouse, 26 no Lever, 57 no Ashby, 4 no SmartRecruiters, 211 na InHire, 12 no
+Teamtailor, a Himalayas e o 4dayweek.

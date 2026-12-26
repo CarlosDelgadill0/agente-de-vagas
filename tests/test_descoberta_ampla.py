@@ -27,7 +27,7 @@ ANTIGAS = ["ifoodcarreiras", "gympass", "lever:ciandt", "ashby:nubank", "greenho
 NOVAS_CHAVES = [
     "greenhouse:clara", "greenhouse:btgpactual", "greenhouse:agibank", "greenhouse:c6bank",
     "greenhouse:xpinc", "greenhouse:inter", "greenhouse:stone", "greenhouse:bancopan",
-    "greenhouse:hotmartcareersbr", "greenhouse:wildlifestudios", "greenhouse:blip-global",
+    "inhire:hotmart", "greenhouse:wildlifestudios", "greenhouse:blip-global",
     "greenhouse:rdstation", "greenhouse:arcoeducacao", "greenhouse:mobiauto", "greenhouse:ilia",
     "greenhouse:platformscience", "greenhouse:arenaim", "greenhouse:airbnb",
     "lever:flashapp", "lever:swile", "lever:neon", "lever:despegar", "ashby:belvo",
@@ -64,7 +64,8 @@ class TestCadastro(unittest.TestCase):
                     "lever": "https://api.lever.co/v0/postings/",
                     "ashby": "https://api.ashbyhq.com/posting-api/job-board/",
                     "smartrecruiters": "https://api.smartrecruiters.com/v1/companies/",
-                    "himalayas": "https://himalayas.app/jobs/api/search?country="}
+                    "himalayas": "https://himalayas.app/jobs/api/search?country=",
+                    "4dayweek": "https://4dayweek.io/api/v2/jobs?country="}
         for f in agente_vagas.FONTES:
             if f.plataforma in ("inhire", "teamtailor"):  # test_inhire.py e test_lote_dezembro.py
                 continue

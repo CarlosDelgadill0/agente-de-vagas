@@ -422,8 +422,9 @@ function itemDaVaga(v) {
                      "Usar currículo " + v.curriculo.id + " · " + v.curriculo.nome) : null);
   const url = linkSeguro(v.link);
   const sep = () => el("span", {class: "sep", "aria-hidden": "true"}, "·");
-  // Condição de uso da Himalayas: crédito visível, com o link da vaga lá.
-  const rotuloLink = (v.fonte || "").startsWith("himalayas:") ? "Ver vaga na Himalayas ↗" : "Abrir vaga oficial ↗";
+  // Condição de uso dos agregadores: crédito visível, com o link da vaga lá.
+  const rotuloLink = {himalayas: "Ver vaga na Himalayas ↗", "4dayweek": "Ver vaga no 4dayweek ↗"}[
+    (v.fonte || "").split(":")[0]] || "Abrir vaga oficial ↗";
   const empresa = el("div", {class: "meta"}, el("span", {class: "empresa"}, v.empresa),
     v.localidade ? sep() : null, v.localidade || null,
     v.modalidade ? sep() : null, v.modalidade || null, sep(),

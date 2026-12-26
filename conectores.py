@@ -23,10 +23,14 @@ APIs oficiais, públicas e só de leitura (sem credenciais):
               (rota pública documentada, sem autenticação; a lista não traz a descrição)
   Teamtailor: GET https://{empresa}.teamtailor.com/jobs.rss  (feed RSS da página de vagas)
               https://support.teamtailor.com/en/articles/11171756-rss-feed-how-to-guide
-              (feed público documentado, sem autenticação; traz descrição, local e modalidade)
+              (feed público documentado, sem autenticação; traz descrição, local e modalidade.
+              O padrão são 100 vagas: per_page e offset, da mesma página, trazem o resto)
   Himalayas:  GET https://himalayas.app/jobs/api/search?country=BR&q={cargo}  (agregador)
               https://himalayas.app/docs/remote-jobs-api
               (sem chave; uso pessoal permitido com crédito e com o link deles)
+  4dayweek:   GET https://4dayweek.io/api/v2/jobs?country=Brazil&category=product  (agregador)
+              https://4dayweek.io/developers
+              (sem chave; até 60 consultas por minuto; pede crédito e link da vaga lá)
 
 Empresa nova numa plataforma que já tem conector = só uma linha em agente_vagas.FONTES.
 """
@@ -45,7 +49,7 @@ from urllib.parse import quote
 class Fonte:
     empresa: str     # nome exibido no CSV e no relatório
     plataforma: str  # "greenhouse", "lever", "ashby", "smartrecruiters", "inhire", "teamtailor"
-                     # ou "himalayas" (agregador: cada vaga traz a própria empresa)
+                     # "himalayas" ou "4dayweek" (agregadores: cada vaga traz a própria empresa)
     slug: str        # identificador da empresa na plataforma
     chave: str       # chave da fonte na referência (estado_vagas.json) e no relatório
     filtro: str = "" # parâmetro extra documentado pela plataforma, ex.: "&location=Brazil" (Lever)
@@ -325,8 +329,10 @@ def ler_inhire(dados, empresa):
 
 
 # --- Teamtailor ----------------------------------------------------------------
-# Feed RSS público da página de vagas (documentado pelo Teamtailor): uma consulta só, com a
-# descrição de cada vaga. Os locais vêm em tt:location; a modalidade em remoteStatus.
+# Feed RSS público da página de vagas (documentado pelo Teamtailor), com a descrição de cada
+# vaga. Sem per_page ele traz só as 100 primeiras; quadro com mais de 200 é lido em páginas. Os locais vêm em tt:location; a modalidade em remoteStatus.
+TEAMTAILOR_POR_PAGINA = 200
+TEAMTAILOR_MAX_PAGINAS = 10
 MODALIDADE_TEAMTAILOR = {"fully": "remoto", "hybrid": "híbrido", "onsite": "presencial"}
 # "none", "temporary", ausente ou valor desconhecido -> None (não declarada)
 _RE_ID_TEAMTAILOR = re.compile(r"/jobs/(\d+)")
@@ -367,8 +373,28 @@ def itens_teamtailor(texto):
     return itens
 
 
+def paginas_teamtailor(slug, abrir):
+    """Itens do feed, página a página, até a que vier incompleta. `abrir(url)` devolve o texto."""
+    for pagina in range(TEAMTAILOR_MAX_PAGINAS):
+        inicio = f"&offset={pagina * TEAMTAILOR_POR_PAGINA}" if pagina else ""
+        itens = itens_teamtailor(abrir(
+            f"https://{slug}.teamtailor.com/jobs.rss?per_page={TEAMTAILOR_POR_PAGINA}{inicio}"))
+        yield itens
+        if len(itens) < TEAMTAILOR_POR_PAGINA:
+            return
+
+
+def buscar_teamtailor(fonte, buscar_texto):
+    """Junta as páginas do feed. Uma página que falha derruba a fonte."""
+    por_id = {}  # vaga publicada no meio da leitura empurra as outras: a repetida entra uma vez
+    for itens in paginas_teamtailor(fonte.slug, buscar_texto):
+        for n, item in enumerate(itens):
+            por_id.setdefault(item["id"] or f"sem-id-{len(por_id)}-{n}", item)
+    return list(por_id.values())
+
+
 def ler_teamtailor(dados, empresa):
-    itens = itens_teamtailor(dados)
+    itens = dados if isinstance(dados, list) else itens_teamtailor(dados)
     vagas, incompletas = [], 0
     for it in itens:
         if not it["id"] or not it["titulo"] or not it["link"].startswith("https://"):
@@ -443,6 +469,75 @@ def ler_himalayas(dados, empresa, agora=None):
     return vagas, len(jobs), incompletas
 
 
+# --- 4dayweek (agregador de vagas com jornada flexível ou remota) ---------------
+# API pública documentada (https://4dayweek.io/developers), sem chave. Condições de uso
+# (https://4dayweek.io/terms, seção 10): crédito e link para a vaga no site deles, respeitar o
+# limite de consultas e não montar outro site de vagas com os dados. As páginas do site não
+# são abertas pelo app: só a API. Vaga nova pode levar até 48 h para aparecer.
+# country=Brazil: escritório no Brasil ou remota que aceita o Brasil.
+QUATRO_DIAS_MAX_PAGINAS = 10  # 100 vagas por página; hoje cabe numa só
+_MODALIDADE_4DAYWEEK = {"remote": "remoto", "hybrid": "híbrido", "onsite": "presencial"}
+
+
+def buscar_4dayweek(fonte, buscar_json):
+    """Junta as páginas. Uma página que falha derruba a fonte."""
+    vagas = []
+    for pagina in range(1, QUATRO_DIAS_MAX_PAGINAS + 1):
+        dados = buscar_json(f"{fonte.url}&page={pagina}")
+        jobs = dados.get("data") if isinstance(dados, dict) else None
+        if not isinstance(jobs, list):
+            raise ValueError("resposta sem a lista 'data' do 4dayweek (formato inesperado)")
+        vagas.extend(jobs)
+        if not dados.get("has_more"):
+            break
+    return {"data": vagas}
+
+
+def local_4dayweek(job):
+    """(localidade, modalidade) de uma vaga. A modalidade é a do local no Brasil, quando a
+    vaga tem um; sem nenhum local, só é "global" se a empresa declara contratar no mundo todo."""
+    locais = [l for l in (job.get("locations") or []) if isinstance(l, dict) and _texto(l.get("country"))]
+    geral = _MODALIDADE_4DAYWEEK.get(job.get("work_arrangement"))
+    if not locais:
+        empresa = job.get("company") if isinstance(job.get("company"), dict) else {}
+        return ("Remoto, global" if geral == "remoto" and empresa.get("hires_worldwide") is True else ""), geral
+    locais.sort(key=lambda l: _texto(l.get("country")) != "Brazil")  # os do Brasil primeiro
+    textos = []
+    for l in locais:
+        texto = ", ".join(x for x in (_texto(l.get("city")), _texto(l.get("country"))) if x)
+        if texto not in textos:
+            textos.append(texto)
+    do_brasil = [l for l in locais if _texto(l.get("country")) == "Brazil"]
+    modalidades = {_MODALIDADE_4DAYWEEK.get(l.get("work_arrangement")) for l in do_brasil} - {None}
+    return "; ".join(textos[:6]), "remoto" if "remoto" in modalidades else next(iter(sorted(modalidades)), geral)
+
+
+def ler_4dayweek(dados, empresa):
+    jobs = dados.get("data") if isinstance(dados, dict) else None
+    if not isinstance(jobs, list):
+        raise ValueError("resposta sem a lista 'data' do 4dayweek (formato inesperado)")
+    vagas, incompletas = [], 0
+    for j in jobs:
+        contratante = j.get("company") if isinstance(j.get("company"), dict) else {}
+        slug, titulo, nome = _texto(j.get("slug")), _texto(j.get("title")), _texto(contratante.get("name"))
+        link = _texto(j.get("url"))
+        if not slug or not titulo or not nome or not link.startswith("https://4dayweek.io/job/"):
+            incompletas += 1
+            continue
+        localidade, modalidade = local_4dayweek(j)
+        vagas.append({"empresa": nome, "id": slug, "cargo": titulo, "localidade": localidade, "link": link,
+                      "modalidade": modalidade, "descricao": markdown_para_texto(j.get("description"))})
+    return vagas, len(jobs), incompletas
+
+
+def markdown_para_texto(conteudo):
+    """Tira as marcas de título, negrito e link do markdown, uma linha por bloco."""
+    texto = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", _texto(conteudo))
+    linhas = (re.sub(r"\*\*|__|`", "", re.sub(r"^\s*(?:#+\s+|[*•]\s+)", lambda m: "" if "#" in m.group() else "- ", l))
+              for l in texto.splitlines())
+    return "\n".join(" ".join(l.split()) for l in linhas if l.strip())
+
+
 CONECTORES = {
     # content=true: a mesma consulta já traz a descrição de cada vaga (sem chamadas extras).
     "greenhouse": {"url": "https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true",
@@ -458,9 +553,11 @@ CONECTORES = {
     "inhire": {"url": "https://api.inhire.app/job-posts/public/pages",
                "ler": ler_inhire, "buscar": buscar_inhire},
     # Feed RSS (XML, não JSON): "texto" faz a busca devolver o texto da resposta.
-    "teamtailor": {"url": "https://{slug}.teamtailor.com/jobs.rss",
-                   "ler": ler_teamtailor, "texto": True},
+    "teamtailor": {"url": f"https://{{slug}}.teamtailor.com/jobs.rss?per_page={TEAMTAILOR_POR_PAGINA}",
+                   "ler": ler_teamtailor, "buscar": buscar_teamtailor, "texto": True},
     # "agregador": as vagas são de várias empresas; ver agente_vagas.coletar.
     "himalayas": {"url": "https://himalayas.app/jobs/api/search?country={slug}",
                   "ler": ler_himalayas, "buscar": buscar_himalayas, "agregador": True},
+    "4dayweek": {"url": "https://4dayweek.io/api/v2/jobs?country={slug}&category=product&limit=100",
+                 "ler": ler_4dayweek, "buscar": buscar_4dayweek, "agregador": True},
 }

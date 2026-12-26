@@ -448,6 +448,18 @@ A força das vagas muda na próxima atualização.
 - Ensaio em cópia, duas buscas seguidas: na segunda, nada entrou nem saiu.
 - `lote.py` separa as próximas vagas para candidatura (SPEC decisão 76), usado pela rotina diária.
 
+**Expansão de empresas e sites de vagas (2026-12-26; SPEC decisão 77; 445 testes OK):**
+- 235 fontes novas (144 na InHire, 38 no Ashby, 29 no Greenhouse, 13 no Lever, 10 no
+  Teamtailor e o agregador 4dayweek). Total: 383 empresas e 3 agregadores.
+- Nomes de quadros vieram de índices públicos de endereços; cada um foi testado na API oficial.
+- Ensaio com duas buscas em cópia da fila: 389 fontes responderam, 66 vagas novas para revisar,
+  nenhuma repetida na segunda busca, decisões preservadas e arquivos reais intactos.
+- O feed do Teamtailor passou a ser lido inteiro (antes parava em 100 vagas). A Hotmart mudou para a
+  InHire. Erro passageiro de uma fonte tem uma segunda tentativa.
+- Vaga que vinha de agregador e passa a vir do quadro da empresa leva junto a decisão já tomada.
+- Workable segue sem conector (bloqueio por excesso de consultas). Avaliados e fora, com o
+  motivo, no [FONTES.md](FONTES.md).
+
 ## Próximo
 
 A pessoa reabre a tela pelo atalho e clica em "Atualizar" na fila real (Jeeves e

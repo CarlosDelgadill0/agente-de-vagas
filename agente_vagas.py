@@ -15,6 +15,7 @@ import argparse
 import csv
 import json
 import sys
+import time
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -52,7 +53,7 @@ FONTES = [
     Fonte("Inter", "greenhouse", "inter", chave="greenhouse:inter"),
     Fonte("Stone", "greenhouse", "stone", chave="greenhouse:stone"),
     Fonte("Banco PAN", "greenhouse", "bancopan", chave="greenhouse:bancopan"),
-    Fonte("Hotmart", "greenhouse", "hotmartcareersbr", chave="greenhouse:hotmartcareersbr"),
+    Fonte("Hotmart", "inhire", "hotmart", chave="inhire:hotmart"),  # era Greenhouse até 26/12/2026
     Fonte("Wildlife Studios", "greenhouse", "wildlifestudios", chave="greenhouse:wildlifestudios"),
     Fonte("Blip", "greenhouse", "blip-global", chave="greenhouse:blip-global"),
     Fonte("RD Station", "greenhouse", "rdstation", chave="greenhouse:rdstation"),
@@ -134,7 +135,103 @@ FONTES = [
     # São ~3.700 vagas; "location" é filtro documentado da Lever.
     Fonte("Jobgether", "lever", "jobgether", chave="lever:jobgether", filtro="&location=Brazil"),
     Fonte("Himalayas", "himalayas", "BR", chave="himalayas:BR"),
+    # Expansão de 26/12/2026: nomes de quadros achados em índices públicos de endereços (Internet
+    # Archive e Common Crawl) e testados na API pública de cada sistema: ~2.500 no Ashby, ~460
+    # na InHire, ~1.800 no Lever, ~7.000 no Greenhouse e ~3.800 no Teamtailor. Ver FONTES.md.
+    # InHire com vaga de Produto no dia do teste:
+    *[Fonte(nome, "inhire", tenant, chave=f"inhire:{tenant}") for nome, tenant in [
+        ("180 Seguros", "180seguros"), ("Barte", "barte"), ("Betha Sistemas", "betha"),
+        ("Cappta", "cappta"), ("Cubos Tecnologia", "cubos"), ("DB1 Group", "db1"),
+        ("Direcional Engenharia", "direcionalengenharia"), ("Eclipseworks", "eclipseworks"),
+        ("FacilitaPay", "facilitapay"), ("Familhão", "familhao"), ("Gogroup", "gogroup"),
+        ("Growdev", "growdev"), ("Grupo Comolatti", "grupocomolatti"),
+        ("Banco Daycoval", "grupodaycoval"), ("Grupo Protege", "grupoprotege"),
+        ("SRM", "gruposrm"), ("GX2 Tecnologia", "gx2"), ("hunterstack.io", "hunterstackio"),
+        ("ICON Solutions", "iconit"), ("MATH", "mathgroup"), ("Media Hero", "mediahero"),
+        ("MJV Innovation", "mjv"), ("Plusoft", "plusoft"), ("Premiersoft", "premiersoft"),
+        ("Projectiva", "projectivaholding"), ("QuickSoft", "quicksoft"),
+        ("Reclame AQUI", "reclameaqui"), ("Rock Encantech", "rockencantech"), ("Segura", "segura"),
+        ("Solfácil", "solfacil"), ("Tinnova", "tinnova"), ("TownSq", "townsq"),
+        ("Trampay", "trampay"), ("ValeCard", "valecard"), ("Vertigo Tecnologia", "vertigo"),
+        ("wehandle", "wehandle"), ("Zappts", "zappts")]],
+    # InHire de tecnologia, finanças, seguros e comércio digital, sem vaga de Produto no dia:
+    *[Fonte(nome, "inhire", tenant, chave=f"inhire:{tenant}") for nome, tenant in [
+        ("Aarin", "aarin"), ("Alloyal", "alloyal"), ("allu", "allugator"),
+        ("Alura e FIAP", "alun"), ("Autopass", "autopass"), ("Auvo", "auvotecnologia"),
+        ("Banco Pine", "bancopine"), ("Bankme", "bankme"), ("Bemobi", "bemobi"),
+        ("benup", "benup"), ("Bipa", "bipa"), ("Brick", "brick"), ("CAF", "caf"),
+        ("CAF", "certta"), ("Car Big Data", "carbigdata"), ("CashMe", "cashme"),
+        ("ClickBus", "clickbus"), ("Cobli", "cobli"), ("Conta Simples", "contasimples"),
+        ("Contabilizei", "contabilizei"), ("CrediPronto", "credipronto"), ("Crown", "crown"),
+        ("CSU Digital", "csu"), ("DealerSpace", "dealerspace"), ("DM", "vocedm"),
+        ("Educbank", "educbank"), ("EQI", "eqi"), ("EXA", "exa"), ("Extractta", "extractta"), ("Farmtech", "farmtech"),
+        ("FindUP", "findup"), ("Fretadão", "fretadao"), ("Gabriel", "gabriel"),
+        ("GCB", "grupogcb"), ("Genyo", "genyo"), ("Grupo Boticário", "grupoboticario"),
+        ("i4pro", "i4pro"), ("Icatu Seguros", "icatu"), ("idwall", "idwall"),
+        ("Infleet", "infleet"), ("Insider Store", "insiderstore"), ("Justos", "justos"),
+        ("Kamino", "kamino"), ("Kanastra", "kanastra"), ("Kobe Apps", "kobe"),
+        ("Labi Saúde", "labisaude"), ("Lastlink", "lastlink"), ("Lemon Energia", "lemonenergia"),
+        ("Letrus", "letrus"), ("Líber", "liber"), ("Listo", "listo"), ("LiveMode", "livemode"),
+        ("Liv Up", "livup"), ("LWSA", "lwsa"), ("Magazine Luiza", "magazineluiza"),
+        ("Magazord", "magazord"), ("Mercado Bitcoin", "mb"), ("Monkey", "monkey"),
+        ("nstech", "nstech"), ("Núclea", "nuclea"), ("Pottencial", "pottencial"),
+        ("Praso", "praso"), ("Pravaler", "pravaler"), ("PX.Center", "pxcenter"),
+        ("Qeevo", "qeevo"), ("Qive", "qive"), ("Quero Delivery", "querodelivery"),
+        ("RankMyApp", "rankmyapp"), ("Remessa Online", "remessaonline"), ("Rentcars", "rentcars"),
+        ("Seazone", "seazone"), ("Skyone", "skyone"), ("Stoque", "stoque"),
+        ("SuperFrete", "superfrete"), ("Superlógica", "superlogica"), ("Tarken", "tarken"),
+        ("TC", "tc"), ("Telavita", "telavita"), ("Ticket360", "ticket360"), ("Turbi", "turbi"),
+        ("Ubots", "ubots"), ("Ume", "ume"), ("V360", "v360"), ("vhsys", "vhsys"),
+        ("Vixtra", "vixtra"), ("Vobi", "vobi"), ("VOLL", "govoll"), ("Warren", "warren"),
+        ("Wellz by Wellhub", "wellz"), ("Winnin", "winnin"), ("Yampi", "yampi"),
+        ("Yandeh", "yandeh"), ("Zig", "zig"), ("AMcom", "amcom"), ("Avivatec", "avivatec"),
+        ("DBServices", "dbservices"), ("Deal Group", "deal"), ("e-Core", "ecore"),
+        ("EloGroup", "elogroup"), ("Indicium", "indicium"), ("Luby", "luby"), ("Lyncas", "lyncas"),
+        ("NAVA", "nava"), ("Peers", "peers"), ("Platform Builders", "platformbuilders"), ("TQI", "tqi"),
+        ("Zallpy", "zallpy")]],
+    # De fora, com vaga (de qualquer área) no Brasil, na América Latina ou de qualquer lugar:
+    *[Fonte(nome, "greenhouse", slug, chave=f"greenhouse:{slug}") for nome, slug in [
+        ("Intercom", "intercom"), ("Axon", "axon"), ("Enveritas", "enveritas"),
+        ("DoorDash", "doordashinternational"), ("Coforge", "encora10"), ("Capco", "capco"),
+        ("Enforce", "enforce"), ("Incognia", "incognia"), ("Agilize", "agilize"),
+        ("Kunumi", "kunumi"), ("Sezzle", "sezzle"), ("Navan", "tripactions"),
+        ("Riskified", "riskified"), ("Verifone", "verifone"), ("Ripple", "ripple"),
+        ("Bybit", "bybit"), ("Miro", "realtimeboardglobal"), ("Fever", "feverup"),
+        ("Amplemarket", "amplemarket"), ("Cision", "cision"), ("Appnovation", "appnovation"),
+        ("Syndigo", "syndigo"), ("Taboola", "taboola"), ("dunnhumby", "dunnhumby"),
+        ("Modus Create", "moduscreate"), ("Nimble Gravity", "nimblegravity"),
+        ("SecurityScorecard", "securityscorecard"), ("OpenMined", "openmined"),
+        ("DoiT", "doitintl")]],
+    *[Fonte(nome, "ashby", slug, chave=f"ashby:{slug}") for nome, slug in [
+        ("Mural Pay", "careers.mural"), ("Sensor Tower", "sensor-tower"),
+        ("ClickHouse", "clickhouse"), ("Trust Wallet", "trust-wallet"), ("Ava Labs", "ava-labs"),
+        ("Nomic Foundation", "nomic.foundation"), ("Skydropx", "skydropx"),
+        ("Doctoralia", "doctoralia-brasil"), ("Docplanner", "docplanner"),
+        ("Articul8", "articul8"), ("Taktile", "taktile"), ("Trustly", "trustly"),
+        ("Amplitude", "amplitude"), ("Constructor", "constructor"), ("Hostinger", "hostinger"),
+        ("UiPath", "uipath"), ("Aplazo", "aplazo"), ("Paymentology", "paymentology"),
+        ("Manychat", "manychat"), ("Snyk", "snyk"), ("DuckDuckGo", "duck-duck-go"),
+        ("RevenueCat", "revenuecat"), ("Circle.so", "circle"), ("Oneleet", "oneleet"),
+        ("Clipboard Health", "clipboard"), ("Oyster", "oyster"), ("Toku", "toku"),
+        ("Voldex", "voldex"), ("Optery", "optery"), ("Mimica", "mimica"), ("adjoe", "adjoe"),
+        ("HappyRobot", "happyrobot.ai"), ("Aleph", "aleph"), ("Flex", "flex"), ("Fonio", "fonio"),
+        ("Clutch", "withclutch"), ("Nivoda", "nivoda"), ("ElevenLabs", "elevenlabs")]],
+    *[Fonte(nome, "lever", slug, chave=f"lever:{slug}") for nome, slug in [
+        ("Distru", "distru"), ("DEUNA", "deuna"), ("Okendo", "okendo"),
+        ("ActiveCampaign", "activecampaign"), ("Veritran", "veritran"), ("BlaBlaCar", "blablacar"),
+        ("Lalamove", "lalamove"), ("Toptal", "toptal"), ("Nium", "nium"),
+        ("Anchorage Digital", "anchorage"), ("Fanatee", "fanatee"), ("doola", "doola"),
+        ("VRChat", "vrchat")]],
+    *[Fonte(nome, "teamtailor", slug, chave=f"teamtailor:{slug}") for nome, slug in [
+        ("Leroy Merlin", "leroymerlinbrasil"), ("Keyrus", "keyrusgroup"),
+        ("Search Atlas", "searchatlas.na"), ("Sinch", "sinchgroup"), ("Ripio", "ripio"),
+        ("Marvik", "marvik.na"), ("edrone", "edrone"), ("Moove", "mooveafrica"),
+        ("Crystal Intelligence", "crystalintelligence"), ("Insense", "insense.na")]],
+    Fonte("4dayweek", "4dayweek", "Brazil", chave="4dayweek:Brazil"),
 ]
+
+# Nome que os agregadores usam para uma empresa que está na lista com outro nome.
+OUTROS_NOMES = {"smartrecruiters:Experian": "Experian"}
 
 COLUNAS = ["nova", "empresa", "id_vaga", "cargo", "localidade", "remoto_explicito", "link",
            "modalidade"]
@@ -161,13 +258,20 @@ def buscar_texto(url, timeout=20):
 
 def buscar_fonte(fonte):
     """Busca a resposta bruta de uma fonte na API oficial da plataforma dela.
-    Plataforma paginada (SmartRecruiters) junta as páginas no próprio conector; feed RSS
-    (Teamtailor) vem como texto e o conector faz a leitura."""
+    Plataforma paginada (SmartRecruiters, Teamtailor) junta as páginas no próprio conector;
+    feed RSS (Teamtailor) vem como texto e o conector faz a leitura."""
     conector = conectores.CONECTORES[fonte.plataforma]
-    if conector.get("texto"):
-        return buscar_texto(fonte.url)
+    baixar = buscar_texto if conector.get("texto") else buscar_json
     paginar = conector.get("buscar")
-    return paginar(fonte, buscar_json) if paginar else buscar_json(fonte.url)
+    return paginar(fonte, baixar) if paginar else baixar(fonte.url)
+
+
+def falha_passageira(exc):
+    """Erro do servidor (5xx) ou demora: vale uma segunda tentativa. Bloqueio (403, 429) e
+    quadro inexistente (404), não."""
+    if isinstance(exc, urllib.error.HTTPError):
+        return exc.code >= 500
+    return isinstance(exc, TimeoutError) or isinstance(getattr(exc, "reason", None), TimeoutError)
 
 
 def descrever_erro(exc):
@@ -180,7 +284,8 @@ def descrever_erro(exc):
     return f"{type(exc).__name__}: {exc}"
 
 
-CONSULTAS_EM_PARALELO = 12  # ~155 fontes
+CONSULTAS_EM_PARALELO = 12  # ~390 fontes em ~30 s
+ESPERA_NOVA_TENTATIVA = 2  # segundos
 
 
 def coletar(fontes, buscar=buscar_fonte):
@@ -193,10 +298,13 @@ def coletar(fontes, buscar=buscar_fonte):
     fontes = list(fontes)
 
     def baixar(fonte):
-        try:
-            return buscar(fonte), None
-        except Exception as exc:  # noqa: BLE001 - reportado abaixo, como antes
-            return None, exc
+        for ultima in (False, True):
+            try:
+                return buscar(fonte), None
+            except Exception as exc:  # noqa: BLE001 - reportado abaixo, como antes
+                if ultima or not falha_passageira(exc):
+                    return None, exc
+                time.sleep(ESPERA_NOVA_TENTATIVA)
 
     # As consultas correm em paralelo (cada uma é um GET independente); a leitura e o
     # relatório seguem a ordem das fontes, como antes.
@@ -204,6 +312,8 @@ def coletar(fontes, buscar=buscar_fonte):
         respostas = list(ex.map(baixar, fontes))
     diretas = {normalizar(f.empresa) for f in fontes
                if not conectores.CONECTORES[f.plataforma].get("agregador")}
+    diretas |= {normalizar(OUTROS_NOMES[f.chave]) for f in fontes if f.chave in OUTROS_NOMES}
+    de_agregador = set()  # (empresa, cargo) já trazidos por um agregador anterior
     vagas, relatorio = [], []
     for fonte, (dados, erro_busca) in zip(fontes, respostas):
         item = {"empresa": fonte.empresa, "token": fonte.chave, "plataforma": fonte.plataforma,
@@ -219,6 +329,12 @@ def coletar(fontes, buscar=buscar_fonte):
         if conectores.CONECTORES[fonte.plataforma].get("agregador"):
             # Empresa com quadro próprio na lista vem de lá, com o link oficial: aqui repetiria.
             vagas_da_fonte = [v for v in vagas_da_fonte if normalizar(v["empresa"]) not in diretas]
+            # Dois agregadores trazem a mesma vaga com IDs diferentes: fica a do primeiro da lista.
+            repetidas = de_agregador
+            de_agregador = de_agregador | {(normalizar(v["empresa"]), normalizar(v["cargo"]))
+                                           for v in vagas_da_fonte}
+            vagas_da_fonte = [v for v in vagas_da_fonte
+                              if (normalizar(v["empresa"]), normalizar(v["cargo"])) not in repetidas]
         for v in vagas_da_fonte:
             v["fonte"] = fonte.chave  # fonte + ID identificam a vaga na fila da tela
         vagas.extend(vagas_da_fonte)
