@@ -69,6 +69,27 @@ class TestDeteccao(unittest.TestCase):
             with self.subTest(texto=texto[:40]):
                 self.assertIsNotNone(negativas.frase_de_negativa(email("1", texto)))
 
+    def test_quatro_recusas_de_dezembro_que_escapavam(self):
+        for texto in ["Desta vez, você não seguirá para a próxima etapa.",
+                      "Depois de uma avaliação cuidadosa, decidimos seguir adiante com outros "
+                      "perfis neste momento.",
+                      "Após avaliarmos a sua candidatura, decidimos não prosseguir com o seu "
+                      "perfil para as próximas etapas do processo seletivo.",
+                      "Unfortunately, your qualifications are not a match for the role at this "
+                      "time."]:
+            with self.subTest(texto=texto[:40]):
+                self.assertIsNotNone(negativas.frase_de_negativa(email("1", texto)))
+
+    def test_confirmacao_com_recusa_condicional_nao_e_negativa(self):
+        for texto in ["We received your application. If your qualifications are not a match for "
+                      "the role, we will keep your resume on file.",
+                      "Recebemos sua candidatura. Caso você não siga para a próxima etapa, "
+                      "avisaremos por e-mail.",
+                      "Recebemos sua candidatura. Se o seu perfil seguir adiante, entraremos em "
+                      "contato."]:
+            with self.subTest(texto=texto[:60]):
+                self.assertIsNone(negativas.frase_de_negativa(email("1", texto)))
+
     def test_confirmacao_de_candidatura_nao_e_negativa(self):
         self.assertIsNone(negativas.frase_de_negativa(email("1", CONFIRMACAO.format(cargo="PM"))))
 
@@ -145,6 +166,63 @@ class TestProcessar(unittest.TestCase):
         nova = fila.marcar(nova, k[0], "Reprovado", "", DEPOIS)
         nova = fila.marcar(nova, k[1], "Reprovado", "", DEPOIS)
         self.assertEqual(negativas.pendentes(nova, estado), [])
+
+
+class TestJaReprovadaAMao(unittest.TestCase):
+    """A vaga foi marcada como Reprovado à mão e só depois a rotina reconhece o e-mail."""
+
+    def setUp(self):
+        self.f, self.k = fila_base()
+
+    def _reler(self, f, e):
+        antes = {"processados": {e["id"]: {"data": e["data"], "resultado": negativas.OUTRO,
+                                           "chave": None, "candidatas": []}}}
+        return negativas.processar(f, [e], antes, DEPOIS)
+
+    def test_com_outra_vaga_da_empresa_aplicada_nada_muda(self):
+        f = fila.marcar(self.f, self.k[0], "Reprovado", "", AGORA)
+        e = email("m1", RECUSA_EN.format(cargo="Senior Product Manager, LATAM"),
+                  nome="Pagamentos Alfa Hiring Team", assunto="Feedback Application")
+        nova, estado, res = self._reler(f, e)
+        self.assertEqual((res[0]["resultado"], res[0]["chave"]), (negativas.JA_REPROVADA, self.k[0]))
+        self.assertEqual(nova, f)
+        self.assertEqual(negativas.pendentes(nova, estado), [])
+        self.assertIn("já estavam como Reprovado: 1",
+                      negativas.relatorio(nova, res, [], DEPOIS, estado=estado))
+
+    def test_unica_vaga_da_empresa_nao_vira_candidatura_externa(self):
+        f = fila.marcar(self.f, self.k[3], "Reprovado", "", AGORA)
+        e = email("m1", RECUSA_PT.format(cargo="Group Product Manager"), nome="Gama")
+        nova, estado, res = self._reler(f, e)
+        self.assertEqual(res[0]["resultado"], negativas.JA_REPROVADA)
+        self.assertEqual(nova, f)
+        self.assertEqual(estado.get("candidaturas_externas", {}), {})
+
+    def test_mesmo_cargo_reprovado_e_aplicado_fica_em_duvida(self):
+        f, k2, _ = adicionar(self.f, "https://c.invalid/2", empresa="Gama", cargo="Group Product Manager")
+        f = fila.marcar(f, k2, "Aplicado", "", AGORA)
+        f = fila.marcar(f, self.k[3], "Reprovado", "", AGORA)
+        e = email("m1", RECUSA_PT.format(cargo="Group Product Manager"), nome="Gama")
+        nova, _, res = self._reler(f, e)
+        self.assertEqual((res[0]["resultado"], res[0]["candidatas"]), (negativas.DUVIDA, [k2]))
+        self.assertEqual(nova, f)
+
+    def test_reprovado_por_outro_email_nao_segura_a_nova_negativa(self):
+        f, k2, _ = adicionar(self.f, "https://c.invalid/2", empresa="Gama", cargo="Group Product Manager")
+        primeira = email("m1", RECUSA_PT.format(cargo="Group Product Manager"), nome="Gama")
+        f, estado, _ = negativas.processar(f, [primeira], None, AGORA)
+        self.assertEqual(f["vagas"][self.k[3]]["status"], "Reprovado")
+        f = fila.marcar(f, k2, "Aplicado", "", AGORA)
+        nova, _, res = negativas.processar(f, [dict(primeira, id="m2")], estado, DEPOIS)
+        self.assertEqual((res[0]["resultado"], res[0]["chave"]), (negativas.MOVIDA, k2))
+        self.assertEqual(nova["vagas"][k2]["status"], "Reprovado")
+
+    def test_id_de_outra_vaga_no_email_nao_conta_como_ja_reprovada(self):
+        f = fila.marcar(self.f, self.k[3], "Reprovado", "", AGORA)
+        e = email("m1", RECUSA_PT.format(cargo="Group Product Manager") + " (ID: 90000111)", nome="Gama")
+        _, estado, res = self._reler(f, e)
+        self.assertEqual(res[0]["resultado"], negativas.SEM_VAGA)
+        self.assertEqual(len(estado["candidaturas_externas"]), 1)
 
 
 class TestLinhaDeComando(unittest.TestCase):

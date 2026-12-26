@@ -16,6 +16,7 @@ locais e determinísticas:
    é comparado com o texto do e-mail.
 3. Casamento claro (uma única vaga) -> "Reprovado", com a negativa anotada na observação.
    Qualquer dúvida -> nada muda; o e-mail vai para a lista "a decidir" do relatório.
+   Se a negativa é de uma vaga já marcada à mão como "Reprovado", só fica registrado.
 
 Confirmações de candidatura ("Recebemos sua candidatura… (ID: 90000111)", "Thanks for
 applying") têm prioridade menor que a negativa e NUNCA gravam nada sozinhas:
@@ -51,6 +52,8 @@ ARQUIVO_RELATORIO = "negativas_relatorio.md"
 LIMITE_TEXTO = 8000
 
 MOVIDA, DUVIDA, SEM_VAGA, NAO_NEGATIVA = "movida", "duvida", "sem_vaga_aplicada", "nao_e_negativa"
+# Negativa de uma vaga que a pessoa já tinha marcado como Reprovado: nada muda.
+JA_REPROVADA = "ja_reprovada"
 # Confirmações de candidatura. Uma confirmação NUNCA grava nada sozinha: vira sugestão
 # (SUGERIR para vaga da fila, EXTERNA para candidatura fora da fila) e só é gravada quando a
 # pessoa confirma (confirmar / --confirmar), quando passa a CONFIRMADA.
@@ -108,6 +111,8 @@ FRASES_NEGATIVA = [
     "decided not to proceed", "not to proceed with your", "unable to offer you",
     "have not been selected", "you were not selected", "position has been filled",
     "other candidates whose", "more closely match",
+    # com "unfortunately, your": "if your qualifications are not a match" é só condicional
+    "unfortunately, your qualifications are not a match",
     # português
     "avancar com outros candidatos", "seguir com outros candidatos", "seguir com outro candidato",
     "seguiremos com outros", "seguir com outros perfis", "nao seguiremos com",
@@ -121,6 +126,8 @@ FRASES_NEGATIVA = [
     "nao seguir com a sua participacao", "nao seguir com sua participacao",
     "nao seguir com a sua candidatura", "nao seguir com sua candidatura",
     "optamos por perfis", "outros candidatos cujas", "perfis mais aderentes",
+    "voce nao seguira para a proxima etapa", "seguir adiante com outros perfis",
+    "seguir adiante com outros candidatos", "decidimos nao prosseguir com",
     # espanhol
     "avanzar con otros candidatos", "continuar con otros candidatos",
     "seguir con otros candidatos", "otros candidatos cuyo", "no continuaremos",
@@ -211,21 +218,17 @@ def _cobertura_do_cargo(cargo, texto):
     return achadas / len(palavras)
 
 
-def casar(fila_atual, email):
-    """Devolve (resultado, chave_ou_None, candidatas).
-
-    resultado: MOVIDA (casamento claro, chave preenchida), DUVIDA, SEM_VAGA ou NAO_NEGATIVA.
-    candidatas: [(chave, cobertura)] das vagas "Aplicado" da empresa, para o relatório.
-    """
-    if not frase_de_negativa(email):
-        return NAO_NEGATIVA, None, []
+def _vagas_da_empresa(fila_atual, email, status):
+    """Vagas com esse status cuja empresa aparece no e-mail, da maior para a menor cobertura
+    do cargo. Devolve (candidatas, so_no_corpo), cada uma como [(chave, cobertura)]."""
     cabecalho = normalizar(" ".join([email.get("de", ""), email.get("nome_remetente", ""),
                                       email.get("assunto", "")]).replace("@", " ").replace(".", " "))
     corpo = normalizar(email.get("texto", ""))
     tudo = cabecalho + " " + corpo
-    aplicadas = [(k, v) for k, v in fila_atual["vagas"].items() if v.get("status") == fila.APLICADO]
     candidatas, so_no_corpo = [], []
-    for k, v in aplicadas:
+    for k, v in fila_atual["vagas"].items():
+        if v.get("status") != status:
+            continue
         no_cabecalho = _empresa_aparece(v.get("empresa", ""), cabecalho)
         no_corpo = _empresa_aparece(v.get("empresa", ""), corpo)
         if not (no_cabecalho or no_corpo):
@@ -237,11 +240,45 @@ def casar(fila_atual, email):
             so_no_corpo.append((k, cobertura))
             continue
         candidatas.append((k, cobertura))
+    candidatas.sort(key=lambda c: -c[1])
+    return candidatas, so_no_corpo
+
+
+def _reprovada_a_mao(fila_atual, email, ligadas):
+    """(chave, cobertura) da vaga "Reprovado" que o e-mail descreve e que nenhum outro e-mail
+    explica (fora de `ligadas`), ou None. Um ID de outra vaga no e-mail descarta a vaga."""
+    id_ext = extrair_id(email)
+    for k, cobertura in _vagas_da_empresa(fila_atual, email, fila.REPROVADO)[0]:
+        if cobertura < 0.75:
+            break
+        outro_id = id_ext and len(id_ext) >= 5 and not _id_na_vaga(id_ext, fila_atual["vagas"][k])
+        if k not in ligadas and not outro_id:
+            return k, cobertura
+    return None
+
+
+def casar(fila_atual, email, ligadas=()):
+    """Devolve (resultado, chave_ou_None, candidatas).
+
+    resultado: MOVIDA (casamento claro, chave preenchida), DUVIDA, SEM_VAGA, NAO_NEGATIVA ou
+    JA_REPROVADA (a vaga do e-mail já foi marcada à mão como "Reprovado").
+    candidatas: [(chave, cobertura)] das vagas "Aplicado" da empresa, para o relatório.
+    ligadas: chaves das vagas cuja negativa já veio de outro e-mail.
+    """
+    if not frase_de_negativa(email):
+        return NAO_NEGATIVA, None, []
+    candidatas, so_no_corpo = _vagas_da_empresa(fila_atual, email, fila.APLICADO)
+    reprovada = _reprovada_a_mao(fila_atual, email, ligadas)
+    if reprovada:
+        maior = max((c for _, c in candidatas + so_no_corpo), default=0.0)
+        if reprovada[1] - maior >= 0.25:
+            return JA_REPROVADA, reprovada[0], [reprovada]
+        if candidatas and candidatas[0][1] - reprovada[1] < 0.25:
+            return DUVIDA, None, candidatas  # pode ser a negativa que a pessoa já marcou
     if not candidatas:
         if so_no_corpo:
             return DUVIDA, None, so_no_corpo
         return SEM_VAGA, None, []
-    candidatas.sort(key=lambda c: -c[1])
     melhor = candidatas[0]
     segunda = candidatas[1][1] if len(candidatas) > 1 else None
     if len(candidatas) == 1 and melhor[1] >= 0.5:
@@ -393,7 +430,9 @@ def processar(fila_atual, emails, estado, agora):
                                          and frase_de_negativa(email)):
             continue  # já processado; só volta se antes não parecia negativa e agora parece
         email = dict(email, texto=(email.get("texto") or "")[:LIMITE_TEXTO])
-        resultado, k, candidatas = casar(fila_nova, email)
+        ligadas = {r.get("chave") for r in estado["processados"].values()
+                   if r.get("resultado") in (MOVIDA, JA_REPROVADA)}
+        resultado, k, candidatas = casar(fila_nova, email, ligadas)
         externa = None
         if resultado == MOVIDA:
             fila_nova = _anotar_e_marcar(fila_nova, k, fila.REPROVADO,
@@ -553,6 +592,10 @@ def relatorio(fila_atual, resultados, duvidas, agora, sugeridas=(), estado=None,
     linhas.append(f"- Movidas para Reprovado: {len(movidas)}")
     for r in movidas:
         linhas.append(f"  - {_descrever(fila_atual, r['chave'])} ← «{r['assunto']}»")
+    ja_reprovadas = [r for r in resultados if r["resultado"] == JA_REPROVADA]
+    if ja_reprovadas:
+        linhas.append(f"- Negativas de vagas que já estavam como Reprovado: {len(ja_reprovadas)}")
+        linhas += [f"  - {_descrever(fila_atual, r['chave'])} ← «{r['assunto']}»" for r in ja_reprovadas]
     linhas.append(f"- Negativas sem vaga \"Aplicado\" correspondente na fila: {len(sem)}")
     for r in sem:
         linhas.append(f"  - «{r['assunto']}» ({r['de']}, {(r['data'] or '')[:10]})")

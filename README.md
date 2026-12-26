@@ -238,8 +238,11 @@ fila ilegível), a janela fica parada mostrando a mensagem. O `.cmd` procura o P
 ### Negativas por e-mail → `Reprovado` (`negativas.py`)
 
 Uma tarefa agendada do app do Claude roda todo dia às 12h (modelo Sonnet), com o app
-aberto. Ela **só lê** o Gmail pelo conector, grava os e-mails de processo seletivo dos
-últimos 3 dias em `negativas_entrada.json` (fora do Git) e roda:
+aberto. Ela lê o Gmail pelo conector, grava os e-mails de processo seletivo dos últimos
+7 dias em `negativas_entrada.json` (fora do Git) e roda o comando abaixo. Depois, guarda as
+confirmações de candidatura na etiqueta Vagas do Gmail, já lidas e fora da caixa de entrada.
+Recusas, testes, convites e casos em dúvida ficam na caixa de entrada; a tarefa nunca envia
+nem apaga e-mails.
 
 ```powershell
 python negativas.py --emails negativas_entrada.json            # aplica
@@ -254,6 +257,8 @@ python negativas.py --emails negativas_entrada.json --simular  # só mostra
 - Qualquer dúvida (ex.: duas vagas da mesma empresa sem cargo no e-mail, ou a empresa só
   no corpo e o cargo da fila escrito de outro jeito) → nada muda; o e-mail aparece em
   "A decidir" no `negativas_relatorio.md` até você marcar na tela.
+- Se a negativa é de uma vaga que você já marcou como `Reprovado`, nada muda; o relatório só
+  avisa. Se há outra vaga `Aplicado` com cargo parecido, o e-mail vai para "A decidir".
 - Cada e-mail é processado uma vez (`negativas_estado.json`). Exceção: um e-mail que antes
   não parecia negativa é relido se reaparecer e uma frase nova o reconhecer (a tarefa busca
   os últimos 7 dias). Com a tela aberta, ela relê a fila quando o arquivo muda, inclusive
