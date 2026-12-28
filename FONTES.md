@@ -1,6 +1,6 @@
 # FONTES: mapa de empresas (etapa 8B)
 
-Pesquisa concluída em 2026-12-04; atualizado em 2026-12-26. **Mapa, não integração:** só as empresas marcadas como
+Pesquisa concluída em 2026-12-04; atualizado em 2026-12-28. **Mapa, não integração:** só as empresas marcadas como
 "no app" são consultadas pelo agente; as demais ficam aqui como referência. Links abertos e
 conferidos em 2026-12-04. Regras: só APIs públicas documentadas ou feeds autorizados; nada
 de login, credencial da empresa, contornar bloqueio, LinkedIn ou Glassdoor.
@@ -365,6 +365,192 @@ de login, credencial da empresa, contornar bloqueio, LinkedIn ou Glassdoor.
 | Crystal Intelligence | https://crystalintelligence.teamtailor.com/jobs | Teamtailor | feed RSS público documentado (expansão de 26/12) |
 | Insense | https://insense.na.teamtailor.com/jobs | Teamtailor | feed RSS público documentado (expansão de 26/12) |
 | 4dayweek | https://4dayweek.io/ | agregador | API pública, com crédito e link (expansão de 26/12) |
+| byx | https://byx.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Clarke Energia | https://clarke.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| DEEP ESG | https://deepesg.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Elevor | https://elevor.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| InHire | https://carreiras.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Scanntech | https://scanntech.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Seguros SURA | https://segurossura.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Suflex | https://suflex.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Takeat | https://takeat.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Tech6 Group | https://tech6group.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| EVEN | https://jobs.ashbyhq.com/even | Ashby | API pública de publicação de vagas (expansão de 28/12) |
+| Elo | https://job-boards.greenhouse.io/elo | Greenhouse | API pública do Job Board (expansão de 28/12) |
+| Stark Bank | https://jobs.lever.co/starkbank | Lever | API pública de postings (expansão de 28/12) |
+| Zippi | https://jobs.lever.co/zippi | Lever | API pública de postings (expansão de 28/12) |
+| 7COMm | https://7comm.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Acessórias | https://acessorias.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Aiko | https://aiko.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Akad Seguros | https://akadseguros.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Allintra | https://allintra.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| alt.bank | https://altbank.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| AltoQi | https://altoqi.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Amigo Tech | https://amigotech.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Aprix | https://aprix.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| ASC Solutions | https://ascsolutions.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Asper | https://asper.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Atlas Technologies | https://atlastechnol.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Atlântico | https://atlantico.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Autoglass | https://autoglass.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Axenya | https://axenya.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| B2 | https://b2.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Banco Toyota | https://bancotoyota.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| BEE4 | https://bee4.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| BHub | https://bhub.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Bilheteria Digital | https://bilheteriadigital.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Bionexo | https://bionexo.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Bradesco | https://bradesco.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Brasil Paralelo | https://brasilparalelo.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Brasoftware | https://brasoftware.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Bridge & Co. | https://bridge.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Brivia | https://brivia.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| BTO | https://bto.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Cardápio Web | https://cardapioweb.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Caveo | https://caveo.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Ceisc | https://ceisc.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Cinga | https://cinga.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Clavis | https://clavis.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Clínica Experts | https://clinicaexperts.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Coaktion | https://coaktion.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| CondoConta | https://condoconta.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Construmarket | https://construmarket.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| CRM Bonus | https://crmbonus.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| CSP Tech | https://csptech.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| CTA Smart | https://link2pump.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| CTC | https://ctctech.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Datacrazy | https://datacrazy.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Datanomik | https://datanomik.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Dataside | https://dataside.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Dati | https://dati.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Dattos | https://dattos.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Deloitte | https://deloitte.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Digix | https://digix.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Doity | https://doity.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| DOT Group | https://dotgroup.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| DP6 | https://dp6.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Econodata | https://econodata.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Eleflow | https://eleflow.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Envolti | https://envolti.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Escola Conquer | https://escolaconquer.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Esfera Energia | https://esferaenergia.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Essence | https://essenceit.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| EVEO | https://eveo.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Exati | https://exati.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Excelsior Seguros | https://excelsiorseguros.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Expert Integrado | https://expertintegrado.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Extreme Digital Solutions | https://extremegroup.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Facilita | https://appfacilita.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Finlândia Seguros | https://finlandiaseguros.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| FURIA | https://furia.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Genialcare | https://genialcare.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Go Bravo | https://gobravo.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| GoCache | https://gocache.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Grupo 3C | https://3cplusnow.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Grupo Ecx | https://ecx.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Grupo Primo | https://grupoprimo.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Grupo SBF | https://gruposbf.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Grupo Sifra | https://gruposifra.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| GuiaInvest | https://grupoguiainvest.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Hero Seguros | https://heroseguros.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Holy Learning | https://holy-learning.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| iMile | https://imile.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Inteli | https://inteli.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| InterOp | https://interop.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Inventa | https://inventaunlock.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| InvestSmart | https://investsmart.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| IORQ | https://iorq.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| IPNET by Vivo | https://ipnet.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Iteris | https://iteris.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| ITS Group | https://itsgroup.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Jaé | https://jae.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| JOTA | https://jota.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Jump | https://jump.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Juntos Somos Mais | https://juntossomosmais.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Keyworks | https://keyworks.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Knewin | https://knewin.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| KPMG | https://kpmg.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| LabWare | https://labwarebrasil.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Livance | https://livance.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Log Lab | https://loglabdigital.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| M7 | https://multi7.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| MAG Seguros | https://magseguros.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| match.mt | https://match-mt.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| mazzatech | https://mazzatech.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Mblabs | https://mblabs.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Mereo | https://mereo.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Mesha | https://mesha.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| MK Solutions | https://mksolutions.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Monest | https://monest.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Monte Bravo | https://montebravo.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| MSB Tecnologia | https://msbtecnologia.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Mundiale | https://mundiale.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Musa | https://musa.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Namu | https://namu.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Neo Crédito | https://neocredito.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Nexxto | https://nexxto.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Npu | https://npu.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Nuvidio | https://nuvidio.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Octafy | https://octafy.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Ollie | https://ollie.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Ouribank | https://ouribank.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Outsera | https://outsera.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Paipe | https://paipe.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Pilar | https://pilar.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Pitang | https://pitang.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Poliedro Educação | https://poliedroeducacao.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Porter | https://portergroup.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Portofino | https://pmfo.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Prime Control | https://primecontrol.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Principia | https://principia.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Procfit | https://procfit.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Programmers | https://programmers.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Quartavia | https://quartavia.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Questor | https://questores.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Raro Labs | https://rarolabs.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| RD Saúde | https://raiadrogasil.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Rentbrella | https://rentbrella.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Rhitmo Tech | https://rhitmotech.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Safeweb | https://safeweb.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Sallve | https://sallve.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Samsung SDS | https://samsung.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Sancor Seguros | https://sancorsegurosbrasil.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Sephora | https://sephora.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Seventh | https://seventh.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| SharePrime | https://shareprime.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Shopee | https://shopee.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Sincra | https://sincra.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Softvaro | https://softvaro.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Solutis | https://solutis.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Somus Capital | https://somuscapital.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| SPS Group | https://spsgroup.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Stays | https://stays.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| SuaQuadra | https://suaquadra.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Superbid | https://superbid.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| SVN Investimentos | https://svninvestimentos.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| SysMap | https://sysmap.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Tempest | https://tempest.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Trackfy | https://trackfy.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Trinca | https://trinca.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Trinks | https://trinks.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Tripla | https://tripla.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| TrueChange | https://truechange.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Twygo | https://twygo.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Unico Skill | https://unicoskill.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Uninter | https://uninter.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Unitech | https://unitech.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| V8 Tech | https://v8tech.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Vinta | https://vinta.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Virtueyes | https://virtueyes.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Vitru Educação | https://vitru.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Voiter | https://voiter.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Way2 | https://way2.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Wevy | https://wevy-cloud.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Woba | https://woba.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Wtime | https://wtime.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Zerezes | https://zerezes.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Zetadados | https://zetadados.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
+| Ável | https://avel.inhire.app/vagas | InHire | rota pública documentada (expansão de 28/12) |
 
 ## Descoberta ampla (2026-12-07)
 
@@ -836,6 +1022,60 @@ fonte dela foi trocada.
 novas para revisar, a segunda busca não trouxe repetidas, e uma amostra dos links foi confirmada
 na API oficial.
 
-**Cobertura atual do app:** 383 empresas e 3 agregadores (Jobgether, Himalayas e 4dayweek):
+**Cobertura do app naquele dia:** 383 empresas e 3 agregadores (Jobgether, Himalayas e 4dayweek):
 77 quadros no Greenhouse, 26 no Lever, 57 no Ashby, 4 no SmartRecruiters, 211 na InHire, 12 no
 Teamtailor, a Himalayas e o 4dayweek.
+
+## Mais empresas brasileiras (2026-12-28)
+
+**Como foi feita:** desta vez, por nome: cerca de 1.600 empresas brasileiras, com variações do nome,
+testadas com pausa na API pública de cada sistema. Só para a InHire houve uma segunda lista, com os
+clientes que ela divulga em `carreira.inhire.com.br` (endereços vistos no
+[Internet Archive](https://web.archive.org)). Nenhum sistema bloqueou.
+
+| Sistema | Nomes testados | Entraram |
+|---|---|---|
+| InHire | 6.957, mais 298 quadros revistos de 26/12 | 182 |
+| Lever | 1.742 | 2 |
+| Greenhouse | 1.728 | 1 |
+| Ashby | 1.835 | 1 |
+| Teamtailor | 1.838 | 0 |
+| SmartRecruiters | 1.387 | 0: só duas com vaga no Brasil, nenhuma de Produto |
+
+**Critério:** o de 26/12, agora também com consultorias de tecnologia e educação.
+
+- **Com vaga de Produto no dia:** byx, Clarke Energia, DEEP ESG, Elevor, InHire, Scanntech, Seguros SURA, Suflex, Takeat, Tech6 Group, EVEN. A Shopee publicou uma durante o trabalho.
+- **Sem vaga de Produto no dia:** Elo, Stark Bank, Zippi, 7COMm, Acessórias, Aiko, Akad Seguros, Allintra, alt.bank, AltoQi, Amigo Tech, Aprix, ASC Solutions, Asper, Atlas Technologies, Atlântico, Autoglass, Axenya, B2, Banco Toyota, BEE4, BHub, Bilheteria Digital, Bionexo, Bradesco, Brasil Paralelo, Brasoftware, Bridge & Co., Brivia, BTO, Cardápio Web, Caveo, Ceisc, Cinga, Clavis, Clínica Experts, Coaktion, CondoConta, Construmarket, CRM Bonus, CSP Tech, CTA Smart, CTC, Datacrazy, Datanomik, Dataside, Dati, Dattos, Deloitte, Digix, Doity, DOT Group, DP6, Econodata, Eleflow, Envolti, Escola Conquer, Esfera Energia, Essence, EVEO, Exati, Excelsior Seguros, Expert Integrado, Extreme Digital Solutions, Facilita, Finlândia Seguros, FURIA, Genialcare, Go Bravo, GoCache, Grupo 3C, Grupo Ecx, Grupo Primo, Grupo SBF, Grupo Sifra, GuiaInvest, Hero Seguros, Holy Learning, iMile, Inteli, InterOp, Inventa, InvestSmart, IORQ, IPNET by Vivo, Iteris, ITS Group, Jaé, JOTA, Jump, Juntos Somos Mais, Keyworks, Knewin, KPMG, LabWare, Livance, Log Lab, M7, MAG Seguros, match.mt, mazzatech, Mblabs, Mereo, Mesha, MK Solutions, Monest, Monte Bravo, MSB Tecnologia, Mundiale, Musa, Namu, Neo Crédito, Nexxto, Npu, Nuvidio, Octafy, Ollie, Ouribank, Outsera, Paipe, Pilar, Pitang, Poliedro Educação, Porter, Portofino, Prime Control, Principia, Procfit, Programmers, Quartavia, Questor, Raro Labs, RD Saúde, Rentbrella, Rhitmo Tech, Safeweb, Sallve, Samsung SDS, Sancor Seguros, Sephora, Seventh, SharePrime, Shopee, Sincra, Softvaro, Solutis, Somus Capital, SPS Group, Stays, SuaQuadra, Superbid, SVN Investimentos, SysMap, Tempest, Trackfy, Trinca, Trinks, Tripla, TrueChange, Twygo, Unico Skill, Uninter, Unitech, V8 Tech, Vinta, Virtueyes, Vitru Educação, Voiter, Way2, Wevy, Woba, Wtime, Zerezes, Zetadados, Ável.
+
+**Cuidado com a InHire:** a lista pública segue respondendo mesmo quando a página da empresa mostra
+"temporariamente inativa", e nada na resposta avisa. Por isso, as empresas com vaga de Produto foram
+conferidas na página. As outras, não: o link pode abrir nesse aviso.
+
+**Encontradas e não cadastradas:**
+
+| Quadro | Motivo |
+|---|---|
+| ABT Atividades, Bequest Academy, Monuv (InHire) | página "temporariamente inativa" |
+| Semantix, Too Seguros, Vericode (InHire) | página marcada como interna |
+| Esportes da Sorte, Reals Bet, Ana Gaming, Cactus Gaming, Stellar Gaming (InHire) | apostas: fora até a pessoa pedir |
+| Nexco, Iventis, Kstack, GoFlow, MENA, TalentX, Qibit, NeoHunter, Skillcerto, Integrity Group (InHire) | recrutamento ou alocação: a contratante não aparece |
+| Riachuelo (InHire) | "Gerente de Produto" continua sendo de coleção |
+| Agrotools, BMP, Creditas, dLocal, Linx, Méliuz, Memed, Mercos, meutudo, SulAmérica, Tembici, Tractian, Zup e outras (InHire) | o quadro existe, mas sem nenhuma vaga: rever depois |
+
+**Busca real em cópia da fila:** as 575 fontes responderam, em ~1 min. Entraram 13 vagas novas para
+revisar, nenhuma antiga saiu ou mudou, e a segunda busca não trouxe repetidas.
+
+**Cobertura atual do app:** 569 empresas e 3 agregadores (Jobgether, Himalayas e 4dayweek):
+78 quadros no Greenhouse, 28 no Lever, 58 no Ashby, 4 no SmartRecruiters, 393 na InHire, 12 no
+Teamtailor, a Himalayas e o 4dayweek.
+
+**Outras opções avaliadas em 27 e 28/12:**
+
+| Opção | Resultado |
+|---|---|
+| [Adzuna](https://developer.adzuna.com/) (agregador com vagas do Brasil) | **paga**: o cadastro dá 25 consultas de teste, e o acesso completo pede cartão e assinatura. Só entram fontes gratuitas |
+| Gupy por e-mail | só recomendações a cada 14 dias, segundo um post antigo do blog deles |
+| Careerjet | a chave é para quem tem site parceiro |
+| Jooble | pede chave; não achei os limites nem os termos publicados por eles |
+| Personio | feed público documentado, mas voltado à Europa; não testado |
+| Quickin, Enlizt, Sólides, JobConvo, Abler | nenhuma documentação de API pública encontrada |

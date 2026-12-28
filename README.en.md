@@ -1,6 +1,6 @@
 # Job Search Agent (prototype)
 
-A local tool that finds Product Management openings at 383 companies, scores how well
+A local tool that finds Product Management openings at 569 companies, scores how well
 each one fits a candidate profile, and keeps them in a simple review queue in the browser.
 It's a personal project, built with Claude Code as a pair programmer.
 

@@ -623,6 +623,12 @@ Lever e Ashby).
       (403, 429) e quadro inexistente (404) não são repetidos.
     - A Hotmart saiu do Greenhouse da Europa (portal e API respondem 404) e publica na InHire: a
       fonte dela foi trocada.
+78. **Mais empresas brasileiras, sem fonte paga** (2026-12-28). Detalhes em FONTES.md.
+    - 186 empresas novas, achadas por nome e testadas na API pública de cada sistema.
+    - Só entram fontes gratuitas. A Adzuna chegou a ser preparada e saiu antes de qualquer commit: o
+      acesso completo exige assinatura.
+    - Agregador x quadro próprio: a comparação ignora o fim do nome que não distingue empresas
+      ("Brasil", "S.A.", "Ltda"). Vale para todos os agregadores.
 
 ## Próximos passos possíveis
 

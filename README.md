@@ -2,7 +2,7 @@
 
 > **English:** [README.en.md](README.en.md)
 
-Lê as vagas públicas de 383 empresas e de 3 agregadores e gera um CSV com as vagas de Produto. A lista
+Lê as vagas públicas de 569 empresas e de 3 agregadores e gera um CSV com as vagas de Produto. A lista
 completa, com links, está em [FONTES.md](FONTES.md) ("No app"). As plataformas:
 
 - [API de leitura do Greenhouse Job Board](https://docs.greenhouse.io/job-board): iFood,
@@ -10,7 +10,7 @@ completa, com links, está em [FONTES.md](FONTES.md) ("No app"). As plataformas:
   Exame, Alpaca, OKX, Wikimedia, Canonical, Binance, GitLab, Intercom, Axon e outras;
 - [API pública de postings do Lever](https://github.com/lever/postings-api#get-a-list-of-job-postings):
   CI&T, Jeeves, Flash, Swile, Neon, Decolar, Banco BV, Oowlish, Remedy Product Studio,
-  Metabase, Loadsmart, Superside, DEUNA, Toptal e outras, e Jobgether (agregador, só vagas no
+  Metabase, Loadsmart, Superside, DEUNA, Stark Bank, Zippi, Toptal e outras, e Jobgether (agregador, só vagas no
   Brasil);
 - [API pública de publicação de vagas do Ashby](https://developers.ashbyhq.com/docs/public-job-posting-api):
   Nubank, Airwallex, Belvo, Enter, PPRO, Oscilar, Avra, Kraken, Supabase, Hopper, PostHog, Mural Pay,
@@ -21,8 +21,8 @@ completa, com links, está em [FONTES.md](FONTES.md) ("No app"). As plataformas:
 - [Rota pública da página de divulgação da InHire](https://docs.inhire.com.br/guides/guias/pagina-de-divulgacao/listar/)
   (sem autenticação; o tenant vai no cabeçalho `X-Tenant`): Alelo, Nuvemshop, Loggi, Olist,
   Webmotors, Neoway, Sympla, Conta Azul, Daki, Dock, Livelo, Cielo, Mottu, BRQ, Jeitto,
-  Sicredi, B3, Alice, Frete.com, Solfácil, Reclame AQUI, Mercado Bitcoin e outras 189. Sem
-  descrição na lista, então a força fica "a confirmar". "BR" no fim do local vira "Brasil"; remoto só quando a vaga declara.
+  Sicredi, B3, Alice, Frete.com, Solfácil, Reclame AQUI, Mercado Bitcoin, Shopee, Bradesco e outras
+  369. Sem descrição na lista, então a força fica "a confirmar". "BR" no fim do local vira "Brasil"; remoto só quando a vaga declara.
 - [Feed RSS da página de vagas do Teamtailor](https://support.teamtailor.com/en/articles/11171756-rss-feed-how-to-guide)
   (público, sem autenticação): Loft, Swile, Leroy Merlin, Keyrus, Sinch e outras 7. Traz
   descrição, local e modalidade. A Swile

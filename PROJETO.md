@@ -460,6 +460,13 @@ A força das vagas muda na próxima atualização.
 - Workable segue sem conector (bloqueio por excesso de consultas). Avaliados e fora, com o
   motivo, no [FONTES.md](FONTES.md).
 
+**Mais empresas brasileiras (2026-12-28; SPEC decisão 78; 447 testes OK):**
+- 186 empresas novas (182 na InHire, 2 no Lever, 1 no Greenhouse e 1 no Ashby). Total: 569
+  empresas e 3 agregadores.
+- Ensaio com duas buscas em cópia da fila: as 575 fontes responderam, 13 vagas novas para revisar,
+  nenhuma repetida na segunda busca, decisões preservadas e arquivos reais intactos.
+- A Adzuna foi preparada e retirada sem entrar no projeto: o acesso completo é pago.
+
 ## Próximo
 
 A pessoa reabre a tela pelo atalho e clica em "Atualizar" na fila real (Jeeves e

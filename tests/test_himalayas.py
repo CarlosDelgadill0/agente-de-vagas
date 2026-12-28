@@ -92,6 +92,16 @@ class TestMotor(unittest.TestCase):
         self.assertEqual([(v["empresa"], v["fonte"]) for v in vagas],
                          [("Empresa Direta", "greenhouse:direta"), ("Empresa Remota", "himalayas:BR")])
 
+    def test_fim_do_nome_da_empresa_nao_repete_a_vaga(self):
+        vagas, _ = self.coletar(job(1, empresa="Empresa Direta S.A."), job(2, empresa="Empresa Direta Brasil"))
+        self.assertEqual([v["fonte"] for v in vagas], ["greenhouse:direta"])
+
+    def test_fim_do_nome_so_sai_quando_nao_distingue(self):
+        for nome, esperado in (("Nubank S/A", "nubank"), ("Nubank do Brasil Ltda.", "nubank"), ("Brasil", "brasil"),
+                               ("Brasil Paralelo", "brasil paralelo"), ("Visa", "visa")):
+            with self.subTest(nome=nome):
+                self.assertEqual(agente_vagas.nome_da_empresa(nome), esperado)
+
     def test_novidade_e_por_fonte_mesmo_com_varias_empresas(self):
         vagas, rel = self.coletar(job(1))
         _, estado, sit = novidades.comparar(vagas, rel, novidades.estado_vazio(), "2026-12-23T10:00:00-03:00")
