@@ -1101,9 +1101,9 @@ programas. Só esses dados são lidos: nada de rota interna, login ou texto rasp
 | Empresa | Entrou? | Fonte | Observação |
 |---|---|---|---|
 | Google | sim | [feed XML](https://www.google.com/about/careers/applications/jobs/feed.xml), fora das áreas bloqueadas no robots.txt | 2.442 vagas no mundo, 41 no Brasil; nenhuma de Produto hoje |
-| Uber | sim | `jobs.uber.com/en/jobs/sitemap.xml` | robots.txt libera tudo. O endereço não traz o título, então é preciso abrir cada página (934). Limita o ritmo (HTTP 429) |
+| Uber | sim | `jobs.uber.com/en/jobs/sitemap.xml` | robots.txt libera tudo. O endereço não traz o título, então é preciso abrir cada página (934). **Em pausa:** 300 páginas lidas em 28/12 (4 vagas no Brasil, nenhuma de Produto) e depois checagem de robô (HTTP 429), não contornada. O app tenta de novo a cada busca e para na primeira recusa |
 | Mercado Livre | sim | `mercadolibre.eightfold.ai/careers/sitemap.xml` | 635 vagas, 258 no Brasil. Só abre as que têm "produto" no endereço |
-| Coca-Cola | sim | `coke.wd1.myworkdayjobs.com/coca-cola-careers/siteMap.xml` | 100 vagas, 1 no Brasil. O Workday às vezes recusa por excesso de consultas (HTTP 429): a fonte falha e volta na busca seguinte |
+| Coca-Cola | sim | `coke.wd1.myworkdayjobs.com/coca-cola-careers/siteMap.xml` | 100 vagas, 1 no Brasil. O Workday às vezes responde com checagem de robô (HTTP 429): a fonte falha e tenta de novo na busca seguinte |
 | FEMSA | sim | SmartRecruiters `FEMSA` (API pública) | 14 vagas no México, no Peru e nos EUA; 0 no Brasil. A Coca-Cola FEMSA Brasil publica na Vagas.com, sem feed (16 vagas, todas operacionais, em 28/12) |
 | Apple | não | publica mapa do site | as [regras de uso](https://www.apple.com/legal/internet-services/terms/site.html) proíbem robôs e qualquer leitura automática |
 | Meta | não | publica mapa do site | o [robots.txt](https://www.metacareers.com/robots.txt) proíbe coleta automática sem permissão por escrito |

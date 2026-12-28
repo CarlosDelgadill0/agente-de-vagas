@@ -11,7 +11,7 @@ raspado da tela: página sem JobPosting é ignorada. Bloqueio (403, 429) interro
 Abrir centenas de páginas todo dia seria abuso. Por isso: o título ou o país no endereço, quando
 existe, já descarta a maioria; vaga de fora do Brasil não é reaberta, e a do Brasil só quando a
 data do mapa muda; a leitura é lenta de propósito e tem um teto por busca (as mais recentes
-primeiro, o resto na busca seguinte). A Uber bloqueou (429) depois de ~400 páginas em 1 minuto.
+primeiro, o resto na busca seguinte). Lida depressa, a Uber passou a responder com checagem de robô.
 """
 
 import json
@@ -26,9 +26,9 @@ from urllib.parse import unquote, urlsplit
 
 from regras import eh_vaga_de_produto, normalizar
 
-PAGINAS_POR_BUSCA = 40
-PAGINAS_EM_PARALELO = 2
-INTERVALO = 1.0  # segundos entre uma página e outra, em cada leitura paralela
+PAGINAS_POR_BUSCA = 30
+PAGINAS_EM_PARALELO = 1
+INTERVALO = 1.5  # segundos antes de cada página
 BLOQUEIOS = (401, 403, 429)
 
 # Endereço da página de uma vaga em cada portal; "titulo" quando ele aparece no endereço.

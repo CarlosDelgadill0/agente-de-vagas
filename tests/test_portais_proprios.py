@@ -190,9 +190,9 @@ class TestMapa(ComPasta):
     def test_leitura_e_lenta_de_proposito(self):
         site = Site({UBER.url: mapa(*[(url_uber(n), "") for n in (1, 2, 3)]),
                      **{url_uber(n): pagina() for n in (1, 2, 3)}})
-        with mock.patch.object(mapas, "INTERVALO", 1.0), mock.patch.object(mapas.time, "sleep") as dormir:
+        with mock.patch.object(mapas, "INTERVALO", 1.5), mock.patch.object(mapas.time, "sleep") as dormir:
             mapas.buscar(UBER, site, self.pasta)
-        self.assertEqual([c.args for c in dormir.call_args_list], [(1.0,)] * 3)
+        self.assertEqual([c.args for c in dormir.call_args_list], [(1.5,)] * 3)
 
     def test_teto_por_busca_comeca_pelas_mais_recentes(self):
         site = Site({UBER.url: mapa(*[(url_uber(n), f"2026-12-0{n}") for n in (1, 2, 3)]),

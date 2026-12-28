@@ -39,7 +39,7 @@ completa, com links, está em [FONTES.md](FONTES.md) ("No app"). As plataformas:
 - [Mapa do site](https://www.sitemaps.org/protocol.html) e [dados estruturados da
   vaga](https://schema.org/JobPosting) (`mapas.py`): Uber, Mercado Livre e Coca-Cola, só vagas no
   Brasil. São os padrões que essas empresas publicam para programas de busca. O app lê devagar,
-  no máximo 40 páginas por busca, e guarda o que já leu em `cache_mapas/` (fora do Git). Na primeira
+  no máximo 30 páginas por busca, e guarda o que já leu em `cache_mapas/` (fora do Git). Na primeira
   vez, a Uber leva várias buscas para ficar completa.
 
 As fontes são consultadas em paralelo (12 de cada vez); o relatório segue a ordem da lista.

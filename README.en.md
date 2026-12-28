@@ -33,7 +33,7 @@ It's a personal project, built with Claude Code as a pair programmer.
    - Google Careers public XML feed: only jobs located in Brazil
    - [Sitemaps](https://www.sitemaps.org/protocol.html) plus
      [schema.org JobPosting](https://schema.org/JobPosting) data (`mapas.py`): Uber, Mercado Livre
-     and Coca-Cola, Brazil only. Pages are read slowly, up to 40 per run, and cached locally
+     and Coca-Cola, Brazil only. Pages are read slowly, up to 30 per run, and cached locally
 
    Sources are fetched in parallel (12 at a time); the report keeps the list order.
 2. **Filters** Product roles (PM, PO, GPM, Head of Product…) and removes duplicates.

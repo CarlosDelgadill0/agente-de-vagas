@@ -675,8 +675,9 @@ Lever e Ashby).
       públicos feitos para programas de busca, quando o robots.txt libera e as regras de uso
       encontradas não proíbem. Por isso Apple e Meta ficam de fora, mesmo com mapa publicado.
     - `mapas.py` serve a Uber, Eightfold (Mercado Livre) e Workday (Coca-Cola). O Google tem feed próprio.
-    - Leitura lenta: 2 páginas em paralelo com 1 s de intervalo e teto de 40 por busca, das mais
-      recentes para as mais antigas. A primeira versão era mais rápida e a Uber bloqueou (429).
+    - Leitura lenta: uma página por vez, 1,5 s de intervalo e teto de 30 por busca, das mais recentes
+      para as mais antigas. A primeira versão era rápida demais: depois de ~400 páginas em poucos
+      minutos, a Uber passou a responder com checagem de robô (429), que não é contornada.
     - O que foi lido fica em `cache_mapas/` (fora do Git). Vaga de fora do Brasil não é reaberta; a do
       Brasil, só quando a data do mapa muda.
     - Bloqueio interrompe a leitura. Se nenhuma página nova puder ser lida, a fonte aparece como falha,
