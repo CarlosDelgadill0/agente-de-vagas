@@ -467,6 +467,9 @@ A força das vagas muda na próxima atualização.
   nenhuma repetida na segunda busca, decisões preservadas e arquivos reais intactos.
 - A Adzuna foi preparada e retirada sem entrar no projeto: o acesso completo é pago.
 
+**Recusas que a rotina deixava passar (2026-12-28; SPEC decisão 67; 453 testes OK):** recusa pelo
+salário, empresa da InHire com outro nome na fila e e-mail com assunto que parece propaganda.
+
 ## Próximo
 
 A pessoa reabre a tela pelo atalho e clica em "Atualizar" na fila real (Jeeves e

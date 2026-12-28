@@ -11,7 +11,8 @@ locais e determinísticas:
    outros candidatos" ou "decided to not further progress with your application". E-mails
    de confirmação ("if you're not selected…") não são negativa.
 2. De qual vaga? Só vagas com status "Aplicado". A empresa precisa aparecer no remetente,
-   no nome do remetente ou no assunto (no corpo só vale junto com o cargo; sem o cargo, a
+   no nome do remetente ou no assunto; na InHire, vale o nome curto do remetente
+   (<empresa>@ses-mail.inhire.app), que é o do link da vaga (no corpo só vale junto com o cargo; sem o cargo, a
    vaga vai para "a decidir"). O cargo da vaga
    é comparado com o texto do e-mail.
 3. Casamento claro (uma única vaga) -> "Reprovado", com a negativa anotada na observação.
@@ -134,6 +135,18 @@ FRASES_NEGATIVA = [
     "no avanzaremos", "no fue seleccionad", "no has sido seleccionad", "otros perfiles",
 ]
 
+# Recusa pelo salário: "sua pretensão salarial está um pouco desalinhada", "a faixa salarial
+# que buscamos não está alinhada à sua expectativa". Só no presente ou passado: "caso esteja
+# desalinhada" é condicional e aparece em confirmação.
+_RE_SALARIO_FORA = re.compile(
+    r"\b(?:faixa|pretensao|pretensoes|expectativa|expectativas) salaria(?:l|is)\b[^.!?]{0,120}?"
+    r"\b(?:(?:esta|estao|ficou|ficaram) (?:\w+ ){0,3}desalinhad\w*"
+    r"|nao (?:esta|estao|ficou|ficaram) (?:\w+ ){0,2}alinhad\w*)")
+_RE_CONDICIONAL = re.compile(r"\b(?:se|caso|quando)\s+(?:\w+\s+){0,2}$")
+
+# Na InHire, o remetente é <empresa>@ses-mail.inhire.app, com o mesmo nome curto do link da vaga.
+_RE_REMETENTE_INHIRE = re.compile(r"([a-z0-9-]+)@(?:[a-z0-9-]+\.)*inhire\.app\b")
+
 _PALAVRAS_VAZIAS = {"de", "da", "do", "das", "dos", "e", "em", "the", "of", "and", "for", "to",
                     "a", "o", "y", "la", "el", "en", "con", "with", "at", "in", "sr", "jr"}
 
@@ -151,6 +164,9 @@ def frase_de_negativa(email):
     for f in FRASES_NEGATIVA:
         if f in texto:
             return f
+    for m in _RE_SALARIO_FORA.finditer(texto):
+        if not _RE_CONDICIONAL.search(texto[:m.start()]):
+            return m.group(0)
     return None
 
 
@@ -184,9 +200,18 @@ def extrair_empresa(email):
             if normalizar(p) not in _GENERICOS_REMETENTE]
     if nome:
         return " ".join(nome)
+    if _empresa_inhire(email):
+        return _empresa_inhire(email).capitalize()
     dominio = (email.get("de") or "").rpartition("@")[2].lower()
     partes = [p for p in re.split(r"[.\-]", dominio) if p and p not in _GENERICOS_REMETENTE]
     return partes[0].capitalize() if partes else ""
+
+
+def _empresa_inhire(email):
+    """Nome curto da empresa no remetente da InHire ("gama@ses-mail.inhire.app" -> "gama"), ou ""."""
+    m = _RE_REMETENTE_INHIRE.search((email.get("de") or "").lower())
+    nome = m.group(1) if m else ""
+    return "" if nome.replace("-", "") in _GENERICOS_REMETENTE else nome
 
 
 def _palavras(texto):
@@ -201,6 +226,16 @@ def _empresa_aparece(empresa, texto):
     junto = nome.replace(" ", "")  # "Serasa Experian" no domínio vira "serasaexperian"
     padroes = [re.escape(nome).replace(r"\ ", r"[^a-z0-9]+"), re.escape(junto)]
     return any(re.search(r"(?<![a-z0-9])" + p + r"(?![a-z0-9])", texto) for p in padroes)
+
+
+def _empresa_no_cabecalho(k, v, email, cabecalho):
+    """A empresa da vaga no remetente ou no assunto. Na InHire, basta o nome curto do remetente
+    ser o do link da vaga: "XYZ" na fila pode escrever como "grupoxyz"."""
+    curto = _empresa_inhire(email)
+    if curto and (k.startswith(f"inhire:{curto}:")
+                  or f"//{curto}.inhire.app/" in (v.get("link") or "").lower()):
+        return True
+    return _empresa_aparece(v.get("empresa", ""), cabecalho)
 
 
 def _cobertura_do_cargo(cargo, texto):
@@ -229,7 +264,7 @@ def _vagas_da_empresa(fila_atual, email, status):
     for k, v in fila_atual["vagas"].items():
         if v.get("status") != status:
             continue
-        no_cabecalho = _empresa_aparece(v.get("empresa", ""), cabecalho)
+        no_cabecalho = _empresa_no_cabecalho(k, v, email, cabecalho)
         no_corpo = _empresa_aparece(v.get("empresa", ""), corpo)
         if not (no_cabecalho or no_corpo):
             continue
@@ -317,7 +352,7 @@ def casar_confirmacao(fila_atual, email):
         return _decidir_confirmacao(fila_atual, por_link[0], claro=True), por_link[0], [(por_link[0], 1.0)]
     candidatas = []
     for k, v in vagas:
-        no_cabecalho = _empresa_aparece(v.get("empresa", ""), cabecalho)
+        no_cabecalho = _empresa_no_cabecalho(k, v, email, cabecalho)
         no_corpo = _empresa_aparece(v.get("empresa", ""), corpo)
         if not (no_cabecalho or no_corpo):
             continue

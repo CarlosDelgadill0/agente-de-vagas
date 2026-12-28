@@ -450,6 +450,13 @@ Lever e Ashby).
       a negativa `movida` cuja vaga voltou a `Aplicado` com `marcado_em` anterior à negativa;
       a busca da tela relê a fila antes de gravar e antes de conferir links; a tarefa
       agendada busca 7 dias.
+    - Correção de 2026-12-28: três motivos deixavam recusas passar. (a) Recusa pelo salário não era
+      reconhecida: agora vale "faixa/pretensão/expectativa salarial" com "está desalinhada" ou "não
+      está alinhada" na mesma frase, e a forma condicional ("caso esteja") não conta. (b) Na
+      InHire, o nome da empresa na fila pode ser diferente do nome no remetente: o nome curto de
+      `<empresa>@ses-mail.inhire.app` é comparado com a chave e o link da vaga. (c) A tarefa
+      agendada pulava e-mail com assunto que parecia propaganda: agora uma busca por remetente traz
+      os sistemas de vagas, e todo resultado dela vai para o script.
 68. **Recomendação de currículo por vaga** (2026-12-10, `curriculos.py`). A tela mostra em cada
     vaga a etiqueta "Usar currículo N · nome". As categorias ficam num arquivo pessoal
     (`perfil/curriculos.json`, fora do Git; modelo fictício em `curriculos.exemplo.json`).

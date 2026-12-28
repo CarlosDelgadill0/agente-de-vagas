@@ -255,11 +255,15 @@ python negativas.py --emails negativas_entrada.json            # aplica
 python negativas.py --emails negativas_entrada.json --simular  # só mostra
 ```
 
-- É negativa só com uma frase clara de recusa (português, inglês ou espanhol). E-mail de
-  confirmação ("se você não for selecionado…") não conta.
+- É negativa só com uma frase clara de recusa (português, inglês ou espanhol), inclusive pelo
+  salário ("sua pretensão salarial está desalinhada"). E-mail de confirmação ("se você não for
+  selecionado…") não conta.
 - A vaga precisa estar como `Aplicado`, a empresa precisa aparecer no remetente, no nome do
   remetente ou no assunto, e o cargo é comparado com o texto. Casamento claro → `Reprovado`,
-  com a negativa anotada na observação (a observação antiga fica).
+  com a negativa anotada na observação (a observação antiga fica). Na InHire, o nome curto no
+  remetente já liga o e-mail à vaga, mesmo que a fila mostre outro nome para a empresa.
+- A tarefa lê todo e-mail vindo de um sistema de vagas (InHire, Greenhouse, Gupy e outros),
+  qualquer que seja o assunto: há recusa com assunto que parece propaganda.
 - Qualquer dúvida (ex.: duas vagas da mesma empresa sem cargo no e-mail, ou a empresa só
   no corpo e o cargo da fila escrito de outro jeito) → nada muda; o e-mail aparece em
   "A decidir" no `negativas_relatorio.md` até você marcar na tela.

@@ -80,6 +80,24 @@ class TestDeteccao(unittest.TestCase):
             with self.subTest(texto=texto[:40]):
                 self.assertIsNotNone(negativas.frase_de_negativa(email("1", texto)))
 
+    def test_recusa_pelo_salario(self):
+        for texto in ["No momento, a faixa salarial que buscamos para essa posição não está alinhada "
+                      "à sua expectativa.",
+                      "Você se candidatou à vaga, mas, neste momento, sua pretensão salarial está um "
+                      "pouco desalinhada com o que podemos oferecer."]:
+            with self.subTest(texto=texto[:40]):
+                self.assertIn("salarial", negativas.frase_de_negativa(email("1", texto)))
+
+    def test_salario_condicional_ou_alinhado_nao_e_negativa(self):
+        for texto in ["Recebemos sua candidatura. Caso a sua pretensão salarial esteja desalinhada, "
+                      "avisaremos.",
+                      "Recebemos sua candidatura. Se a pretensão salarial está desalinhada, fale com a "
+                      "gente.",
+                      "Sua pretensão salarial está alinhada à vaga. O time não está completo.",
+                      "Informe sua pretensão salarial. O horário não está alinhado ainda."]:
+            with self.subTest(texto=texto[:60]):
+                self.assertIsNone(negativas.frase_de_negativa(email("1", texto)))
+
     def test_confirmacao_com_recusa_condicional_nao_e_negativa(self):
         for texto in ["We received your application. If your qualifications are not a match for "
                       "the role, we will keep your resume on file.",
@@ -130,6 +148,45 @@ class TestCasar(unittest.TestCase):
     def test_confirmacao_nao_move(self):
         e = email("1", CONFIRMACAO.format(cargo="Group Product Manager"), nome="Gama")
         self.assertEqual(negativas.casar(self.f, e)[0], negativas.NAO_NEGATIVA)
+
+
+class TestRemetenteInhire(unittest.TestCase):
+    """O nome curto do remetente da InHire liga o e-mail à vaga, mesmo com outro nome na fila."""
+
+    TEXTO = "Olá! A faixa salarial que buscamos para essa posição não está alinhada à sua expectativa."
+
+    def fila_com(self, *vagas):
+        f = fila.vazia()
+        for link, empresa, cargo in vagas:
+            f, k, _ = adicionar(f, link, empresa=empresa, cargo=cargo)
+            f = fila.marcar(f, k, "Aplicado", "", AGORA)
+        return f
+
+    def recusa(self, de, assunto="Devolutiva - Product Manager - Pagamentos"):
+        return {"id": "1", "data": "2026-12-28", "de": de, "nome_remetente": "", "assunto": assunto,
+                "texto": self.TEXTO}
+
+    def test_nome_curto_do_remetente_acha_a_vaga(self):
+        f = self.fila_com(("https://grupoxyz.inhire.app/vagas/1/pm", "XYZ", "Product Manager - Pagamentos"),
+                          ("https://outra.inhire.app/vagas/2/pm", "Outra", "Product Manager - Pagamentos"))
+        resultado, k, _ = negativas.casar(f, self.recusa("grupoxyz@ses-mail.inhire.app"))
+        self.assertEqual((resultado, f["vagas"][k]["empresa"]), (negativas.MOVIDA, "XYZ"))
+
+    def test_nome_parecido_de_outra_empresa_nao_move(self):
+        f = self.fila_com(("https://grupoxyz.inhire.app/vagas/1/pm", "XYZ", "Product Manager - Pagamentos"))
+        for de in ("xyz2@ses-mail.inhire.app", "no-reply@inhire.app", "grupoxyz@golpe.invalid"):
+            with self.subTest(de=de):
+                self.assertEqual(negativas.casar(f, self.recusa(de))[0], negativas.SEM_VAGA)
+
+    def test_duas_vagas_da_empresa_sem_cargo_fica_em_duvida(self):
+        f = self.fila_com(("https://grupoxyz.inhire.app/vagas/1/pm", "XYZ", "Product Manager - Pagamentos"),
+                          ("https://grupoxyz.inhire.app/vagas/2/po", "XYZ", "Product Owner - Crédito"))
+        r = negativas.casar(f, self.recusa("grupoxyz@ses-mail.inhire.app", "Devolutiva"))
+        self.assertEqual(r[0], negativas.DUVIDA)
+
+    def test_empresa_da_candidatura_externa_vem_do_remetente(self):
+        self.assertEqual(negativas.extrair_empresa(self.recusa("grupoxyz@ses-mail.inhire.app", "Devolutiva")),
+                         "Grupoxyz")
 
 
 class TestProcessar(unittest.TestCase):
