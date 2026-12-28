@@ -2,6 +2,7 @@
 
 Uso:  python avaliacao_agente.py preparar --rodada piloto [--casos 12] [--grupo treino]
       python avaliacao_agente.py medir --rodada piloto
+      python avaliacao_agente.py revisar --rodada amostra --respostas "1 aplicar, 2 descartar, 3 duvida"
 
 "preparar" junta os anúncios guardados nos lotes (perfil/lotes) com a decisão da fila e grava em
 perfil/agente/rodadas/RODADA/casos/ um arquivo por vaga, SEM a decisão. As decisões ficam em
@@ -10,6 +11,9 @@ perfil/agente/gabarito.json, que os agentes não podem abrir. Tudo fica fora do 
 Os agentes (.claude/agents/) leem os casos e gravam na mesma rodada requisitos.json,
 avaliacao.json e critica.json. "medir" compara a decisão final com o gabarito e com a força que o
 app já dava, que é o número a superar.
+
+"revisar" guarda em perfil/agente/revisao.json o que a pessoa responde ao rever uma vaga sem ver a
+decisão antiga. A resposta revista vale sobre a da fila; "duvida" tira a vaga da medida.
 
 O grupo de cada vaga é fixo: "treino" (1 em cada 3) serve para ajustar as instruções; "prova"
 só deve ser usado no fim. Ajustar olhando a prova faria o agente parecer melhor do que é.
@@ -26,7 +30,7 @@ import sys
 import fila
 
 RAIZ = os.path.dirname(os.path.abspath(__file__))
-APLICAR, DESCARTAR = "aplicar", "descartar"
+APLICAR, DESCARTAR, DUVIDA = "aplicar", "descartar", "duvida"
 # Só motivos sobre a vaga em si. Encerrada, duplicada e "Outro" não dizem se ela servia.
 MOTIVOS = {"Requisito obrigatório que não atendo", "Escopo pouco aderente",
            "Local ou frequência presencial inviável", "Remuneração abaixo do mínimo"}
@@ -134,16 +138,41 @@ def respostas(pasta):
     return {str(r.get("n")): r for r in dados}
 
 
-def medir(raiz, rodada):
-    """{"total", "agente", "app", "por_decisao", "divergencias"} da rodada."""
-    pasta = _pasta(raiz, rodada)
+def _gabarito(raiz, rodada):
     try:
-        gabarito = ler(os.path.join(raiz, "perfil", "agente", "gabarito.json"))[rodada]
+        return ler(os.path.join(raiz, "perfil", "agente", "gabarito.json"))[rodada]
     except (OSError, KeyError) as exc:
         raise RodadaInvalida(f"rodada sem gabarito: {rodada}") from exc
+
+
+def _revisao(raiz):
+    caminho = os.path.join(raiz, "perfil", "agente", "revisao.json")
+    return ler(caminho) if os.path.exists(caminho) else {}
+
+
+def revisar(raiz, rodada, texto):
+    """Guarda as respostas da pessoa e devolve [(caso, decisão antiga, resposta)] da rodada."""
+    gabarito, novas = _gabarito(raiz, rodada), {}
+    for parte in filter(None, (p.strip() for p in texto.split(","))):
+        m = re.fullmatch(rf"(\d+)\s+({APLICAR}|{DESCARTAR}|{DUVIDA})", parte)
+        if not m or m[1] not in gabarito or m[1] in novas:
+            raise RodadaInvalida(f"resposta que não entendi: {parte!r}")
+        novas[m[1]] = m[2]
+    if not novas:
+        raise RodadaInvalida("nenhuma resposta")
+    gravar(os.path.join(raiz, "perfil", "agente", "revisao.json"),
+           {**_revisao(raiz), **{gabarito[n]["chave"]: r for n, r in novas.items()}})
+    return [({"n": int(n), **gabarito[n]}, gabarito[n]["decisao"], novas[n]) for n in sorted(novas, key=int)]
+
+
+def medir(raiz, rodada):
+    """{"total", "agente", "app", "por_decisao", "divergencias"} da rodada."""
+    pasta, revisao = _pasta(raiz, rodada), _revisao(raiz)
+    gabarito = {n: {**g, "decisao": revisao.get(g["chave"], g["decisao"])} for n, g in _gabarito(raiz, rodada).items()}
     dadas = respostas(pasta)
     if set(dadas) != set(gabarito):
         raise RodadaInvalida(f"casos sem resposta ou a mais: {sorted(set(dadas) ^ set(gabarito), key=str)}")
+    gabarito = {n: g for n, g in gabarito.items() if g["decisao"] != DUVIDA}
     por = {d: {"casos": 0, "agente": 0, "app": 0} for d in (APLICAR, DESCARTAR)}
     divergencias = []
     for n, g in sorted(gabarito.items(), key=lambda i: int(i[0])):
@@ -163,15 +192,23 @@ def medir(raiz, rodada):
 
 def main(argv=None, raiz=RAIZ):
     p = argparse.ArgumentParser(description="Mede o agente avaliador contra as decisões da pessoa.")
-    p.add_argument("acao", choices=("preparar", "medir"))
+    p.add_argument("acao", choices=("preparar", "medir", "revisar"))
     p.add_argument("--rodada", required=True)
     p.add_argument("--casos", type=int, default=12)
     p.add_argument("--grupo", choices=("treino", "prova"), default="treino")
+    p.add_argument("--respostas", default="")
     args = p.parse_args(argv)
     try:
         if args.acao == "preparar":
             pasta, n, total = preparar(raiz, args.rodada, args.casos, args.grupo)
             print(f"{n} casos ({args.grupo}) em {pasta}, de {total} com texto e decisão")
+            return 0
+        if args.acao == "revisar":
+            feitas = revisar(raiz, args.rodada, args.respostas)
+            print(f"{len(feitas)} respostas guardadas · iguais à decisão antiga: {sum(a == r for _, a, r in feitas)}")
+            for c, antiga, r in feitas:
+                if antiga != r:
+                    print(f"- caso {c['n']}: {c['cargo']} · {c['empresa']}: antes {antiga}, agora {r}")
             return 0
         r = medir(raiz, args.rodada)
     except (RodadaInvalida, fila.FilaInvalida, ValueError, OSError) as exc:

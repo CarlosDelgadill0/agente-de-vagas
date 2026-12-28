@@ -80,6 +80,25 @@ class TestRodada(unittest.TestCase):
             with self.subTest(ruim=ruim), self.assertRaises(av.RodadaInvalida):
                 av.medir(self.d, "r1")
 
+    def test_a_resposta_revista_vale_sobre_a_da_fila_e_duvida_sai(self):
+        self.preparar()
+        self.responder("avaliacao.json")
+        g = av.ler(os.path.join(self.d, "perfil", "agente", "gabarito.json"))["r1"]
+        outra = av.DESCARTAR if g["1"]["decisao"] == av.APLICAR else av.APLICAR
+        feitas = av.revisar(self.d, "r1", f"1 {outra}, 2 duvida")
+        self.assertEqual([(c["n"], a, r) for c, a, r in feitas],
+                         [(1, g["1"]["decisao"], outra), (2, g["2"]["decisao"], av.DUVIDA)])
+        r = av.medir(self.d, "r1")
+        self.assertEqual((r["total"], r["agente"]), (5, 4))
+        self.assertEqual([x["n"] for x in r["divergencias"]], [1])
+
+    def test_resposta_que_nao_da_para_entender_nao_grava_nada(self):
+        self.preparar()
+        for texto in ("", "1 talvez", "99 aplicar", "1 aplicar, 1 descartar", "1 aplicar, x"):
+            with self.subTest(texto=texto), self.assertRaises(av.RodadaInvalida):
+                av.revisar(self.d, "r1", texto)
+        self.assertFalse(os.path.exists(os.path.join(self.d, "perfil", "agente", "revisao.json")))
+
     def test_rodada_repetida_ou_com_caminho_e_recusada(self):
         self.preparar()
         for nome in ("r1", "../fora", "A B"):

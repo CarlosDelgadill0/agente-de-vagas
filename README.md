@@ -383,10 +383,13 @@ decisões que você já tomou. Eles não se inscrevem, não mudam a fila e só l
 ```powershell
 python avaliacao_agente.py preparar --rodada piloto --casos 12
 python avaliacao_agente.py medir --rodada piloto
+python avaliacao_agente.py revisar --rodada amostra --respostas "1 aplicar, 2 descartar, 3 duvida"
 ```
 
 - `preparar` usa anúncios já guardados e tira a sua decisão dos casos, para o agente não ver a resposta.
 - `medir` mostra em quantas vagas o agente e a força do app concordam com você, e onde divergem.
+- `revisar` guarda o que você responde ao rever uma vaga sem ver a decisão antiga. A resposta nova vale
+  sobre a da fila, e "duvida" tira a vaga da medida. A fila não muda.
 - O grupo `treino` serve para ajustar as instruções; o grupo `prova`, só para a medida final.
 - Entre uma etapa e outra, peça no Claude Code: "use o agente leitor-de-requisitos na rodada piloto". Os
   agentes usam o seu plano do Claude. Agente criado com a sessão aberta só aparece na próxima.
