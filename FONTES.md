@@ -1120,7 +1120,7 @@ Para Apple, Meta e 99, uma vaga boa entra pela opção "Adicionar vaga por link"
 Tecnicamente funcionaria: o robots.txt dos quadros libera as vagas, há mapa do site (Itaú 10 vagas,
 PagaLeve 7, Grupo Boticário 130) e a página traz `JobPosting`. **Não entra por causa dos
 [termos de uso para candidatos](https://www.gupy.io/termos-de-uso-recrutamento-e-selecao-candidatos)**
-(versão de 01/07/2026): eles proíbem "agregar, copiar ou duplicar" partes da plataforma, inclusive
-oportunidades de trabalho, e preveem suspensão da conta. A pessoa se candidata pela Gupy com a
+(versão de 01/07/2026): eles proíbem "agregar, copiar ou duplicar" partes da plataforma, "incluindo
+oportunidades de trabalho expiradas", e preveem suspensão da conta. A pessoa se candidata pela Gupy com a
 própria conta, então o risco seria dela. Rever só se os termos mudarem ou se a Gupy publicar um acesso
 para esse uso. O Itaú já está no app pelo SmartRecruiters.
