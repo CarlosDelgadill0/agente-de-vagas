@@ -1,5 +1,6 @@
 # Saída gerada a cada execução (dados, não código)
 vagas_produto.csv
+cache_mapas/
 estado_vagas.json
 resumo_vagas.md*
 fila_status.json*

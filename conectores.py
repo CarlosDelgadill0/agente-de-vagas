@@ -48,7 +48,8 @@ from urllib.parse import quote
 @dataclass(frozen=True)
 class Fonte:
     empresa: str     # nome exibido no CSV e no relatório
-    plataforma: str  # "greenhouse", "lever", "ashby", "smartrecruiters", "inhire", "teamtailor"
+    plataforma: str  # "greenhouse", "lever", "ashby", "smartrecruiters", "inhire", "teamtailor",
+                     # "google", "eightfold", "workday", "uber" (os três últimos: ver mapas.py),
                      # "himalayas" ou "4dayweek" (agregadores: cada vaga traz a própria empresa)
     slug: str        # identificador da empresa na plataforma
     chave: str       # chave da fonte na referência (estado_vagas.json) e no relatório
@@ -538,6 +539,66 @@ def markdown_para_texto(conteudo):
     return "\n".join(" ".join(l.split()) for l in linhas if l.strip())
 
 
+# --- Google (feed XML do portal de vagas) ------------------------------------
+# Arquivo público com todas as vagas abertas, em inglês, com descrição e locais. Só entram as
+# que têm um local no Brasil. "onsite" vem em quase todas, até nas de regime híbrido: parece o
+# valor padrão do feed, então não é lido como "presencial".
+def itens_google(texto):
+    """[{"id", "titulo", "link", "locais" (só no Brasil), "modalidade", "descricao_html"}]"""
+    try:
+        raiz = ET.fromstring(texto)
+    except (ET.ParseError, TypeError) as exc:
+        raise ValueError(f"feed do Google ilegível (formato inesperado): {exc}") from exc
+    if raiz.tag != "jobs":
+        raise ValueError("resposta sem a lista 'jobs' do Google (formato inesperado)")
+    itens = []
+    for job in raiz.iter("job"):
+        locais = []
+        for local in job.iter("location"):
+            if _texto(local.findtext("country")) in ("Brazil", "Brasil"):
+                estado = re.sub(r"^State of ", "", _texto(local.findtext("state")))
+                partes = [p for p in (_texto(local.findtext("city")), estado, "Brasil") if p]
+                locais.append(", ".join(dict.fromkeys(partes)))
+        if not locais:
+            continue
+        hibrida, remota = (_texto(job.findtext(k)) == "Yes" for k in ("isHybrid", "isRemote"))
+        itens.append({"id": _texto(job.findtext("jobid")), "titulo": _texto(job.findtext("title")),
+                      "link": _texto(job.findtext("url")), "locais": list(dict.fromkeys(locais)),
+                      "modalidade": "híbrido" if hibrida else "remoto" if remota else None,
+                      "descricao_html": job.findtext("description") or ""})
+    return itens
+
+
+def ler_google(texto, empresa):
+    itens = itens_google(texto)
+    vagas, incompletas = [], 0
+    for it in itens:
+        if not it["id"] or not it["titulo"] or not it["link"].startswith("https://"):
+            incompletas += 1
+            continue
+        vagas.append({"empresa": empresa, "id": it["id"], "cargo": it["titulo"],
+                      "localidade": "; ".join(it["locais"]), "link": it["link"],
+                      "modalidade": it["modalidade"], "descricao": html_para_texto(it["descricao_html"])})
+    return vagas, len(itens), incompletas
+
+
+# --- Portais lidos pelo mapa do site (Eightfold, Workday, Uber) ---------------
+def descricao_estruturada(texto):
+    """A descrição do JobPosting vem em HTML ou em texto com quebras de linha."""
+    return html_para_texto(texto) if re.search(r"<[a-zA-Z/][^>]*>", texto or "") else \
+        "\n".join(l for l in (" ".join(l.split()) for l in html.unescape(texto or "").splitlines()) if l)
+
+
+def ler_mapa(dados, empresa):
+    """dados: ver mapas.buscar. Página que ficou para a próxima busca conta como incompleta."""
+    if not isinstance(dados, dict) or not isinstance(dados.get("vagas"), list):
+        raise ValueError("resposta sem as vagas do mapa do site (formato inesperado)")
+    vagas = [{"empresa": empresa, "id": v["id"], "cargo": v["cargo"], "localidade": "; ".join(v["locais"]),
+              "link": v["link"], "modalidade": "remoto" if v["remoto"] else None,
+              "descricao": descricao_estruturada(v["descricao"])} for v in dados["vagas"]]
+    return vagas, dados["total"], dados["pendentes"]
+
+
 CONECTORES = {
     # content=true: a mesma consulta já traz a descrição de cada vaga (sem chamadas extras).
     "greenhouse": {"url": "https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true",
@@ -560,4 +621,11 @@ CONECTORES = {
                   "ler": ler_himalayas, "buscar": buscar_himalayas, "agregador": True},
     "4dayweek": {"url": "https://4dayweek.io/api/v2/jobs?country={slug}&category=product&limit=100",
                  "ler": ler_4dayweek, "buscar": buscar_4dayweek, "agregador": True},
+    # Feed XML com as vagas do mundo todo (~15 MB): "grande" usa o limite maior de leitura.
+    "google": {"url": "https://www.google.com/about/careers/applications/jobs/feed.xml",
+               "ler": ler_google, "grande": True},
+    # "mapa": lista de páginas publicada pelo portal; ver mapas.py.
+    "eightfold": {"url": "https://{slug}.eightfold.ai/careers/sitemap.xml", "ler": ler_mapa, "mapa": True},
+    "workday": {"url": "https://{slug}/siteMap.xml", "ler": ler_mapa, "mapa": True},
+    "uber": {"url": "https://jobs.uber.com/en/jobs/sitemap.xml", "ler": ler_mapa, "mapa": True},
 }

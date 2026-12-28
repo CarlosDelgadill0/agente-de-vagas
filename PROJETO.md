@@ -477,6 +477,10 @@ automática de segredos, dados pessoais e testes antes de publicar e no GitHub.
 etapas, medidos contra as decisões já tomadas. Piloto em 12 vagas: agente 11, app 6. Falta a pessoa
 rever uma amostra do gabarito e rodar a prova.
 
+**Portais próprios (2026-12-28; SPEC decisão 81; 511 testes OK):** Google, Uber, Mercado Livre, Coca-Cola
+e FEMSA no app, só com vagas no Brasil. Apple e Meta proíbem leitura por programas, e a 99 não tem
+fonte pública: seguem pelo portal. Total: 574 empresas e 3 agregadores.
+
 ## Próximo
 
 A pessoa reabre a tela pelo atalho e clica em "Atualizar" na fila real (Jeeves e

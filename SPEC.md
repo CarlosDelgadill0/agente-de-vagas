@@ -670,6 +670,20 @@ Lever e Ashby).
     - Os 4 erros do agente nas 22 vagas são do mesmo tipo: descartou vaga em que a pessoa se
       inscreveria, por faltar experiência no assunto do produto. É o mesmo rigor dos descartes em lote:
       de 47 vagas abertas mostradas de novo, a pessoa quis 18. Antes da prova, ajustar essa regra.
+81. **Portais próprios pelo mapa do site** (2026-12-28). Detalhes em FONTES.md.
+    - Regra ampliada: além de API ou feed documentado, vale mapa do site com `JobPosting`, dois padrões
+      públicos feitos para programas de busca, quando o robots.txt libera e as regras de uso
+      encontradas não proíbem. Por isso Apple e Meta ficam de fora, mesmo com mapa publicado.
+    - `mapas.py` serve a Uber, Eightfold (Mercado Livre) e Workday (Coca-Cola). O Google tem feed próprio.
+    - Leitura lenta: 2 páginas em paralelo com 1 s de intervalo e teto de 40 por busca, das mais
+      recentes para as mais antigas. A primeira versão era mais rápida e a Uber bloqueou (429).
+    - O que foi lido fica em `cache_mapas/` (fora do Git). Vaga de fora do Brasil não é reaberta; a do
+      Brasil, só quando a data do mapa muda.
+    - Bloqueio interrompe a leitura. Se nenhuma página nova puder ser lida, a fonte aparece como falha,
+      nunca como "em dia". Páginas que faltam contam como incompletas no relatório.
+    - Endereço do mapa que aponte para outro site é ignorado.
+    - Confirmação de vaga aberta: a página oficial com `JobPosting` = aberta; 404/410 = encerrada; sem os
+      dados = não listada. No Google, pelo feed.
 
 ## Próximos passos possíveis
 

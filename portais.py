@@ -7,9 +7,11 @@ Só rotas públicas e documentadas de cada plataforma, as mesmas famílias dos c
   Ashby:           a lista pública do quadro (posting-api/job-board/{quadro})
   InHire:          a lista pública da página de carreira (cabeçalho X-Tenant)
   Teamtailor:      o feed RSS público da página de vagas ({empresa}.teamtailor.com/jobs.rss)
+  Google:          o feed XML público com todas as vagas
+  Uber, Eightfold e Workday: a página da vaga, só pelos dados estruturados JobPosting (mapas.py)
 Sem credenciais, sem rotas internas, sem contornar bloqueios.
 
-Portais que montam a vaga no navegador (Amazon, Meta, Mercado Livre e outros) não têm
+Portais que montam a vaga no navegador (Amazon, Meta, Apple e outros) não têm
 rota pública documentada: o resultado é NAO_VERIFICAVEL, nunca "aberta". Um link de outro
 site que responde 404/410 é só "link quebrado" (NAO_VERIFICAVEL): sem a palavra do portal
 oficial, a vaga não é dada como encerrada.
@@ -31,7 +33,10 @@ import urllib.error
 import urllib.request
 
 from conectores import (descricao_lever, html_para_texto, local_4dayweek, localidade_himalayas,
-                        localidade_inhire, markdown_para_texto, paginas_teamtailor)
+                        descricao_estruturada, itens_google, localidade_inhire, markdown_para_texto,
+                        paginas_teamtailor)
+from conectores import CONECTORES
+from mapas import ENDERECO_DA_VAGA, locais_da_vaga, vaga_da_pagina
 
 ABERTA, ENCERRADA, NAO_LISTADA, NAO_VERIFICAVEL, FALHOU = (
     "aberta", "encerrada", "nao_listada", "nao_verificavel", "falhou")
@@ -61,13 +66,19 @@ _RE_4DAYWEEK = re.compile(r"^https://4dayweek\.io/job/([\w-]+)")
 _RE_TEAMTAILOR = re.compile(r"^https://([\w-]+)\.teamtailor\.com/(?:[a-z]{2}(?:-[A-Za-z]{2})?/)?jobs/(\d+)")
 
 
+_RE_GOOGLE = re.compile(r"^https://(?:careers\.google\.com|www\.google\.com/about/careers/applications)"
+                        r"/jobs/results/(\d+)")
+FEED_GOOGLE = CONECTORES["google"]["url"]
+_LIMITES = {FEED_GOOGLE: 60_000_000}  # as outras respostas são pequenas
+
+
 def abrir(url, cabecalhos=None, timeout=20):
     """GET simples. Devolve (status, texto); status None = falha de rede (texto = erro).
     Não lança exceção."""
     req = urllib.request.Request(url, headers={"User-Agent": AGENTE, **(cabecalhos or {})})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            return r.status, r.read(2_000_000).decode("utf-8", "replace")
+            return r.status, r.read(_LIMITES.get(url, 2_000_000)).decode("utf-8", "replace")
     except urllib.error.HTTPError as exc:
         return exc.code, ""
     except Exception as exc:  # noqa: BLE001 - rede, TLS, tempo esgotado
@@ -80,7 +91,8 @@ def identificar(link):
     link = (link or "").strip()
     for nome, regex in (("greenhouse", _RE_GREENHOUSE), ("smartrecruiters", _RE_SMART),
                         ("ashby", _RE_ASHBY), ("inhire", _RE_INHIRE), ("teamtailor", _RE_TEAMTAILOR),
-                        ("himalayas", _RE_HIMALAYAS), ("4dayweek", _RE_4DAYWEEK)):
+                        ("himalayas", _RE_HIMALAYAS), ("4dayweek", _RE_4DAYWEEK),
+                        ("google", _RE_GOOGLE), *ENDERECO_DA_VAGA.items()):
         m = regex.match(link)
         if m:
             return nome, m.groups()
@@ -227,6 +239,28 @@ def confirmar(link, abrir_url=abrir):
             return _resultado(NAO_LISTADA, "Teamtailor: a vaga não está no feed público do quadro")
         return _resultado(ABERTA, "Teamtailor (feed RSS público)", item["titulo"], "; ".join(item["locais"]),
                           html_para_texto(item["descricao_html"]))
+    if plataforma == "google":
+        status, texto = abrir_url(FEED_GOOGLE)
+        if status != 200:  # o feed fora do ar não diz nada sobre a vaga
+            return _resultado(FALHOU, f"o feed do Google respondeu HTTP {status}")
+        try:
+            item = next((i for i in itens_google(texto) if i["id"] == partes[0]), None)
+        except ValueError:
+            return _resultado(FALHOU, "Google: formato inesperado")
+        if item is None:
+            return _resultado(NAO_LISTADA, "Google: a vaga não está entre as do Brasil no feed público")
+        return _resultado(ABERTA, "Google (feed público de vagas)", item["titulo"], "; ".join(item["locais"]),
+                          html_para_texto(item["descricao_html"]))
+    if plataforma in ENDERECO_DA_VAGA:
+        nome = {"uber": "Uber", "eightfold": "Eightfold", "workday": "Workday"}[plataforma]
+        status, texto = abrir_url(link)
+        if status != 200:
+            return _por_status(status, texto, f"{nome}: a página oficial da vaga")
+        posting = vaga_da_pagina(texto)
+        if posting is None:  # vaga encerrada nesses portais abre uma página sem os dados
+            return _resultado(NAO_LISTADA, f"{nome}: a página não traz mais os dados da vaga")
+        return _resultado(ABERTA, f"{nome} (dados públicos da página da vaga)", posting["title"].strip(),
+                          "; ".join(locais_da_vaga(posting)[0]), descricao_estruturada(posting.get("description")))
     if plataforma == "navegador":
         return _resultado(NAO_VERIFICAVEL, f"{partes}: o portal monta a vaga no navegador e não tem "
                                            "rota pública documentada; confirme abrindo o link")

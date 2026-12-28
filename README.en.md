@@ -1,6 +1,6 @@
 # Job Search Agent (prototype)
 
-A local tool that finds Product Management openings at 569 companies, scores how well
+A local tool that finds Product Management openings at 574 companies, scores how well
 each one fits a candidate profile, and keeps them in a simple review queue in the browser.
 It's a personal project, built with Claude Code as a pair programmer.
 
@@ -19,7 +19,7 @@ It's a personal project, built with Claude Code as a pair programmer.
    - [Ashby Public Job Posting API](https://developers.ashbyhq.com/docs/public-job-posting-api):
      Nubank, Airwallex, Belvo, Enter, PPRO, Oscilar, Avra, Kraken, Supabase, Hopper and others
    - [SmartRecruiters Posting API](https://developers.smartrecruiters.com/docs/posting-api)
-     (paginated, Brazil only): Serasa Experian, Itaú Unibanco, Bosch, Wise
+     (paginated, Brazil only): Serasa Experian, Itaú Unibanco, Bosch, Wise, FEMSA
    - [InHire public career page route](https://docs.inhire.com.br/guides/guias/pagina-de-divulgacao/listar/)
      (no authentication; tenant in the `X-Tenant` header): Alelo, Nuvemshop, Loggi, Olist,
      Webmotors, Conta Azul, Sympla, Mottu, BRQ, Jeitto and 201 other Brazilian companies
@@ -29,6 +29,11 @@ It's a personal project, built with Claude Code as a pair programmer.
      aggregator, no key): only jobs open to people living in Brazil, linked back to Himalayas
    - [4dayweek public API](https://4dayweek.io/developers) (aggregator of flexible-schedule and
      remote jobs, no key): Product jobs open to Brazil, credited and linked back to 4dayweek.io
+
+   - Google Careers public XML feed: only jobs located in Brazil
+   - [Sitemaps](https://www.sitemaps.org/protocol.html) plus
+     [schema.org JobPosting](https://schema.org/JobPosting) data (`mapas.py`): Uber, Mercado Livre
+     and Coca-Cola, Brazil only. Pages are read slowly, up to 40 per run, and cached locally
 
    Sources are fetched in parallel (12 at a time); the report keeps the list order.
 2. **Filters** Product roles (PM, PO, GPM, Head of Product…) and removes duplicates.

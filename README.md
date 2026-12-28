@@ -2,7 +2,7 @@
 
 > **English:** [README.en.md](README.en.md)
 
-Lê as vagas públicas de 569 empresas e de 3 agregadores e gera um CSV com as vagas de Produto. A lista
+Lê as vagas públicas de 574 empresas e de 3 agregadores e gera um CSV com as vagas de Produto. A lista
 completa, com links, está em [FONTES.md](FONTES.md) ("No app"). As plataformas:
 
 - [API de leitura do Greenhouse Job Board](https://docs.greenhouse.io/job-board): iFood,
@@ -16,7 +16,7 @@ completa, com links, está em [FONTES.md](FONTES.md) ("No app"). As plataformas:
   Nubank, Airwallex, Belvo, Enter, PPRO, Oscilar, Avra, Kraken, Supabase, Hopper, PostHog, Mural Pay,
   Sensor Tower, ClickHouse e outras;
 - [Posting API do SmartRecruiters](https://developers.smartrecruiters.com/docs/posting-api):
-  Serasa Experian, Itaú Unibanco, Bosch e Wise (só vagas no Brasil; sem descrição, então
+  Serasa Experian, Itaú Unibanco, Bosch, Wise e FEMSA (só vagas no Brasil; sem descrição, então
   a força fica "a confirmar");
 - [Rota pública da página de divulgação da InHire](https://docs.inhire.com.br/guides/guias/pagina-de-divulgacao/listar/)
   (sem autenticação; o tenant vai no cabeçalho `X-Tenant`): Alelo, Nuvemshop, Loggi, Olist,
@@ -33,6 +33,14 @@ completa, com links, está em [FONTES.md](FONTES.md) ("No app"). As plataformas:
 - [API pública do 4dayweek](https://4dayweek.io/developers) (agregador de vagas com jornada
   flexível ou remotas, sem chave): só as de Produto que aceitam o Brasil. Crédito a
   [4dayweek.io](https://4dayweek.io), com o link da vaga lá.
+
+- Feed XML público do [portal de vagas do Google](https://www.google.com/about/careers/applications/jobs/feed.xml):
+  só as vagas com local no Brasil, com descrição;
+- [Mapa do site](https://www.sitemaps.org/protocol.html) e [dados estruturados da
+  vaga](https://schema.org/JobPosting) (`mapas.py`): Uber, Mercado Livre e Coca-Cola, só vagas no
+  Brasil. São os padrões que essas empresas publicam para programas de busca. O app lê devagar,
+  no máximo 40 páginas por busca, e guarda o que já leu em `cache_mapas/` (fora do Git). Na primeira
+  vez, a Uber leva várias buscas para ficar completa.
 
 As fontes são consultadas em paralelo (12 de cada vez); o relatório segue a ordem da lista.
 
@@ -566,6 +574,8 @@ Remove-Item teste_estado.json, teste_vagas.csv
   do exterior aceita quem mora no Brasil.
 - `requisitos.py`: requisitos explícitos do anúncio (obrigatório ou desejável).
 - `equivalencia.py`: mesma vaga com outro ID, situação, disponibilidade e recusa na equipe.
+- `mapas.py`: vagas pelo mapa do site (Uber, Mercado Livre, Coca-Cola), com o que já foi lido em
+  `cache_mapas/` (fora do Git).
 - `portais.py`: confirma no portal oficial (rotas públicas) se uma vaga está aberta.
 - `verificar_links.py`: disponibilidade das vagas que sumiram da busca (só a API oficial encerra).
 - `entrada_portal.py`: insere na fila só vagas confirmadas no portal oficial.

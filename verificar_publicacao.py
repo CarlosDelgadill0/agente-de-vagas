@@ -26,7 +26,7 @@ RAIZ = os.path.dirname(os.path.abspath(__file__))
 TERMOS = os.path.join("perfil", "termos_privados.txt")
 LIBERADA = "verificacao: ok"
 PROIBIDOS = re.compile(
-    r"^(perfil/|exportacoes/|\.env|fila_status\.json|estado_vagas\.json|vagas_produto\.csv|resumo_vagas\.md"
+    r"^(perfil/|exportacoes/|cache_mapas/|\.env|fila_status\.json|estado_vagas\.json|vagas_produto\.csv|resumo_vagas\.md"
     r"|exportacoes_estado\.json|negativas_(entrada|estado|relatorio)\.)|\.(pem|pfx|p12|key|docx?|pdf|zip)$", re.I)
 REGRAS = {
     "chave ou token": re.compile(

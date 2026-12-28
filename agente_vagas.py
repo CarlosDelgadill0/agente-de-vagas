@@ -14,16 +14,19 @@ Cada plataforma tem um conector em conectores.py (APIs oficiais, públicas, só 
 import argparse
 import csv
 import json
+import os
 import re
 import sys
 import time
 import urllib.error
 import urllib.request
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
 import aderencia
 import conectores
+import mapas
 import novidades
 import resumo
 from conectores import Fonte
@@ -304,6 +307,15 @@ FONTES = [
         ("Virtueyes", "virtueyes"), ("Vitru Educação", "vitru"), ("Voiter", "voiter"),
         ("Way2", "way2"), ("Wevy", "wevy-cloud"), ("Woba", "woba"), ("Wtime", "wtime"),
         ("Zerezes", "zerezes"), ("Zetadados", "zetadados"), ("Ável", "avel")]],
+    # Pedido da pessoa (2026-12-28): portais próprios. O Google publica um feed; Uber, Mercado
+    # Livre e Coca-Cola, o mapa do site com os dados de cada vaga (mapas.py). Só vagas no Brasil.
+    Fonte("Google", "google", "google", chave="google:google"),
+    Fonte("Uber", "uber", "uber", chave="uber:uber"),
+    Fonte("Mercado Livre", "eightfold", "mercadolibre", chave="eightfold:mercadolibre",
+          filtro="?domain=mercadolibre.com"),
+    Fonte("Coca-Cola", "workday", "coke.wd1.myworkdayjobs.com/coca-cola-careers",
+          chave="workday:coke.wd1.myworkdayjobs.com/coca-cola-careers"),
+    Fonte("FEMSA", "smartrecruiters", "FEMSA", chave="smartrecruiters:FEMSA"),
     Fonte("4dayweek", "4dayweek", "Brazil", chave="4dayweek:Brazil"),
 ]
 
@@ -343,11 +355,34 @@ def buscar_texto(url, timeout=20):
         return resp.read(5_000_000).decode("utf-8", "replace")
 
 
+LIMITE_GRANDE = 60_000_000  # o feed do Google tem ~15 MB
+PASTA_MAPAS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cache_mapas")  # fora do Git
+
+
+def buscar_pagina(url, timeout=30, limite=LIMITE_GRANDE):
+    """Baixa uma página, um mapa do site ou um feed grande, compactado quando o site aceita.
+    Passar do limite é erro: meia resposta pareceria vaga encerrada."""
+    req = urllib.request.Request(
+        url, headers={"User-Agent": "agente-vagas-prototipo/0.1", "Accept-Encoding": "gzip"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        corpo = resp.read(limite + 1)
+        if resp.headers.get("Content-Encoding") == "gzip":
+            corpo = zlib.decompressobj(zlib.MAX_WBITS | 16).decompress(corpo, limite + 1)
+    if len(corpo) > limite:
+        raise ValueError("resposta maior que o limite de leitura")
+    return corpo.decode("utf-8", "replace")
+
+
 def buscar_fonte(fonte):
     """Busca a resposta bruta de uma fonte na API oficial da plataforma dela.
     Plataforma paginada (SmartRecruiters, Teamtailor) junta as páginas no próprio conector;
-    feed RSS (Teamtailor) vem como texto e o conector faz a leitura."""
+    feed RSS (Teamtailor) vem como texto e o conector faz a leitura; portal lido pelo mapa do
+    site abre as páginas de vaga que ainda não leu (mapas.py)."""
     conector = conectores.CONECTORES[fonte.plataforma]
+    if conector.get("mapa"):
+        return mapas.buscar(fonte, buscar_pagina, PASTA_MAPAS)
+    if conector.get("grande"):
+        return buscar_pagina(fonte.url)
     baixar = buscar_texto if conector.get("texto") else buscar_json
     paginar = conector.get("buscar")
     return paginar(fonte, baixar) if paginar else baixar(fonte.url)

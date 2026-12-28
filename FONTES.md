@@ -2,7 +2,8 @@
 
 Pesquisa concluída em 2026-12-04; atualizado em 2026-12-28. **Mapa, não integração:** só as empresas marcadas como
 "no app" são consultadas pelo agente; as demais ficam aqui como referência. Links abertos e
-conferidos em 2026-12-04. Regras: só APIs públicas documentadas ou feeds autorizados; nada
+conferidos em 2026-12-04. Regras: só APIs públicas documentadas, feeds autorizados ou, desde
+2026-12-28, mapa do site com dados estruturados (ver "Portais próprios"); nada
 de login, credencial da empresa, contornar bloqueio, LinkedIn ou Glassdoor.
 
 ## No app
@@ -46,6 +47,11 @@ de login, credencial da empresa, contornar bloqueio, LinkedIn ou Glassdoor.
 | Itaú Unibanco | https://jobs.smartrecruiters.com/ItauUnibanco (citado em carreiras.itau.com.br) | SmartRecruiters | Posting API pública, só vagas no Brasil (descoberta ampla) |
 | Bosch | https://jobs.smartrecruiters.com/BoschGroup | SmartRecruiters | Posting API pública, só vagas no Brasil (descoberta ampla) |
 | Wise | https://jobs.smartrecruiters.com/Wise | SmartRecruiters | Posting API pública, só vagas no Brasil (descoberta ampla) |
+| FEMSA | https://jobs.smartrecruiters.com/FEMSA | SmartRecruiters | Posting API pública, só vagas no Brasil (portais próprios, 28/12) |
+| Google | https://www.google.com/about/careers/applications/jobs/results | portal próprio | feed XML público (portais próprios, 28/12) |
+| Uber | https://jobs.uber.com/ | portal próprio | mapa do site + JobPosting (portais próprios, 28/12) |
+| Mercado Livre | https://careers-meli.mercadolibre.com/ | Eightfold | mapa do site + JobPosting (portais próprios, 28/12) |
+| Coca-Cola | https://coke.wd1.myworkdayjobs.com/coca-cola-careers | Workday | mapa do site + JobPosting (portais próprios, 28/12) |
 | Getnet | https://job-boards.eu.greenhouse.io/getnet | Greenhouse | API pública do Job Board (lote InHire + Getnet) |
 | Alelo | https://alelo.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote InHire + Getnet) |
 | Nuvemshop | https://nuvemshop-tiendanube.inhire.app/vagas | InHire | rota pública documentada, sem autenticação (lote InHire + Getnet) |
@@ -608,17 +614,18 @@ lê essas páginas: sem scraping e sem endpoints internos. Links abertos em 2026
 | Empresa | Portal oficial |
 |---|---|
 | Amazon | https://www.amazon.jobs/ |
-| Google | https://www.google.com/about/careers/applications/jobs/results |
 | Meta | https://www.metacareers.com/jobs |
 | Apple | https://jobs.apple.com/pt-br/search |
+| 99 | https://careers.didiglobal.com/ |
+| Coca-Cola FEMSA Brasil | https://trabalheconosco.vagas.com.br/femsa/oportunidades |
 | Netflix | https://explore.jobs.netflix.net/careers |
 | PagaLeve | https://pagaleve.gupy.io/ |
 | ClickBus | https://clickbus.gupy.io/ (também tem quadro em https://clickbus.inhire.app/vagas) |
 | Adobe | https://adobe.wd5.myworkdayjobs.com/external_experienced |
-| Coca-Cola | https://careers.coca-colacompany.com/ (leva a https://coke.wd1.myworkdayjobs.com/coca-cola-careers) |
 | Revolut | https://www.revolut.com/careers/ |
 
 Loggi, Alelo e Nuvemshop saíram desta lista em 2026-12-11: entraram no app pelo conector InHire.
+Google e Coca-Cola saíram em 2026-12-28 (ver "Portais próprios", no fim deste arquivo).
 
 **Adicionar vaga por link (2026-12-07, SPEC decisão 63):** recurso opcional. Uma vaga
 vista num desses portais pode ser adicionada à fila pelo link oficial, com empresa e
@@ -640,15 +647,15 @@ existente*, *exige conector novo autorizado* ou *monitoramento pelo portal*.
 |---|---|---|---|---|
 | iFood | já integrada | https://job-boards.greenhouse.io/ifoodcarreiras | Greenhouse | nada |
 | Nubank | já integrada | https://jobs.ashbyhq.com/nubank | Ashby | nada |
-| Google | monitoramento pelo portal | https://www.google.com/about/careers/applications/jobs/results | portal próprio | API pública documentada |
+| Google | já integrada (2026-12-28) | https://www.google.com/about/careers/applications/jobs/results | portal próprio | nada: feed XML público |
 | Amazon | monitoramento pelo portal | https://www.amazon.jobs/ | portal próprio | API pública documentada |
-| Apple | monitoramento pelo portal | https://jobs.apple.com/pt-br/search | portal próprio | API pública documentada |
-| Meta | monitoramento pelo portal | https://www.metacareers.com/jobs | portal próprio | API pública documentada |
+| Apple | monitoramento pelo portal | https://jobs.apple.com/pt-br/search | portal próprio | as regras de uso proíbem leitura por programas |
+| Meta | monitoramento pelo portal | https://www.metacareers.com/jobs | portal próprio | o robots.txt proíbe coleta automática sem permissão escrita |
 | Netflix | monitoramento pelo portal | https://explore.jobs.netflix.net/careers | portal próprio | API pública documentada |
 | Microsoft | monitoramento pelo portal | https://jobs.careers.microsoft.com/ (leva a apply.careers.microsoft.com) | Eightfold | API pública documentada |
-| Mercado Livre | monitoramento pelo portal | https://careers-meli.mercadolibre.com/ | Eightfold (`mercadolibre.eightfold.ai`) | API pública documentada |
-| Uber | monitoramento pelo portal | https://www.uber.com/careers/ | não identificado | não encontramos quadro oficial compatível; a página recusou o acesso automático (HTTP 406), não contornado |
-| 99 | monitoramento pelo portal | https://careers.didiglobal.com/ (indicado pela página "quem somos" da 99) | portal próprio da DiDi | API pública documentada |
+| Mercado Livre | já integrada (2026-12-28) | https://careers-meli.mercadolibre.com/ | Eightfold (`mercadolibre.eightfold.ai`) | nada: mapa do site |
+| Uber | já integrada (2026-12-28) | https://jobs.uber.com/ | portal próprio, novo | nada: mapa do site. O `www.uber.com` segue recusando acesso automático (HTTP 406) e não é usado |
+| 99 | monitoramento pelo portal | https://careers.didiglobal.com/ (indicado pela página "quem somos" da 99) | portal próprio da DiDi | sem mapa do site nem feed; a lista vem de rota interna |
 | Luizalabs/Magalu | monitoramento pelo portal | https://carreiras.magazineluiza.com.br/ | 99jobs | API pública documentada |
 | Itaú | exige conector novo autorizado (Gupy); parte no app desde a descoberta ampla | https://carreiras.itau.com.br/ (vagas em `vemproitau.gupy.io` e no SmartRecruiters `ItauUnibanco`) | Gupy e SmartRecruiters | as vagas do SmartRecruiters entraram no app; as da Gupy exigem token da conta da empresa |
 | Grupo Boticário | exige conector novo autorizado | https://www.grupoboticario.com.br/carreiras/ (vagas em `grupoboticario.gupy.io`) | Gupy | a API da Gupy exige token da conta da empresa |
@@ -660,7 +667,7 @@ existente*, *exige conector novo autorizado* ou *monitoramento pelo portal*.
 | Heineken | monitoramento pelo portal | https://careers.theheinekencompany.com/ | SAP SuccessFactors | API pública documentada |
 | Bradesco | monitoramento pelo portal | https://banco.bradesco/carreiras/ (vagas em `bradesco.csod.com`) | Cornerstone | API pública documentada |
 | Santander | monitoramento pelo portal | https://www.santander.com.br/carreiras | não identificado | não encontramos quadro oficial compatível; a página recusou o acesso automático (HTTP 403), não contornado |
-| FEMSA | monitoramento pelo portal | https://www.femsa.com/ (seção de carreiras) | não identificado | não encontramos quadro oficial compatível; confirmar portal de vagas e sistema |
+| FEMSA | já integrada (2026-12-28), hoje sem vaga no Brasil | https://jobs.smartrecruiters.com/FEMSA | SmartRecruiters | a Coca-Cola FEMSA Brasil publica na Vagas.com, sem feed |
 | Keeta | monitoramento pelo portal | https://www.keeta-global.com/careers | não identificado | não encontramos quadro oficial compatível; confirmar portal de vagas e sistema |
 
 Observações:
@@ -1065,7 +1072,7 @@ conferidas na página. As outras, não: o link pode abrir nesse aviso.
 **Busca real em cópia da fila:** as 575 fontes responderam, em ~1 min. Entraram 13 vagas novas para
 revisar, nenhuma antiga saiu ou mudou, e a segunda busca não trouxe repetidas.
 
-**Cobertura atual do app:** 569 empresas e 3 agregadores (Jobgether, Himalayas e 4dayweek):
+**Cobertura do app em 28/12, antes dos portais próprios:** 569 empresas e 3 agregadores (Jobgether, Himalayas e 4dayweek):
 78 quadros no Greenhouse, 28 no Lever, 58 no Ashby, 4 no SmartRecruiters, 393 na InHire, 12 no
 Teamtailor, a Himalayas e o 4dayweek.
 
@@ -1079,3 +1086,33 @@ Teamtailor, a Himalayas e o 4dayweek.
 | Jooble | pede chave; não achei os limites nem os termos publicados por eles |
 | Personio | feed público documentado, mas voltado à Europa; não testado |
 | Quickin, Enlizt, Sólides, JobConvo, Abler | nenhuma documentação de API pública encontrada |
+
+## Portais próprios: Google, Uber, Mercado Livre, Coca-Cola, FEMSA (2026-12-28)
+
+Pedido da pessoa: FEMSA, Coca-Cola, Airbnb, Mercado Livre, Nubank, iFood, Google, Meta, Apple, Uber
+e 99. Airbnb, Nubank e iFood já estavam no app.
+
+**Caminho novo, mapa do site.** O portal publica a lista das páginas de vaga (`sitemap.xml`,
+https://www.sitemaps.org/protocol.html) e, em cada página, os dados da vaga num formato padrão
+(`JobPosting`, https://schema.org/JobPosting). Os dois existem para programas de busca. Critério
+para usar: o robots.txt libera essas páginas **e** as regras de uso encontradas não proíbem leitura por
+programas. Só esses dados são lidos: nada de rota interna, login ou texto raspado da tela.
+
+| Empresa | Entrou? | Fonte | Observação |
+|---|---|---|---|
+| Google | sim | [feed XML](https://www.google.com/about/careers/applications/jobs/feed.xml), fora das áreas bloqueadas no robots.txt | 2.442 vagas no mundo, 41 no Brasil; nenhuma de Produto hoje |
+| Uber | sim | `jobs.uber.com/en/jobs/sitemap.xml` | robots.txt libera tudo. O endereço não traz o título, então é preciso abrir cada página (934). Limita o ritmo (HTTP 429) |
+| Mercado Livre | sim | `mercadolibre.eightfold.ai/careers/sitemap.xml` | 635 vagas, 258 no Brasil. Só abre as que têm "produto" no endereço |
+| Coca-Cola | sim | `coke.wd1.myworkdayjobs.com/coca-cola-careers/siteMap.xml` | 100 vagas, 1 no Brasil. O Workday às vezes recusa por excesso de consultas (HTTP 429): a fonte falha e volta na busca seguinte |
+| FEMSA | sim | SmartRecruiters `FEMSA` (API pública) | 14 vagas no México, no Peru e nos EUA; 0 no Brasil. A Coca-Cola FEMSA Brasil publica na Vagas.com, sem feed (16 vagas, todas operacionais, em 28/12) |
+| Apple | não | publica mapa do site | as [regras de uso](https://www.apple.com/legal/internet-services/terms/site.html) proíbem robôs e qualquer leitura automática |
+| Meta | não | publica mapa do site | o [robots.txt](https://www.metacareers.com/robots.txt) proíbe coleta automática sem permissão por escrito |
+| 99 (DiDi) | não | `careers.didiglobal.com` | sem mapa do site nem feed; a lista só vem de rota interna |
+
+Os termos gerais da Uber e da Coca-Cola não puderam ser lidos (a página recusou ou não existe mais).
+Para Apple, Meta e 99, uma vaga boa entra pela opção "Adicionar vaga por link".
+
+**Cobertura atual do app:** 574 empresas e 3 agregadores, em 580 fontes.
+
+O mesmo caminho pode servir a empresas da Gupy: o robots.txt dos quadros testados libera as vagas, há mapa
+do site e a página traz `JobPosting` (conferido na Solar Coca-Cola). Não integrado.

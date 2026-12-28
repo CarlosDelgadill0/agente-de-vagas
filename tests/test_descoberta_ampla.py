@@ -67,7 +67,8 @@ class TestCadastro(unittest.TestCase):
                     "himalayas": "https://himalayas.app/jobs/api/search?country=",
                     "4dayweek": "https://4dayweek.io/api/v2/jobs?country="}
         for f in agente_vagas.FONTES:
-            if f.plataforma in ("inhire", "teamtailor"):  # test_inhire.py e test_lote_dezembro.py
+            # Conferidas em test_inhire.py, test_lote_dezembro.py e test_portais_proprios.py.
+            if f.plataforma in ("inhire", "teamtailor", "google", "eightfold", "workday", "uber"):
                 continue
             with self.subTest(fonte=f.chave):
                 self.assertTrue(f.url.startswith(dominios[f.plataforma] + f.slug))
