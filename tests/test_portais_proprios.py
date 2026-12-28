@@ -85,9 +85,9 @@ class TestFontes(unittest.TestCase):
             "workday:coke.wd1.myworkdayjobs.com/coca-cola-careers":
                 "https://coke.wd1.myworkdayjobs.com/coca-cola-careers/siteMap.xml"})
 
-    def test_portal_que_proibe_leitura_automatica_nao_entra(self):
+    def test_portal_com_regras_que_proibem_nao_entra(self):
         for f in agente_vagas.FONTES:
-            self.assertNotRegex(f.url, r"apple\.com|metacareers\.com|facebook\.com")
+            self.assertNotRegex(f.url, r"apple\.com|metacareers\.com|facebook\.com|gupy\.io")
 
 
 class TestGoogle(unittest.TestCase):

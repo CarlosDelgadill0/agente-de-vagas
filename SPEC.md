@@ -673,7 +673,8 @@ Lever e Ashby).
 81. **Portais próprios pelo mapa do site** (2026-12-28). Detalhes em FONTES.md.
     - Regra ampliada: além de API ou feed documentado, vale mapa do site com `JobPosting`, dois padrões
       públicos feitos para programas de busca, quando o robots.txt libera e as regras de uso
-      encontradas não proíbem. Por isso Apple e Meta ficam de fora, mesmo com mapa publicado.
+      encontradas não proíbem. Por isso Apple, Meta e Gupy ficam de fora, mesmo com mapa publicado. Na
+      Gupy, o risco seria a suspensão da conta que a pessoa usa para se candidatar.
     - `mapas.py` serve a Uber, Eightfold (Mercado Livre) e Workday (Coca-Cola). O Google tem feed próprio.
     - Leitura lenta: uma página por vez, 1,5 s de intervalo e teto de 30 por busca, das mais recentes
       para as mais antigas. A primeira versão era rápida demais: depois de ~400 páginas em poucos

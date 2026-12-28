@@ -996,7 +996,7 @@ fonte dela foi trocada.
 | Real Work From Anywhere | 2 vagas novas, mas os termos de uso não estão publicados |
 | Remotive, Working Nomads, RemoteOK, Arbeitnow | nada de Produto novo aberto ao Brasil |
 | The Muse | a API documentada respondeu 404 |
-| Gupy | continua exigindo o token de cada empresa |
+| Gupy | continua exigindo o token de cada empresa; os termos proíbem agregar as vagas (ver "Gupy: avaliada e fora") |
 | Remotar, Trampos, Programathor, Vagas.com, Coodesh | sem API ou feed público documentado |
 | We Work Remotely | fora pelos termos de uso |
 
@@ -1109,10 +1109,18 @@ programas. Só esses dados são lidos: nada de rota interna, login ou texto rasp
 | Meta | não | publica mapa do site | o [robots.txt](https://www.metacareers.com/robots.txt) proíbe coleta automática sem permissão por escrito |
 | 99 (DiDi) | não | `careers.didiglobal.com` | sem mapa do site nem feed; a lista só vem de rota interna |
 
-Os termos gerais da Uber e da Coca-Cola não puderam ser lidos (a página recusou ou não existe mais).
+Os termos gerais da Uber, da Coca-Cola e do Mercado Livre não puderam ser lidos (a página recusou ou não
+existe mais). Os do Google só proíbem ler o que o robots.txt bloqueia, e o feed não está bloqueado.
 Para Apple, Meta e 99, uma vaga boa entra pela opção "Adicionar vaga por link".
 
 **Cobertura atual do app:** 574 empresas e 3 agregadores, em 580 fontes.
 
-O mesmo caminho pode servir a empresas da Gupy: o robots.txt dos quadros testados libera as vagas, há mapa
-do site e a página traz `JobPosting` (conferido na Solar Coca-Cola). Não integrado.
+### Gupy: avaliada e fora (2026-12-28)
+
+Tecnicamente funcionaria: o robots.txt dos quadros libera as vagas, há mapa do site (Itaú 10 vagas,
+PagaLeve 7, Grupo Boticário 130) e a página traz `JobPosting`. **Não entra por causa dos
+[termos de uso para candidatos](https://www.gupy.io/termos-de-uso-recrutamento-e-selecao-candidatos)**
+(versão de 01/07/2026): eles proíbem "agregar, copiar ou duplicar" partes da plataforma, inclusive
+oportunidades de trabalho, e preveem suspensão da conta. A pessoa se candidata pela Gupy com a
+própria conta, então o risco seria dela. Rever só se os termos mudarem ou se a Gupy publicar um acesso
+para esse uso. O Itaú já está no app pelo SmartRecruiters.

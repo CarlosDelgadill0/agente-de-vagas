@@ -5,7 +5,7 @@ Dois padrões públicos e documentados, os mesmos que o Google usa para achar va
   JobPosting (JSON-LD)   https://schema.org/JobPosting           (os dados da vaga, na página dela)
 
 Só entra portal cujo robots.txt libera essas páginas e que não proíbe a leitura automática nas
-regras de uso (Apple e Meta proíbem: ficam de fora). Nada de rota interna, login ou texto
+regras de uso (Apple, Meta e Gupy proíbem: ficam de fora). Nada de rota interna, login ou texto
 raspado da tela: página sem JobPosting é ignorada. Bloqueio (403, 429) interrompe a leitura.
 
 Abrir centenas de páginas todo dia seria abuso. Por isso: o título ou o país no endereço, quando
