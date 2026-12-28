@@ -90,13 +90,20 @@ class TestRodada(unittest.TestCase):
                          [(1, g["1"]["decisao"], outra), (2, g["2"]["decisao"], av.DUVIDA)])
         r = av.medir(self.d, "r1")
         self.assertEqual((r["total"], r["agente"]), (5, 4))
-        self.assertEqual([x["n"] for x in r["divergencias"]], [1])
+        self.assertEqual([(x["n"], x["motivo_da_pessoa"]) for x in r["divergencias"]], [(1, "revisto por ela")])
 
     def test_resposta_que_nao_da_para_entender_nao_grava_nada(self):
         self.preparar()
+        self.responder("avaliacao.json")
         for texto in ("", "1 talvez", "99 aplicar", "1 aplicar, 1 descartar", "1 aplicar, x"):
             with self.subTest(texto=texto), self.assertRaises(av.RodadaInvalida):
                 av.revisar(self.d, "r1", texto)
+        self.assertFalse(os.path.exists(os.path.join(self.d, "perfil", "agente", "revisao.json")))
+
+    def test_so_guarda_resposta_depois_que_os_agentes_avaliaram(self):
+        self.preparar()
+        with self.assertRaises(av.RodadaInvalida):
+            av.revisar(self.d, "r1", "1 aplicar")
         self.assertFalse(os.path.exists(os.path.join(self.d, "perfil", "agente", "revisao.json")))
 
     def test_rodada_repetida_ou_com_caminho_e_recusada(self):

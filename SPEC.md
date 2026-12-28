@@ -659,6 +659,12 @@ Lever e Ashby).
     - Piloto (12 vagas de treino, metade de cada decisão): agente 11, app 6. Antes do crítico, 10. Nas
       6 descartadas, agente 6 e app 1. É pouco caso para concluir, e parte dos descartes seguiu
       sugestão do próprio Claude, o que favorece o agente. Só a prova, com gabarito revisto, decide.
+    - Revisão às cegas de 10 vagas (2026-12-28): a pessoa repetiu a decisão antiga em 6 e mudou 3 dos 5
+      descartes para "aplicaria". Os descartes em lote foram rígidos demais, e o número do piloto vale
+      menos do que parece.
+    - Vazamento: na avaliação dessas 10, o agente recebeu as respostas, porque o Claude Code copia as
+      últimas mensagens da pessoa para cada agente. O próprio agente avisou, e a medida foi descartada.
+      O piloto foi conferido e não teve isso. Agora `revisar` só aceita resposta depois dos agentes.
 
 ## Próximos passos possíveis
 

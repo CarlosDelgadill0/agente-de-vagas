@@ -13,7 +13,9 @@ avaliacao.json e critica.json. "medir" compara a decisão final com o gabarito e
 app já dava, que é o número a superar.
 
 "revisar" guarda em perfil/agente/revisao.json o que a pessoa responde ao rever uma vaga sem ver a
-decisão antiga. A resposta revista vale sobre a da fila; "duvida" tira a vaga da medida.
+decisão antiga. A resposta revista vale sobre a da fila; "duvida" tira a vaga da medida. Só aceita respostas
+depois que os agentes avaliaram a rodada: o Claude Code copia para cada agente as últimas mensagens da
+pessoa, e uma resposta dada antes chegaria a ele.
 
 O grupo de cada vaga é fixo: "treino" (1 em cada 3) serve para ajustar as instruções; "prova"
 só deve ser usado no fim. Ajustar olhando a prova faria o agente parecer melhor do que é.
@@ -153,6 +155,7 @@ def _revisao(raiz):
 def revisar(raiz, rodada, texto):
     """Guarda as respostas da pessoa e devolve [(caso, decisão antiga, resposta)] da rodada."""
     gabarito, novas = _gabarito(raiz, rodada), {}
+    respostas(_pasta(raiz, rodada))  # sem a avaliação dos agentes, a resposta da pessoa vazaria para eles
     for parte in filter(None, (p.strip() for p in texto.split(","))):
         m = re.fullmatch(rf"(\d+)\s+({APLICAR}|{DESCARTAR}|{DUVIDA})", parte)
         if not m or m[1] not in gabarito or m[1] in novas:
@@ -182,7 +185,7 @@ def medir(raiz, rodada):
         linha["app"] += g["app"] == g["decisao"]
         if dadas[n]["decisao"] != g["decisao"]:
             divergencias.append({"n": int(n), "empresa": g["empresa"], "cargo": g["cargo"], "pessoa": g["decisao"],
-                                 "motivo_da_pessoa": g["observacao"] or g["motivo"] or "",
+                                 "motivo_da_pessoa": "revisto por ela" if g["chave"] in revisao else g["observacao"] or g["motivo"] or "",
                                  "agente": dadas[n]["decisao"], "motivo_do_agente": dadas[n].get("motivo") or "",
                                  "link": g["link"]})
     soma = {c: sum(p[c] for p in por.values()) for c in ("casos", "agente", "app")}
