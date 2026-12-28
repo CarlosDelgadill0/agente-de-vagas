@@ -473,6 +473,10 @@ salário, empresa da InHire com outro nome na fila e e-mail com assunto que pare
 **Segurança (2026-12-28; SPEC decisão 79):** cópia diária dos dados fora do Git e verificação
 automática de segredos, dados pessoais e testes antes de publicar e no GitHub.
 
+**Agente avaliador (2026-12-28; SPEC decisão 80; 481 testes OK):** três agentes avaliam a vaga em
+etapas, medidos contra as decisões já tomadas. Piloto em 12 vagas: agente 11, app 6. Falta a pessoa
+rever uma amostra do gabarito e rodar a prova.
+
 ## Próximo
 
 A pessoa reabre a tela pelo atalho e clica em "Atualizar" na fila real (Jeeves e

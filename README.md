@@ -371,6 +371,26 @@ Antes de cada envio, o gancho também roda todos os testes. O GitHub repete a ve
 publicação (`.github/workflows/verificar.yml`), só com permissão de leitura; lá, os seus termos
 privados não existem, então a conferência deles acontece só no seu computador.
 
+### Agente avaliador de vagas (`.claude/agents/`, `avaliacao_agente.py`)
+
+Experimento: três agentes do Claude Code avaliam uma vaga em etapas, e o resultado é medido contra as
+decisões que você já tomou. Eles não se inscrevem, não mudam a fila e só leem e gravam arquivos.
+
+1. `leitor-de-requisitos`: separa o obrigatório do desejável, com o trecho do anúncio. Não conhece você.
+2. `avaliador-de-aderencia`: compara com o seu perfil e recomenda aplicar ou descartar.
+3. `critico-da-avaliacao`: tenta derrubar a conclusão e grava a decisão final.
+
+```powershell
+python avaliacao_agente.py preparar --rodada piloto --casos 12
+python avaliacao_agente.py medir --rodada piloto
+```
+
+- `preparar` usa anúncios já guardados e tira a sua decisão dos casos, para o agente não ver a resposta.
+- `medir` mostra em quantas vagas o agente e a força do app concordam com você, e onde divergem.
+- O grupo `treino` serve para ajustar as instruções; o grupo `prova`, só para a medida final.
+- Entre uma etapa e outra, peça no Claude Code: "use o agente leitor-de-requisitos na rodada piloto". Os
+  agentes usam o seu plano do Claude. Agente criado com a sessão aberta só aparece na próxima.
+
 ### Etiqueta "Usar currículo N" (`curriculos.py`)
 
 Cada vaga na tela mostra qual versão do currículo usar. As categorias e as palavras que as
@@ -549,6 +569,7 @@ Remove-Item teste_estado.json, teste_vagas.csv
 - `exportar.py`: planilha das candidaturas, só com o que é novo desde a última exportação.
 - `fila_status.json`: suas marcações (fora do Git).
 - `lote.py`: atualiza a fila e separa o lote do dia (`perfil/lotes/`), sem enviar nada.
+- `avaliacao_agente.py` e `.claude/agents/`: agentes que avaliam vagas e a medida de acerto deles.
 - `copia_seguranca.py`: cópia diária dos dados que ficam fora do Git, conferida depois de gravada.
 - `verificar_publicacao.py`, `.githooks/`, `.github/workflows/verificar.yml`: barram segredo, dado
   pessoal e teste com falha antes e depois de publicar.

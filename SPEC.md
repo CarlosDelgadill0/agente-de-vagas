@@ -646,6 +646,19 @@ Lever e Ashby).
       commit para. No GitHub, o mesmo comando roda com permissão só de leitura e ações fixadas pelo
       código exato da versão.
     - Os nomes das contratantes vetadas saíram dos testes: ficam só em `perfil/criterios.json`.
+80. **Agente avaliador, medido antes de ser usado** (2026-12-28). Experimento; não muda a fila.
+    - Três papéis separados (leitor, avaliador, crítico), cada um com arquivo próprio de entrada e saída:
+      dá para ver em que etapa o erro nasceu. O leitor não recebe o perfil, para não ler o anúncio
+      já torcendo por um resultado.
+    - Menor permissão: só ler e gravar arquivo. O texto do anúncio vem de fora e pode tentar dar
+      ordens; sem terminal nem internet, uma ordem dessas não tem o que fazer.
+    - Gabarito: vagas aplicadas x descartadas por motivo da própria vaga. Encerrada, duplicada e
+      "Outro" ficam de fora. Um terço é treino e o resto é prova, com divisão fixa pela chave.
+    - Limite conhecido: parte das decisões foi tomada em lote, então o gabarito também erra. As
+      divergências voltam para a pessoa rever antes de ajustar as instruções.
+    - Piloto (12 vagas de treino, metade de cada decisão): agente 11, app 6. Antes do crítico, 10. Nas
+      6 descartadas, agente 6 e app 1. É pouco caso para concluir, e parte dos descartes seguiu
+      sugestão do próprio Claude, o que favorece o agente. Só a prova, com gabarito revisto, decide.
 
 ## Próximos passos possíveis
 

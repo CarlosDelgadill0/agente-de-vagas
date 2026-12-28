@@ -21,3 +21,6 @@ perfil/
 # Exportações de candidaturas (dados pessoais)
 exportacoes/
 exportacoes_estado.json*
+
+# Ajustes locais do Claude Code
+.claude/settings.local.json
