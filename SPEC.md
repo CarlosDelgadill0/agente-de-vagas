@@ -665,6 +665,11 @@ Lever e Ashby).
     - Vazamento: na avaliação dessas 10, o agente recebeu as respostas, porque o Claude Code copia as
       últimas mensagens da pessoa para cada agente. O próprio agente avisou, e a medida foi descartada.
       O piloto foi conferido e não teve isso. Agora `revisar` só aceita resposta depois dos agentes.
+    - Medida refeita em sessão limpa: agente 8 de 10, app 6 de 10; o crítico não mudou nada. No piloto,
+      com uma decisão revista depois, o agente ficou com 10 de 12 e o app com 7.
+    - Os 4 erros do agente nas 22 vagas são do mesmo tipo: descartou vaga em que a pessoa se
+      inscreveria, por faltar experiência no assunto do produto. É o mesmo rigor dos descartes em lote:
+      de 47 vagas abertas mostradas de novo, a pessoa quis 18. Antes da prova, ajustar essa regra.
 
 ## Próximos passos possíveis
 
