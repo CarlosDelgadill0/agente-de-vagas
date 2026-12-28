@@ -470,6 +470,9 @@ A força das vagas muda na próxima atualização.
 **Recusas que a rotina deixava passar (2026-12-28; SPEC decisão 67; 453 testes OK):** recusa pelo
 salário, empresa da InHire com outro nome na fila e e-mail com assunto que parece propaganda.
 
+**Segurança (2026-12-28; SPEC decisão 79):** cópia diária dos dados fora do Git e verificação
+automática de segredos, dados pessoais e testes antes de publicar e no GitHub.
+
 ## Próximo
 
 A pessoa reabre a tela pelo atalho e clica em "Atualizar" na fila real (Jeeves e

@@ -4,6 +4,8 @@ Greenhouse/Ashby/Lever/InHire e a coleta em paralelo.
 Dados FICTÍCIOS (sem rede), arquivos temporários, servidor em 127.0.0.1 numa porta livre.
 """
 
+import json
+import os
 import threading
 import time
 import unittest
@@ -76,12 +78,20 @@ class TestCadastro(unittest.TestCase):
                          "https://boards-api.greenhouse.io/v1/boards/openfx/jobs?content=true")
         self.assertEqual(por_chave["inhire:mottu"].url, "https://api.inhire.app/job-posts/public/pages")
 
-    def test_nenhuma_contratante_vetada_nem_quadro_de_outra_empresa(self):
+    def test_nenhuma_contratante_vetada_pela_pessoa(self):
+        # Os nomes ficam só nos critérios pessoais, fora do Git; sem eles não há o que conferir.
+        caminho = os.path.join(os.path.dirname(os.path.abspath(agente_vagas.__file__)), "perfil", "criterios.json")
+        if not os.path.exists(caminho):
+            self.skipTest("critérios pessoais não estão neste computador")
+        with open(caminho, encoding="utf-8") as f:
+            vetadas = json.load(f).get("empresas_bloqueadas", [])
         nomes = {f.empresa.lower() for f in agente_vagas.FONTES} | {f.slug.lower() for f in agente_vagas.FONTES}
         palavras = {p for n in nomes for p in n.replace("-", " ").split()}
-        for vetada in ("ambev", "ab inbev", "abinbev", "bees", "zé delivery", "zedelivery"):
-            with self.subTest(vetada=vetada):  # nome inteiro ou palavra ("Omnibees" não é BEES)
-                self.assertNotIn(vetada, nomes | palavras)
+        for vetada in {v.lower() for v in vetadas} | {v.lower().replace(" ", "") for v in vetadas}:
+            with self.subTest():  # nome inteiro ou palavra; a mensagem não mostra o nome
+                self.assertFalse(vetada in nomes | palavras, "há uma contratante vetada nas fontes")
+
+    def test_nenhum_quadro_de_outra_empresa(self):
         # "next" na InHire é a InHire Next, não o Banco Next; "globo" no Ashby é outra empresa.
         slugs = {f.chave for f in agente_vagas.FONTES}
         self.assertFalse({"inhire:next", "ashby:globo", "lever:azul"} & slugs)

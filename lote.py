@@ -6,6 +6,7 @@ Uso:  python lote.py [--tamanho 20] [--saida perfil/lotes]
 O primeiro comando roda a mesma busca do botão "Atualizar vagas" e grava
 perfil/lotes/AAAA-MM-DD.json (fora do Git) com as próximas vagas "A revisar": descrição,
 requisitos, currículo indicado e, no Greenhouse, as perguntas do formulário (API pública).
+Antes, faz a cópia de segurança do dia, se ela estiver configurada (copia_seguranca.py).
 Serve de material para a rotina diária escrever a recomendação. Nenhuma candidatura é
 enviada, nenhum dado pessoal sai do computador e nenhum status muda.
 
@@ -17,8 +18,10 @@ import json
 import os
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
 
 import aderencia
+import copia_seguranca
 import curriculos
 import equivalencia
 import fila
@@ -131,6 +134,8 @@ def main(argv=None, criar_app=servidor.App):
             v = app.fila["vagas"][k]
             print(f"{v['status']}: {v['cargo']} · {v['empresa']}")
             return 0
+        for aviso in copia_seguranca.diaria(args.dados, datetime.now()):  # antes de mexer na fila
+            print(aviso)
         lote = montar(app, args.tamanho)
         caminho = gravar(args.saida or os.path.join(args.perfil, "lotes"), lote)
     except (aderencia.CriteriosInvalidos, curriculos.CurriculosInvalidos, fila.FilaInvalida,

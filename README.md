@@ -335,6 +335,42 @@ python exportar.py --tudo     # tudo
 python exportar.py --simular  # só as contagens
 ```
 
+### Cópia de segurança (`copia_seguranca.py`)
+
+A fila, os currículos e as respostas ficam fora do Git, então só existem neste computador. Diga onde
+guardar as cópias em `perfil/copia_seguranca.json`, fora da pasta do projeto:
+
+```json
+{"destinos": ["C:/caminho/das/copias"], "manter": 14}
+```
+
+O lote do dia faz uma cópia por dia antes de mexer na fila. Para fazer, conferir ou restaurar à mão:
+
+```powershell
+python copia_seguranca.py
+python copia_seguranca.py --conferir ARQUIVO.zip
+python copia_seguranca.py --restaurar ARQUIVO.zip --para PASTA_VAZIA
+```
+
+- Cada cópia é relida e comparada depois de gravada. Restaurar nunca escreve por cima.
+- Ficam as 14 mais recentes; só saem arquivos com o nome que o programa dá.
+- O `.zip` não tem senha. Cópia no mesmo computador protege de erro e arquivo estragado, não de defeito
+  no disco: para isso, inclua um segundo destino.
+
+### Verificação antes de publicar (`verificar_publicacao.py`)
+
+Barra o commit que levaria segredo ou dado pessoal: chave, senha, CPF, telefone, e-mail, caminho com
+nome de usuário e arquivos como `perfil/`. Seus próprios termos ficam em `perfil/termos_privados.txt`,
+um por linha. O aviso mostra o arquivo, a linha e o tipo, nunca o conteúdo. Para ligar no seu clone:
+
+```powershell
+git config core.hooksPath .githooks
+```
+
+Antes de cada envio, o gancho também roda todos os testes. O GitHub repete a verificação a cada
+publicação (`.github/workflows/verificar.yml`), só com permissão de leitura; lá, os seus termos
+privados não existem, então a conferência deles acontece só no seu computador.
+
 ### Etiqueta "Usar currículo N" (`curriculos.py`)
 
 Cada vaga na tela mostra qual versão do currículo usar. As categorias e as palavras que as
@@ -513,6 +549,9 @@ Remove-Item teste_estado.json, teste_vagas.csv
 - `exportar.py`: planilha das candidaturas, só com o que é novo desde a última exportação.
 - `fila_status.json`: suas marcações (fora do Git).
 - `lote.py`: atualiza a fila e separa o lote do dia (`perfil/lotes/`), sem enviar nada.
+- `copia_seguranca.py`: cópia diária dos dados que ficam fora do Git, conferida depois de gravada.
+- `verificar_publicacao.py`, `.githooks/`, `.github/workflows/verificar.yml`: barram segredo, dado
+  pessoal e teste com falha antes e depois de publicar.
 - `resumo.py`: monta o resumo diário (`--resumo`) a partir do que o app já calculou.
 - `resumo_vagas.md`: o resumo gerado (fora do Git).
 - `criterios.exemplo.json`: formato dos critérios, com dados fictícios.

@@ -1,0 +1,23 @@
+name: Verificar
+
+on:
+  push:
+  pull_request:
+
+# Só leitura: este fluxo não publica nem altera nada.
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      # Ações fixadas pelo código exato da versão, para ninguém trocar o conteúdo depois.
+      - uses: actions/checkout@9b02e96595db9e2d3a735a8adbda17a61e56fd5f # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5ef5b5fa0a4b332e10e4cb9ed5caa89def276f83 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python -X utf8 -B verificar_publicacao.py --tudo --testes

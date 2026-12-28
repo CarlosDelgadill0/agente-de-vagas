@@ -6,6 +6,7 @@ import json
 import os
 import tempfile
 import unittest
+import zipfile
 
 import fila
 import lote
@@ -86,6 +87,20 @@ class TestLinhaDeComando(unittest.TestCase):
         self.assertEqual({e["status"] for e in self.fila().values()}, {fila.A_REVISAR})
         self.assertEqual(self.pedidos, [
             (f"https://boards-api.greenhouse.io/v1/boards/um/jobs/{v['chave'].split(':')[-1]}?questions=true", None)])
+
+    def test_faz_a_copia_do_dia_antes_de_mexer_na_fila(self):
+        self.rodar()
+        antes = open(os.path.join(self.d, "fila_status.json"), encoding="utf-8").read()
+        with tempfile.TemporaryDirectory() as destino:
+            os.makedirs(os.path.join(self.d, "perfil"))
+            with open(os.path.join(self.d, "perfil", "copia_seguranca.json"), "w", encoding="utf-8") as f:
+                json.dump({"destinos": [destino]}, f)
+            self.jobs.append(job(3))
+            self.assertIn("Cópia de segurança:", self.rodar()[1])
+            self.assertEqual(len(self.fila()), 3)
+            with zipfile.ZipFile(os.path.join(destino, os.listdir(destino)[0])) as z:
+                self.assertEqual(z.read("fila_status.json").decode("utf-8").replace("\r\n", "\n"), antes)
+            self.assertNotIn("Cópia de segurança", self.rodar()[1])  # uma por dia
 
     def test_marcar_grava_so_a_vaga_pedida_e_mantem_a_observacao(self):
         self.rodar()

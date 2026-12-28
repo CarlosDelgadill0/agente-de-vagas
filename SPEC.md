@@ -636,6 +636,16 @@ Lever e Ashby).
       acesso completo exige assinatura.
     - Agregador x quadro próprio: a comparação ignora o fim do nome que não distingue empresas
       ("Brasil", "S.A.", "Ltda"). Vale para todos os agregadores.
+79. **Segurança: cópia dos dados e verificação antes de publicar** (2026-12-28).
+    - `copia_seguranca.py`: .zip diário dos dados fora do Git, com índice SHA-256 relido depois de
+      gravado; destino escolhido pela pessoa, sempre fora do projeto; 14 cópias; restaurar só em
+      pasta vazia. Sem senha no .zip: senha guardada em arquivo não protegeria, e pedir a senha
+      impediria a cópia automática.
+    - `verificar_publicacao.py`: confere o conteúdo que vai para o commit (não o do disco) e nunca
+      mostra o que achou. Ganchos `pre-commit`, `commit-msg` e `pre-push` (com testes); sem Python, o
+      commit para. No GitHub, o mesmo comando roda com permissão só de leitura e ações fixadas pelo
+      código exato da versão.
+    - Os nomes das contratantes vetadas saíram dos testes: ficam só em `perfil/criterios.json`.
 
 ## Próximos passos possíveis
 
