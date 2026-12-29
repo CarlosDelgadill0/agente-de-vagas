@@ -430,7 +430,7 @@ Lever e Ashby).
     - A busca preserva o status, como os demais.
 
 67. **Negativas por e-mail** (2026-12-10, `negativas.py`). O app não lê e-mail nem guarda
-    credencial: a tarefa agendada do Claude (12h, Sonnet) lê o Gmail pelo conector, só
+    credencial: a tarefa agendada do Claude (Sonnet) lê o Gmail pelo conector, só
     leitura, e entrega os e-mails em `negativas_entrada.json`. O módulo decide localmente:
     - negativa = frase de recusa explícita (lista em PT/EN/ES); frases genéricas como
       "unfortunately" e "not selected" ficam de fora porque aparecem em confirmações;
@@ -457,6 +457,12 @@ Lever e Ashby).
       `<empresa>@ses-mail.inhire.app` é comparado com a chave e o link da vaga. (c) A tarefa
       agendada pulava e-mail com assunto que parecia propaganda: agora uma busca por remetente traz
       os sistemas de vagas, e todo resultado dela vai para o script.
+    - Mudança de 2026-12-29: a tarefa agendada roda às 9h, 12h, 15h, 18h e 21h. Com uma rodada
+      só, a confirmação de candidatura que chegava à tarde ficava não lida até o dia seguinte.
+      Todas as rodadas guardam as confirmações na etiqueta Vagas (única escrita no Gmail). A
+      leitura de negativas continua uma vez por dia, na primeira rodada a partir do meio-dia em
+      que `negativas_relatorio.md` ainda não é de hoje, porque cada execução do módulo
+      sobrescreve o relatório.
 68. **Recomendação de currículo por vaga** (2026-12-10, `curriculos.py`). A tela mostra em cada
     vaga a etiqueta "Usar currículo N · nome". As categorias ficam num arquivo pessoal
     (`perfil/curriculos.json`, fora do Git; modelo fictício em `curriculos.exemplo.json`).

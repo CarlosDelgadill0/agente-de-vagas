@@ -251,10 +251,12 @@ fila ilegível), a janela fica parada mostrando a mensagem. O `.cmd` procura o P
 
 ### Negativas por e-mail → `Reprovado` (`negativas.py`)
 
-Uma tarefa agendada do app do Claude roda todo dia às 12h (modelo Sonnet), com o app
-aberto. Ela lê o Gmail pelo conector, grava os e-mails de processo seletivo dos últimos
-7 dias em `negativas_entrada.json` (fora do Git) e roda o comando abaixo. Depois, guarda as
-confirmações de candidatura na etiqueta Vagas do Gmail, já lidas e fora da caixa de entrada.
+Uma tarefa agendada do app do Claude roda às 9h, 12h, 15h, 18h e 21h (modelo Sonnet), com o
+app aberto. Em todas as vezes, ela guarda as confirmações de candidatura na etiqueta Vagas do
+Gmail, já lidas e fora da caixa de entrada. Uma vez por dia, na primeira rodada a partir do
+meio-dia, ela também lê o Gmail pelo conector, grava os e-mails de processo seletivo dos
+últimos 7 dias em `negativas_entrada.json` (fora do Git) e roda o comando abaixo. As outras
+rodadas não rodam o comando, para não apagar o relatório do dia.
 Recusas, testes, convites e casos em dúvida ficam na caixa de entrada; a tarefa nunca envia
 nem apaga e-mails.
 
