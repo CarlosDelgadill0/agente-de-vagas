@@ -686,8 +686,12 @@ Lever e Ashby).
     - Endereço do mapa que aponte para outro site é ignorado.
     - Confirmação de vaga aberta: a página oficial com `JobPosting` = aberta; 404/410 = encerrada; sem os
       dados = não listada. No Google, pelo feed.
-82. **Pretensão por vaga: o agente pesquisa, o código calcula** (2026-12-29). Experimento; não muda a
-    fila nem as respostas guardadas.
+82. **Pretensão por vaga: o agente pesquisa, o código calcula** (2026-12-29). Não muda a fila.
+    - A pessoa aprovou o uso no lote do dia: a rotina pesquisa só as vagas de Enviar e Dúvida, mostra o
+      valor, a faixa, a fonte e a confiança, e usa o que ela aprovar em cada vaga. Se a pesquisa falhar,
+      o lote sai com o valor padrão e avisa.
+    - `lote.py` passou a guardar a `faixa` que a Himalayas informa em campos próprios (`minSalary`,
+      `maxSalary`), que antes era ignorada.
     - Motivo: um valor único para toda vaga pede demais em umas e de menos em outras. A pesquisa é por
       cargo, nível e cidade, não pela média da empresa, que mistura níveis e tem poucas respostas.
     - Este agente tem internet, o que os outros não têm. Em troca, não recebe nada da pessoa: nem o
@@ -698,6 +702,8 @@ Lever e Ashby).
       próximas de sites diferentes, ou a faixa escrita no próprio anúncio.
     - Teste em 10 vagas já enviadas, sem alterar nenhuma. A primeira rodada se apoiou numa pesquisa só, a
       que paga menos. Agora cada fonte com método entra com a sua faixa e o código tira a média.
+    - Média ou mediana de fonte com método também entra, mesmo sem faixa. Sem isso, as vagas de fora
+      ficavam só com a tabela de uma empresa que vende contratação barata na América Latina.
     - A segunda rodada usou as instruções antigas, porque a sessão já tinha carregado o agente, e o
       código caiu no valor padrão sem avisar. Agora ele recusa fonte sem `metodo` ou `faixa`.
     - Limites: as duas consultorias usadas divergem muito e não escrevem se o valor é mensal ou CLT

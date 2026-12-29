@@ -59,6 +59,7 @@ class App:
         self.criterios, self.buscar, self.relogio = criterios, buscar, relogio
         self.fontes = agente_vagas.FONTES if fontes is None else fontes
         self.descricoes = {}  # chave -> texto do anúncio na última busca (só em memória; lote.py usa)
+        self.faixas = {}  # chave -> salário que a fonte informou em campo próprio (idem)
         # Fila ilegível -> FilaInvalida sobe e nada é sobrescrito.
         self.fila = fila.carregar(self.arquivo_fila)
         self._versao = self._versao_do_arquivo()
@@ -196,6 +197,7 @@ class App:
             fila.salvar(self.arquivo_fila, nova)
             guardada["fila"] = nova
             self.descricoes = {fila.chave(v["fonte"], v["id"]): v.get("descricao") or "" for v in r["finais"]}
+            self.faixas = {fila.chave(v["fonte"], v["id"]): v["faixa"] for v in r["finais"] if v.get("faixa")}
 
         try:
             agente_vagas.executar(self.estado, self.csv, self.criterios, self.buscar,

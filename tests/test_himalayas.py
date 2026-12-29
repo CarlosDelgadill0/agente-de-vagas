@@ -34,6 +34,16 @@ class TestLeitura(unittest.TestCase):
         self.assertEqual(v["link"], "https://himalayas.app/companies/empresa-remota/jobs/vaga-1?utm_source=api")
         self.assertEqual((v["descricao"], total, incompletas), ("Evoluir o marketplace.", 1, 0))
 
+    def test_faixa_salarial_so_quando_completa(self):
+        casos = {(3000, 6000, "USD", "monthly"): {"min": 3000, "max": 6000, "moeda": "USD", "periodo": "mês"},
+                 (5000, 10000, "BRL", "monthly"): {"min": 5000, "max": 10000, "moeda": "BRL", "periodo": "mês"},
+                 (None, None, "USD", "annual"): None, (3000, None, "USD", "monthly"): None, (0, 5, "USD", "hourly"): None,
+                 (60, 50, "USD", "hourly"): None, (1, 2, "GBP", "annual"): None, (1, 2, "USD", "weekly"): None}
+        for (minimo, maximo, moeda, periodo), esperada in casos.items():
+            with self.subTest(faixa=(minimo, maximo, moeda, periodo)):
+                (v,), *_ = self.ler(job(1, minSalary=minimo, maxSalary=maximo, currency=moeda, salaryPeriod=periodo))
+                self.assertEqual(v["faixa"], esperada)
+
     def test_paises(self):
         casos = {("Brazil",): "Brasil", (): "Remoto, global", ("Argentina", "Brazil"): "Brasil e mais 1 país",
                  ("Argentina", "Brazil", "Chile"): "Brasil e mais 2 países"}

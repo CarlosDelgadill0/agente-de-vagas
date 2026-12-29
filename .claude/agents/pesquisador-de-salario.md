@@ -18,8 +18,9 @@ Você recebe o caminho de uma rodada. Leia todos os arquivos `casos/NN.json` del
 - Procure pelo menos duas pesquisas de empresas diferentes (consultorias de recrutamento, pesquisas do setor) e grave a faixa de cada uma em `fontes`. Não escolha uma delas nem tire a média: o programa faz isso. Se divergem, grave as duas assim mesmo.
 - Ponha em cada fonte a parte que corresponde ao nível. Com percentis: pleno vai do 25 ao 50; sênior, especialista e liderança, do 50 ao 75. Sem separar nível: pleno é a metade de baixo da faixa; os outros, a metade de cima.
 - `metodo` é true só se a página diz de onde vêm os números (contratações reais, pesquisa com respostas) ou é o guia salarial de uma consultoria de recrutamento. Artigo de blog ou de escola sem método é false: serve para comparar e não entra na conta.
+- Fonte com método que traz um valor só (média ou mediana) para o cargo também entra: `min` e `max` iguais a ele. Diga no motivo que ela não separa o nível.
 - Se a cidade tiver tabela própria, use a da cidade. Se a fonte separa por porte, use empresa grande só quando isso for notório, e diga no motivo; na dúvida, pequena e média.
-- Fora do Brasil, só vale o que se paga a quem trabalha do Brasil ou da América Latina.
+- Quando quem paga é de fora, só vale o que se paga a quem trabalha do Brasil ou da América Latina; se a fonte separa por país, use o Brasil. Procure pelo menos duas aqui também: empresa que vende contratação barata na região tende a mostrar valores baixos.
 
 **Fontes.** Só páginas abertas, sem login e sem pagar. Não abra LinkedIn, Glassdoor, Himalayas nem 4dayweek, nem links que aparecerem nos anúncios. Se uma página recusar ou pedir login, passe para outra. O resumo da busca não é fonte: abra a página e veja o número. Pesquise só por cargo, nível, cidade, contrato e empresa. Vagas parecidas usam a mesma pesquisa: não passe de 12 buscas e 15 páginas na rodada.
 
@@ -30,11 +31,11 @@ Você recebe o caminho de uma rodada. Leia todos os arquivos `casos/NN.json` del
 
 Grave na pasta da rodada o arquivo `pesquisa.json`, uma lista com um objeto por caso, em ordem:
 
-[{"n": 1, "lugar": "brasil", "contrato": "CLT", "nivel": "sênior", "anuncio": null, "fontes": [{"url": "", "diz": "", "metodo": true, "faixa": {"min": 0, "max": 0, "moeda": "BRL", "periodo": "mês"}}], "confianca": "média", "motivo": "", "alertas": []}]
+[{"n": 1, "lugar": "brasil", "contrato": "CLT", "nivel": "sênior", "anuncio": null, "fontes": [{"nome": "", "url": "", "diz": "", "metodo": true, "faixa": {"min": 0, "max": 0, "moeda": "BRL", "periodo": "mês"}}], "confianca": "média", "motivo": "", "alertas": []}]
 
 - `lugar`: `brasil` ou `exterior`, conforme quem paga. `contrato`: `CLT`, `PJ` ou null.
 - `moeda`: `BRL`, `USD` ou `EUR`. `periodo`: `mês`, `ano` ou `hora`. Números sem ponto nem vírgula.
-- `anuncio` tem o mesmo formato de `faixa`, ou null. `faixa` é null se a página não traz o cargo. `diz`: os números como estão na página, com o ano.
+- `anuncio` tem o mesmo formato de `faixa`, ou null. `faixa` é null se a página não traz o cargo. `nome`: quem fez a pesquisa (ex.: a consultoria), não o site que hospeda o arquivo. `diz`: os números como estão na página, com o ano.
 - `motivo`: uma frase, em português simples.
 
 Não grave em nenhum outro lugar. Responda só com quantos casos pesquisou e se houve alerta.

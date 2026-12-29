@@ -46,6 +46,15 @@ class TestSeparar(unittest.TestCase):
                          ["vaga afirmativa", "não apareceu na última busca", "equivalente a uma vaga já aplicada"])
 
 
+class TestDetalhar(unittest.TestCase):
+    def test_leva_a_faixa_que_a_fonte_informou(self):
+        faixa = {"min": 1, "max": 2, "moeda": "USD", "periodo": "hora"}
+        v = {"chave": "himalayas:BR:a/pm", "fonte": "himalayas:BR", "id": "a/pm", "link": "https://a.invalid"}
+        for faixas, esperada in (({v["chave"]: faixa}, faixa), ({}, None)):
+            with self.subTest(faixas=faixas):
+                self.assertEqual(lote.detalhar(v, {}, {v["chave"]: "texto"}, faixas, None)["faixa"], esperada)
+
+
 class TestLinhaDeComando(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

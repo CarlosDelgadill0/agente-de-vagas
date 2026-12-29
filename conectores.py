@@ -1,9 +1,10 @@
 """Conectores: traduzem a resposta de cada portal para o formato de vaga do app.
 
 Formato de vaga (o resto do app só conhece isto):
-    {"empresa", "id", "cargo", "localidade", "link"}  + opcionais "modalidade", "descricao"
+    {"empresa", "id", "cargo", "localidade", "link"}  + opcionais "modalidade", "descricao", "faixa"
     modalidade: "remoto" | "híbrido" | "presencial" | None (não declarada)
     descricao:  texto puro da descrição pública ("" se a fonte não mandou)
+    faixa:      salário que a fonte informa em campo próprio: {"min", "max", "moeda", "periodo"} (ver salario.py)
 
 Filtro, deduplicação, CSV e vagas novas não sabem se a vaga veio do Greenhouse ou
 do Lever. Para uma plataforma nova, basta um conector (URL + função de leitura).
@@ -446,6 +447,17 @@ def localidade_himalayas(paises):
     return "; ".join(paises[:6])
 
 
+def faixa_himalayas(j):
+    """A faixa dos campos de salário da vaga, ou None se faltar algum ou vier fora do esperado."""
+    minimo, maximo = j.get("minSalary"), j.get("maxSalary")
+    periodo = {"annual": "ano", "monthly": "mês", "hourly": "hora"}.get(_texto(j.get("salaryPeriod")))
+    moeda = _texto(j.get("currency"))
+    if (not all(type(x) in (int, float) for x in (minimo, maximo)) or not 0 < minimo <= maximo
+            or not periodo or moeda not in ("BRL", "USD", "EUR")):
+        return None
+    return {"min": minimo, "max": maximo, "moeda": moeda, "periodo": periodo}
+
+
 def ler_himalayas(dados, empresa, agora=None):
     jobs = dados.get("jobs") if isinstance(dados, dict) else None
     if not isinstance(jobs, list):
@@ -466,7 +478,8 @@ def ler_himalayas(dados, empresa, agora=None):
             continue
         vagas.append({"empresa": contratante, "id": f"{m.group(1)}/{m.group(2)}", "cargo": titulo,
                       "localidade": localidade_himalayas(j.get("locationRestrictions")), "link": link,
-                      "modalidade": "remoto", "descricao": html_para_texto(j.get("description"))})
+                      "modalidade": "remoto", "descricao": html_para_texto(j.get("description")),
+                      "faixa": faixa_himalayas(j)})
     return vagas, len(jobs), incompletas
 
 

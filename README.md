@@ -407,20 +407,24 @@ python avaliacao_agente.py revisar --rodada amostra --respostas "1 aplicar, 2 de
 ### Pretensão por vaga (`salario.py`, agente `pesquisador-de-salario`)
 
 Em vez de pedir o mesmo valor em toda vaga, o agente pesquisa quanto o mercado paga pelo cargo e pelo
-nível, e o código transforma isso numa sugestão. Nada é enviado e a fila não muda.
+nível, e o código transforma isso numa sugestão. Nada é enviado e a fila não muda. A rotina da manhã faz
+isso para as vagas que valem a pena, e o valor só é usado depois que você aprova.
 
 ```powershell
-python salario.py preparar --rodada teste --vagas perfil/lotes/AAAA-MM-DD.json
-python salario.py calcular --rodada teste
+python salario.py preparar --rodada AAAA-MM-DD --vagas perfil/lotes/AAAA-MM-DD.json --so CHAVE1 CHAVE2
+python salario.py calcular --rodada AAAA-MM-DD
 ```
 
-Entre os dois comandos, peça no Claude Code: "use o agente pesquisador-de-salario na rodada teste".
+Entre os dois comandos, peça no Claude Code: "use o agente pesquisador-de-salario na rodada
+AAAA-MM-DD". Sem `--so`, entram todas as vagas do arquivo.
 
-1. O anúncio tem faixa: sugere o meio dela, na moeda e no período do anúncio.
+1. O anúncio tem faixa: sugere o meio dela, na moeda e no período do anúncio. Na Himalayas, a faixa vem
+   também dos campos de salário da API.
 2. Não tem: sugere o topo da faixa de mercado daquele cargo e nível, na média das pesquisas com método
    que o agente achou. Em vaga PJ, usa a mesma proporção entre a sua pretensão PJ e a CLT.
 3. Pesquisa fraca: fica com o seu valor padrão.
-4. Nunca sugere abaixo do seu mínimo; se a faixa do anúncio inteira fica abaixo, avisa e não sugere.
+4. O anúncio não diz o contrato: mostra o valor CLT e o equivalente PJ.
+5. Nunca sugere abaixo do seu mínimo; se a faixa do anúncio inteira fica abaixo, avisa e não sugere.
 
 O agente tem internet, então recebe só cargo, empresa, local, contrato e os trechos do anúncio sobre
 dinheiro, contrato e experiência. O seu mínimo e a sua pretensão ficam em `perfil/`, e só o código lê.

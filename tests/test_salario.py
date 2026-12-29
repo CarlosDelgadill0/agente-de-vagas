@@ -118,6 +118,31 @@ class TestRegras(unittest.TestCase):
                 s.conferir(caso(), ruim)
 
 
+class TestLinha(unittest.TestCase):
+    def linha(self, c, r):
+        certa = s.conferir(c, r)
+        certa["sugestao"] = s.sugerir(certa, PESSOA)
+        return s.linha(certa, PESSOA)
+
+    def test_anuncio_exterior_e_pj_informado(self):
+        c = caso(faixa_da_fonte={"min": 3000, "max": 6000})
+        self.assertEqual(self.linha(c, resposta(anuncio=faixa(3000, 6000, "USD"), lugar="exterior")),
+                         "US$ 4.500 por mês · faixa do anúncio: US$ 3.000 a US$ 6.000 por mês · confiança alta")
+        f = {**fonte(6000, 8000), "nome": "Consultoria"}
+        self.assertEqual(self.linha(caso(contrato="PJ"), resposta(1, f)),
+                         "R$ 10.000 por mês (PJ) · mercado CLT: R$ 6.000 a R$ 8.000 por mês (Consultoria) · confiança média")
+
+    def test_valor_por_ano_mostra_tambem_o_mes_e_media_unica_entra_na_conta(self):
+        fontes = fonte(46000, 50000, moeda="USD", periodo="ano"), fonte(64000, 64000, "b", moeda="USD", periodo="ano")
+        self.assertEqual(self.linha(caso(), resposta(1, *fontes, lugar="exterior")),
+                         "US$ 57.000 por ano (US$ 4.750 por mês) · mercado: US$ 55.000 a US$ 57.000 por ano "
+                         "(a.invalid, b.invalid) · confiança média")
+
+    def test_faixa_toda_abaixo_do_minimo_nao_sugere_e_avisa(self):
+        texto = self.linha(caso(trechos=["R$ 3.000 a R$ 4.000"]), resposta(anuncio=faixa(3000, 4000)))
+        self.assertTrue(texto.startswith("sem sugestão") and "abaixo do seu mínimo" in texto, texto)
+
+
 class TestRodada(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -152,9 +177,17 @@ class TestRodada(unittest.TestCase):
         s.gravar(os.path.join(pasta, "pesquisa.json"), [resposta(1, fonte(6000, 7000)), resposta(2)])
         codigo, texto = self.rodar("calcular")
         self.assertEqual(codigo, 0)
-        self.assertIn("sugestão: R$ 7.000 por mês · veio de: mercado", texto)
-        self.assertIn("informado antes: R$ 8.000 (recusada)", texto)
+        self.assertIn("Pretensão: R$ 7.000 por mês (CLT); se for PJ, R$ 9.000 por mês · mercado CLT: "
+                      "R$ 6.000 a R$ 7.000 por mês (a.invalid) · confiança média", texto)
+        self.assertIn("Pretensão: R$ 8.000 por mês (CLT); se for PJ, R$ 10.000 por mês · seu valor padrão", texto)
+        self.assertIn("Informado antes: R$ 8.000 (recusada)", texto)
         self.assertEqual([r["sugestao"]["valor"] for r in s.ler(os.path.join(pasta, "resultado.json"))], [7000, 8000])
+
+    def test_so_as_vagas_escolhidas_e_chave_errada_e_recusada(self):
+        self.assertEqual(self.rodar("preparar", "--vagas", self.vagas, "--so", "x:a:2", "x:a:9")[0], 1)
+        self.assertEqual(self.rodar("preparar", "--vagas", self.vagas, "--so", "x:a:2")[0], 0)
+        casos = os.path.join(self.d, "perfil", "salarios", "rodadas", "r1", "casos")
+        self.assertEqual([s.ler(os.path.join(casos, nome))["chave"] for nome in os.listdir(casos)], ["x:a:2"])
 
     def test_rodada_repetida_sem_arquivo_ou_com_caminho_e_recusada(self):
         self.assertEqual(self.rodar("preparar")[0], 1)

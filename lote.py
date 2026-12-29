@@ -5,7 +5,8 @@ Uso:  python lote.py [--tamanho 20] [--saida perfil/lotes]
 
 O primeiro comando roda a mesma busca do botão "Atualizar vagas" e grava
 perfil/lotes/AAAA-MM-DD.json (fora do Git) com as próximas vagas "A revisar": descrição,
-requisitos, currículo indicado e, no Greenhouse, as perguntas do formulário (API pública).
+requisitos, currículo indicado, a faixa salarial quando a fonte informa e, no Greenhouse, as
+perguntas do formulário (API pública). A pretensão sugerida vem depois, com salario.py.
 Antes, faz a cópia de segurança do dia, se ela estiver configurada (copia_seguranca.py).
 Serve de material para a rotina diária escrever a recomendação. Nenhuma candidatura é
 enviada, nenhum dado pessoal sai do computador e nenhum status muda.
@@ -75,13 +76,13 @@ def perguntas(v, fontes, abrir_url):
         return None
 
 
-def detalhar(v, fontes, descricoes, abrir_url):
+def detalhar(v, fontes, descricoes, faixas, abrir_url):
     texto = descricoes.get(v["chave"]) or ""
     if not texto:  # InHire e SmartRecruiters não mandam a descrição na lista
         texto = portais.confirmar(v["link"], abrir_url)["descricao"]
     fonte = fontes.get(v["fonte"])
     return {**{c: v.get(c) for c in CAMPOS}, "plataforma": fonte.plataforma if fonte else "link",
-            "curriculo": (v.get("curriculo") or {}).get("arquivo"),
+            "curriculo": (v.get("curriculo") or {}).get("arquivo"), "faixa": faixas.get(v["chave"]),
             "perguntas": perguntas(v, fontes, abrir_url), "descricao": texto[:LIMITE_DESCRICAO]}
 
 
@@ -93,7 +94,7 @@ def montar(app, tamanho=TAMANHO):
     lote, fora, restantes = separar(app.tela()["vagas"], tamanho)
     fontes = {f.chave: f for f in app.fontes}
     with ThreadPoolExecutor(max_workers=6) as ex:
-        vagas = list(ex.map(lambda v: detalhar(v, fontes, app.descricoes, app.abrir_url), lote))
+        vagas = list(ex.map(lambda v: detalhar(v, fontes, app.descricoes, app.faixas, app.abrir_url), lote))
     b = app.fila["ultima_busca"]
     return {"gerado_em": app.relogio(),
             "busca": {k: b.get(k) for k in ("em", "novas", "fora_do_brasil", "sairam_da_fila")},

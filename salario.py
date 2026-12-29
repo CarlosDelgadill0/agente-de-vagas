@@ -1,7 +1,7 @@
 """Sugere a pretensão salarial de cada vaga: o agente pesquisa, este código faz a conta.
 
-Uso:  python salario.py preparar --rodada teste --vagas perfil/lotes/AAAA-MM-DD.json
-      python salario.py calcular --rodada teste
+Uso:  python salario.py preparar --rodada AAAA-MM-DD --vagas perfil/lotes/AAAA-MM-DD.json [--so CHAVE ...]
+      python salario.py calcular --rodada AAAA-MM-DD
 
 "preparar" grava em perfil/salarios/rodadas/RODADA/casos/ um arquivo por vaga, só com o que o
 agente precisa: empresa, cargo, local, contrato e os trechos do anúncio que falam de dinheiro,
@@ -69,8 +69,14 @@ def _pasta(raiz, rodada):
     return os.path.join(raiz, "perfil", "salarios", "rodadas", rodada)
 
 
-def preparar(raiz, rodada, vagas):
+def preparar(raiz, rodada, vagas, so=None):
+    """Grava os casos da rodada. so: só as vagas destas chaves (as que a pessoa pode aprovar)."""
     pasta = _pasta(raiz, rodada)
+    if so:
+        faltam = set(so) - {v["chave"] for v in vagas}
+        if faltam:
+            raise RodadaInvalida(f"chave fora do arquivo de vagas: {', '.join(sorted(faltam))}")
+        vagas = [v for v in vagas if v["chave"] in so]
     if os.path.isdir(pasta):
         raise RodadaInvalida(f"a rodada {rodada} já existe; use outro nome")
     if not vagas:
@@ -138,6 +144,7 @@ def conferir(caso, resposta):
     contrato = caso.get("contrato") or resposta.get("contrato")
     return {"anuncio": anuncio, "mercado": mercado, "lugar": resposta["lugar"], "fontes": fontes,
             "contrato": "PJ" if contrato == "PJ" else "CLT",  # com os dois, ou sem dizer, vale CLT
+            "contrato_informado": bool(contrato),
             # A palavra do agente só pode baixar a confiança que as fontes permitem.
             "confianca": max(resposta["confianca"], teto, key=CONFIANCAS.index), "motivo": resposta.get("motivo") or ""}
 
@@ -185,10 +192,32 @@ def da_pessoa(raiz):
             "minimo_clt": minimos["CLT"], "minimo_pj": minimos["PJ"]}
 
 
-def escrever(valor, moeda, periodo):
+def escrever(valor, moeda, periodo, com_mes=False):
     if valor is None:
         return "sem sugestão"
-    return f"{MOEDAS[moeda]} {valor:,.0f} {PERIODOS[periodo]}".replace(",", ".")
+    texto = f"{MOEDAS[moeda]} {valor:,.0f} {PERIODOS[periodo]}".replace(",", ".")
+    if com_mes and periodo == "ano":  # formulários pedem dos dois jeitos
+        texto += f" ({escrever(arredondar(valor / 12, moeda, 'mês'), moeda, 'mês')})"
+    return texto
+
+
+def linha(r, pessoa):
+    """A pretensão pronta para o relatório do lote, com a origem e a confiança."""
+    s, brasil = r["sugestao"], r["lugar"] == "brasil"
+    texto = escrever(s["valor"], s["moeda"], s["periodo"], com_mes=True) + (f" ({r['contrato']})" if brasil else "")
+    if brasil and not r["contrato_informado"] and s["origem"] != "anúncio":
+        pj = sugerir({**r, "contrato": "PJ"}, pessoa)
+        texto += f"; se for PJ, {escrever(pj['valor'], pj['moeda'], pj['periodo'])}"
+    f = r["anuncio"] or r["mercado"]
+    if s["origem"] == "padrão":
+        texto += " · seu valor padrão, porque a pesquisa foi fraca"
+    else:
+        onde = "faixa do anúncio" if r["anuncio"] else "mercado CLT" if brasil else "mercado"
+        nomes = sorted({x.get("nome") or urlsplit(x["url"]).hostname for x in r["fontes"] if x.get("metodo") and x.get("faixa")})
+        minimo, maximo = (escrever(arredondar(f[c], f["moeda"], f["periodo"]), f["moeda"], f["periodo"]) for c in ("min", "max"))
+        texto += (f" · {onde}: {minimo.removesuffix(' ' + PERIODOS[f['periodo']])} a {maximo}"
+                  + (f" ({', '.join(nomes)})" if nomes and not r["anuncio"] else "") + f" · confiança {r['confianca']}")
+    return texto + (f" · atenção: {s['aviso']}" if s["aviso"] else "")
 
 
 def calcular(raiz, rodada):
@@ -205,7 +234,8 @@ def calcular(raiz, rodada):
     for r in sorted(dadas, key=lambda r: r["n"]):
         caso = casos[r["n"]]
         certa = conferir(caso, r)
-        resultado.append({**{c: caso[c] for c in ("n", "chave", "empresa", "cargo")}, **certa, "sugestao": sugerir(certa, pessoa)})
+        certa["sugestao"] = sugerir(certa, pessoa)
+        resultado.append({**{c: caso[c] for c in ("n", "chave", "empresa", "cargo")}, **certa, "pretensao": linha(certa, pessoa)})
     gravar(os.path.join(pasta, "resultado.json"), resultado)
     return resultado
 
@@ -215,12 +245,13 @@ def main(argv=None, raiz=RAIZ):
     p.add_argument("acao", choices=("preparar", "calcular"))
     p.add_argument("--rodada", required=True)
     p.add_argument("--vagas", help="arquivo com {\"vagas\": [...]}, como os de perfil/lotes")
+    p.add_argument("--so", nargs="+", metavar="CHAVE", help="só estas vagas do arquivo")
     args = p.parse_args(argv)
     try:
         if args.acao == "preparar":
             if not args.vagas:
                 raise RodadaInvalida("diga o arquivo das vagas com --vagas")
-            pasta, n = preparar(raiz, args.rodada, ler(args.vagas).get("vagas") or [])
+            pasta, n = preparar(raiz, args.rodada, ler(args.vagas).get("vagas") or [], args.so)
             print(f"{n} casos em {pasta}")
             return 0
         resultado = calcular(raiz, args.rodada)
@@ -230,18 +261,10 @@ def main(argv=None, raiz=RAIZ):
         print(f"[ERRO] {exc}", file=sys.stderr)
         return 1
     for r in resultado:
-        s, antes = r["sugestao"], informados.get(r["chave"]) or {}
-        print(f"{r['n']}. {r['cargo']} · {r['empresa']} ({r['contrato'] if r['lugar'] == 'brasil' else 'exterior'})\n"
-              f"   sugestão: {escrever(s['valor'], s['moeda'], s['periodo'])} · veio de: {s['origem']} · confiança {r['confianca']}"
-              + (f" · atenção: {s['aviso']}" if s["aviso"] else ""))
-        if r["mercado"]:
-            m = r["mercado"]
-            sites = sorted({urlsplit(f["url"]).hostname for f in r["fontes"] if f.get("metodo") is True and f.get("faixa")})
-            print(f"   mercado: {escrever(m['min'], m['moeda'], m['periodo'])} a {escrever(m['max'], m['moeda'], m['periodo'])}"
-                  f" ({', '.join(sites)})")
+        antes = informados.get(r["chave"])
+        print(f"{r['n']}. {r['cargo']} · {r['empresa']} · {r['chave']}\n   Pretensão: {r['pretensao']}\n   Motivo: {r['motivo']}")
         if antes:
-            print(f"   informado antes: {antes['valor']}" + (f" ({antes['desfecho']})" if antes.get("desfecho") else ""))
-        print(f"   motivo: {r['motivo']}")
+            print(f"   Informado antes: {antes['valor']}" + (f" ({antes['desfecho']})" if antes.get("desfecho") else ""))
     return 0
 
 
