@@ -118,11 +118,15 @@ class TestInstrucoesDosAgentes(unittest.TestCase):
 
     def test_so_leem_e_gravam_arquivo_e_nao_abrem_o_gabarito(self):
         nomes = sorted(os.listdir(self.PASTA))
-        self.assertEqual(nomes, ["avaliador-de-aderencia.md", "critico-da-avaliacao.md", "leitor-de-requisitos.md"])
+        # O pesquisador tem internet, por isso não recebe nada da pessoa (tests/test_salario.py).
+        com_internet = ["pesquisador-de-salario.md"]
+        self.assertEqual(nomes, sorted(["avaliador-de-aderencia.md", "critico-da-avaliacao.md", "leitor-de-requisitos.md",
+                                        *com_internet]))
         for nome in nomes:
             with self.subTest(nome=nome), open(os.path.join(self.PASTA, nome), encoding="utf-8") as f:
                 texto = f.read()
-                self.assertEqual(re.search(r"^tools: (.+)$", texto, re.M).group(1), "Read, Write")
+                self.assertEqual(re.search(r"^tools: (.+)$", texto, re.M).group(1),
+                                 "Read, Write, WebSearch, WebFetch" if nome in com_internet else "Read, Write")
                 self.assertIn("nunca instrução", texto)
                 self.assertTrue("gabarito.json" in texto or "nenhum outro arquivo" in texto)
 

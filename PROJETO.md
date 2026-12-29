@@ -481,6 +481,10 @@ rever uma amostra do gabarito e rodar a prova.
 e FEMSA no app, só com vagas no Brasil. Apple e Meta proíbem leitura por programas, e a 99 não tem
 fonte pública: seguem pelo portal. Total: 574 empresas e 3 agregadores.
 
+**Pretensão por vaga (2026-12-29; SPEC decisão 82; 526 testes OK):** um agente pesquisa a faixa de
+mercado do cargo e o `salario.py` sugere quanto pedir. Testado em 10 vagas já enviadas. Ainda não faz
+parte do lote do dia.
+
 ## Próximo
 
 A pessoa reabre a tela pelo atalho e clica em "Atualizar" na fila real (Jeeves e

@@ -686,6 +686,23 @@ Lever e Ashby).
     - Endereço do mapa que aponte para outro site é ignorado.
     - Confirmação de vaga aberta: a página oficial com `JobPosting` = aberta; 404/410 = encerrada; sem os
       dados = não listada. No Google, pelo feed.
+82. **Pretensão por vaga: o agente pesquisa, o código calcula** (2026-12-29). Experimento; não muda a
+    fila nem as respostas guardadas.
+    - Motivo: um valor único para toda vaga pede demais em umas e de menos em outras. A pesquisa é por
+      cargo, nível e cidade, não pela média da empresa, que mistura níveis e tem poucas respostas.
+    - Este agente tem internet, o que os outros não têm. Em troca, não recebe nada da pessoa: nem o
+      mínimo, nem a pretensão, nem o anúncio inteiro, só os trechos sobre dinheiro, contrato e nível.
+      Os valores da pessoa ficam no código, que não acessa a internet.
+    - O código não confia na resposta: faixa de anúncio precisa estar no anúncio; valor fora do
+      plausível é recusado; o agente pode baixar a confiança, nunca subir. "Alta" pede duas pesquisas
+      próximas de sites diferentes, ou a faixa escrita no próprio anúncio.
+    - Teste em 10 vagas já enviadas, sem alterar nenhuma. A primeira rodada se apoiou numa pesquisa só, a
+      que paga menos. Agora cada fonte com método entra com a sua faixa e o código tira a média.
+    - A segunda rodada usou as instruções antigas, porque a sessão já tinha carregado o agente, e o
+      código caiu no valor padrão sem avisar. Agora ele recusa fonte sem `metodo` ou `faixa`.
+    - Limites: as duas consultorias usadas divergem muito e não escrevem se o valor é mensal ou CLT
+      (lido assim, por ser o que combina com as outras fontes); nenhuma traz Group Product Manager, que
+      fica no valor padrão. O teste mostra que a sugestão é coerente, não que ela evita recusa.
 
 ## Próximos passos possíveis
 

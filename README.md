@@ -401,7 +401,29 @@ python avaliacao_agente.py revisar --rodada amostra --respostas "1 aplicar, 2 de
   Code copia as suas últimas mensagens para cada agente, e as respostas chegariam a eles.
 - O grupo `treino` serve para ajustar as instruções; o grupo `prova`, só para a medida final.
 - Entre uma etapa e outra, peça no Claude Code: "use o agente leitor-de-requisitos na rodada piloto". Os
-  agentes usam o seu plano do Claude. Agente criado com a sessão aberta só aparece na próxima.
+  agentes usam o seu plano do Claude. Agente criado ou alterado com a sessão aberta só vale com certeza na
+  próxima: até lá, a sessão pode usar a versão antiga das instruções.
+
+### Pretensão por vaga (`salario.py`, agente `pesquisador-de-salario`)
+
+Em vez de pedir o mesmo valor em toda vaga, o agente pesquisa quanto o mercado paga pelo cargo e pelo
+nível, e o código transforma isso numa sugestão. Nada é enviado e a fila não muda.
+
+```powershell
+python salario.py preparar --rodada teste --vagas perfil/lotes/AAAA-MM-DD.json
+python salario.py calcular --rodada teste
+```
+
+Entre os dois comandos, peça no Claude Code: "use o agente pesquisador-de-salario na rodada teste".
+
+1. O anúncio tem faixa: sugere o meio dela, na moeda e no período do anúncio.
+2. Não tem: sugere o topo da faixa de mercado daquele cargo e nível, na média das pesquisas com método
+   que o agente achou. Em vaga PJ, usa a mesma proporção entre a sua pretensão PJ e a CLT.
+3. Pesquisa fraca: fica com o seu valor padrão.
+4. Nunca sugere abaixo do seu mínimo; se a faixa do anúncio inteira fica abaixo, avisa e não sugere.
+
+O agente tem internet, então recebe só cargo, empresa, local, contrato e os trechos do anúncio sobre
+dinheiro, contrato e experiência. O seu mínimo e a sua pretensão ficam em `perfil/`, e só o código lê.
 
 ### Etiqueta "Usar currículo N" (`curriculos.py`)
 
@@ -584,6 +606,7 @@ Remove-Item teste_estado.json, teste_vagas.csv
 - `fila_status.json`: suas marcações (fora do Git).
 - `lote.py`: atualiza a fila e separa o lote do dia (`perfil/lotes/`), sem enviar nada.
 - `avaliacao_agente.py` e `.claude/agents/`: agentes que avaliam vagas e a medida de acerto deles.
+- `salario.py`: pretensão sugerida por vaga, a partir da pesquisa do agente `pesquisador-de-salario`.
 - `copia_seguranca.py`: cópia diária dos dados que ficam fora do Git, conferida depois de gravada.
 - `verificar_publicacao.py`, `.githooks/`, `.github/workflows/verificar.yml`: barram segredo, dado
   pessoal e teste com falha antes e depois de publicar.
