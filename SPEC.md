@@ -463,6 +463,12 @@ Lever e Ashby).
       leitura de negativas continua uma vez por dia, na primeira rodada a partir do meio-dia em
       que `negativas_relatorio.md` ainda não é de hoje, porque cada execução do módulo
       sobrescreve o relatório.
+    - Mudança de 2026-12-30: a etiqueta Vagas vai também para recusas, testes, entrevistas e
+      mensagens de recrutadores, que continuam na caixa de entrada e com o estado de leitura que
+      tinham. Antes só as confirmações a recebiam, e como elas saem da caixa, a etiqueta nunca
+      aparecia lá. Por isso a busca por remetente deixou de pular tudo o que tem a etiqueta e
+      pula só o que tem a etiqueta e já saiu da caixa; senão a recusa etiquetada de manhã não
+      chegaria ao script ao meio-dia.
 68. **Recomendação de currículo por vaga** (2026-12-10, `curriculos.py`). A tela mostra em cada
     vaga a etiqueta "Usar currículo N · nome". As categorias ficam num arquivo pessoal
     (`perfil/curriculos.json`, fora do Git; modelo fictício em `curriculos.exemplo.json`).
