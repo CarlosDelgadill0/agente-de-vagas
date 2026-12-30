@@ -469,6 +469,11 @@ Lever e Ashby).
       aparecia lá. Por isso a busca por remetente deixou de pular tudo o que tem a etiqueta e
       pula só o que tem a etiqueta e já saiu da caixa; senão a recusa etiquetada de manhã não
       chegaria ao script ao meio-dia.
+    - Também em 2026-12-30: um filtro do Gmail, criado pela tela dele, põe a etiqueta na chegada
+      pelos endereços dos sistemas de vagas, sem depender do app aberto. O filtro só etiqueta;
+      não arquiva nem marca como lido, porque não separa confirmação de recusa ou teste. Com
+      ele, ter a etiqueta deixou de significar "já tratado", e a rotina ganhou uma busca das
+      etiquetadas que ainda estão na caixa de entrada, para tirar de lá as confirmações.
 68. **Recomendação de currículo por vaga** (2026-12-10, `curriculos.py`). A tela mostra em cada
     vaga a etiqueta "Usar currículo N · nome". As categorias ficam num arquivo pessoal
     (`perfil/curriculos.json`, fora do Git; modelo fictício em `curriculos.exemplo.json`).

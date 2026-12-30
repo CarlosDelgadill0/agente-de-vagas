@@ -259,6 +259,9 @@ Uma vez por dia, na primeira rodada a partir do meio-dia, ela também lê o Gmai
 grava os e-mails de processo seletivo dos últimos 7 dias em `negativas_entrada.json` (fora do
 Git) e roda o comando abaixo. As outras rodadas não rodam o comando, para não apagar o
 relatório do dia. A tarefa nunca envia nem apaga e-mails.
+Um filtro criado no próprio Gmail põe a etiqueta na chegada, pelos endereços dos sistemas de
+vagas, mesmo com o app fechado. A tarefa completa o trabalho: etiqueta o que vem de outros
+endereços e tira da caixa de entrada as confirmações, inclusive as que o filtro já etiquetou.
 
 ```powershell
 python negativas.py --emails negativas_entrada.json            # aplica
