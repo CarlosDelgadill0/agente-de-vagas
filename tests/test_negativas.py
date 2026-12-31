@@ -69,14 +69,16 @@ class TestDeteccao(unittest.TestCase):
             with self.subTest(texto=texto[:40]):
                 self.assertIsNotNone(negativas.frase_de_negativa(email("1", texto)))
 
-    def test_quatro_recusas_de_dezembro_que_escapavam(self):
+    def test_recusas_de_dezembro_que_escapavam(self):
         for texto in ["Desta vez, você não seguirá para a próxima etapa.",
                       "Depois de uma avaliação cuidadosa, decidimos seguir adiante com outros "
                       "perfis neste momento.",
                       "Após avaliarmos a sua candidatura, decidimos não prosseguir com o seu "
                       "perfil para as próximas etapas do processo seletivo.",
                       "Unfortunately, your qualifications are not a match for the role at this "
-                      "time."]:
+                      "time.",
+                      "Após uma análise inicial do seu perfil, infelizmente no momento não iremos "
+                      "seguir com a sua candidatura."]:
             with self.subTest(texto=texto[:40]):
                 self.assertIsNotNone(negativas.frase_de_negativa(email("1", texto)))
 
@@ -84,7 +86,9 @@ class TestDeteccao(unittest.TestCase):
         for texto in ["No momento, a faixa salarial que buscamos para essa posição não está alinhada "
                       "à sua expectativa.",
                       "Você se candidatou à vaga, mas, neste momento, sua pretensão salarial está um "
-                      "pouco desalinhada com o que podemos oferecer."]:
+                      "pouco desalinhada com o que podemos oferecer.",
+                      "Identificamos que a expectativa salarial informada apresenta uma divergência "
+                      "significativa em relação à faixa de remuneração definida para esta posição."]:
             with self.subTest(texto=texto[:40]):
                 self.assertIn("salarial", negativas.frase_de_negativa(email("1", texto)))
 
@@ -94,7 +98,10 @@ class TestDeteccao(unittest.TestCase):
                       "Recebemos sua candidatura. Se a pretensão salarial está desalinhada, fale com a "
                       "gente.",
                       "Sua pretensão salarial está alinhada à vaga. O time não está completo.",
-                      "Informe sua pretensão salarial. O horário não está alinhado ainda."]:
+                      "Informe sua pretensão salarial. O horário não está alinhado ainda.",
+                      "Recebemos sua candidatura. Se a expectativa salarial apresenta divergência com a "
+                      "faixa, avisaremos.",
+                      "Sua expectativa salarial não apresenta divergência em relação à faixa."]:
             with self.subTest(texto=texto[:60]):
                 self.assertIsNone(negativas.frase_de_negativa(email("1", texto)))
 
@@ -177,6 +184,21 @@ class TestRemetenteInhire(unittest.TestCase):
         for de in ("xyz2@ses-mail.inhire.app", "no-reply@inhire.app", "grupoxyz@golpe.invalid"):
             with self.subTest(de=de):
                 self.assertEqual(negativas.casar(f, self.recusa(de))[0], negativas.SEM_VAGA)
+
+    def test_vaga_da_propria_inhire_nao_disputa_a_recusa_de_outra_empresa(self):
+        f = self.fila_com(("https://grupoxyz.inhire.app/vagas/1/pm", "XYZ", "Product Manager - Pagamentos"),
+                          ("https://carreiras.inhire.app/vagas/2/pm", "InHire", "Product Manager"))
+        for link in ("", " Veja outras: https://grupoxyz.inhire.app/vagas"):
+            e = self.recusa("grupoxyz@ses-mail.inhire.app")
+            e["texto"] += link
+            with self.subTest(link=link):
+                resultado, k, _ = negativas.casar(f, e)
+                self.assertEqual((resultado, f["vagas"].get(k, {}).get("empresa")), (negativas.MOVIDA, "XYZ"))
+        resultado, k, _ = negativas.casar(f, self.recusa("carreiras@ses-mail.inhire.app", "Devolutiva - Product Manager"))
+        self.assertEqual((resultado, f["vagas"].get(k, {}).get("empresa")), (negativas.MOVIDA, "InHire"))
+        # Na confirmação também: a vaga da InHire não é sugerida para a candidatura de outra empresa.
+        e = email("2", CONFIRMACAO.format(cargo="Product Manager"), de="nova@ses-mail.inhire.app")
+        self.assertEqual(negativas.casar_confirmacao(f, e)[0], negativas.EXTERNA)
 
     def test_duas_vagas_da_empresa_sem_cargo_fica_em_duvida(self):
         f = self.fila_com(("https://grupoxyz.inhire.app/vagas/1/pm", "XYZ", "Product Manager - Pagamentos"),

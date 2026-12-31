@@ -117,7 +117,8 @@ FRASES_NEGATIVA = [
     # português
     "avancar com outros candidatos", "seguir com outros candidatos", "seguir com outro candidato",
     "seguiremos com outros", "seguir com outros perfis", "nao seguiremos com",
-    "nao vamos seguir com", "nao vamos avancar", "nao seguir com a sua candidatura",
+    "nao vamos seguir com", "nao iremos seguir com", "nao vamos avancar",
+    "nao iremos avancar com", "nao iremos prosseguir com", "nao seguir com a sua candidatura",
     "decidimos nao avancar", "nao avancaremos", "nao foi selecionad", "nao foi aprovad",
     "optamos por seguir com", "optamos por outro", "encerrar sua participacao",
     "encerrar a sua participacao", "perfil mais aderente", "outros candidatos com perfil",
@@ -136,12 +137,14 @@ FRASES_NEGATIVA = [
 ]
 
 # Recusa pelo salário: "sua pretensão salarial está um pouco desalinhada", "a faixa salarial
-# que buscamos não está alinhada à sua expectativa". Só no presente ou passado: "caso esteja
-# desalinhada" é condicional e aparece em confirmação.
+# que buscamos não está alinhada à sua expectativa", "a expectativa salarial apresenta uma
+# divergência significativa". Só no presente ou passado: "caso esteja desalinhada" é condicional
+# e aparece em confirmação.
 _RE_SALARIO_FORA = re.compile(
     r"\b(?:faixa|pretensao|pretensoes|expectativa|expectativas) salaria(?:l|is)\b[^.!?]{0,120}?"
     r"\b(?:(?:esta|estao|ficou|ficaram) (?:\w+ ){0,3}desalinhad\w*"
-    r"|nao (?:esta|estao|ficou|ficaram) (?:\w+ ){0,2}alinhad\w*)")
+    r"|nao (?:esta|estao|ficou|ficaram) (?:\w+ ){0,2}alinhad\w*"
+    r"|(?<!nao )(?:apresenta|apresentam|apresentou|apresentaram) (?:\w+ ){0,3}divergencia\w*)")
 _RE_CONDICIONAL = re.compile(r"\b(?:se|caso|quando)\s+(?:\w+\s+){0,2}$")
 
 # Na InHire, o remetente é <empresa>@ses-mail.inhire.app, com o mesmo nome curto do link da vaga.
@@ -253,12 +256,20 @@ def _cobertura_do_cargo(cargo, texto):
     return achadas / len(palavras)
 
 
+def _cabecalho_e_corpo(email):
+    """(remetente, nome e assunto; texto), normalizados para procurar a empresa e o cargo."""
+    de, corpo = email.get("de", ""), normalizar(email.get("texto", ""))
+    curto = _empresa_inhire(email)
+    if curto:  # "inhire.app" no endereço e nos links é o sistema, não a empresa InHire
+        de, corpo = curto, corpo.replace("inhire.app", " ")
+    cabecalho = " ".join([de, email.get("nome_remetente", ""), email.get("assunto", "")])
+    return normalizar(cabecalho.replace("@", " ").replace(".", " ")), corpo
+
+
 def _vagas_da_empresa(fila_atual, email, status):
     """Vagas com esse status cuja empresa aparece no e-mail, da maior para a menor cobertura
     do cargo. Devolve (candidatas, so_no_corpo), cada uma como [(chave, cobertura)]."""
-    cabecalho = normalizar(" ".join([email.get("de", ""), email.get("nome_remetente", ""),
-                                      email.get("assunto", "")]).replace("@", " ").replace(".", " "))
-    corpo = normalizar(email.get("texto", ""))
+    cabecalho, corpo = _cabecalho_e_corpo(email)
     tudo = cabecalho + " " + corpo
     candidatas, so_no_corpo = [], []
     for k, v in fila_atual["vagas"].items():
@@ -338,9 +349,7 @@ def casar_confirmacao(fila_atual, email):
     resultado: CONFIRMADA (vai para Aplicado), JA_APLICADA, SUGERIR (dúvida ou vaga
     Descartado: nada muda) ou EXTERNA (nenhuma vaga da fila corresponde)."""
     id_ext = extrair_id(email)
-    cabecalho = normalizar(" ".join([email.get("de", ""), email.get("nome_remetente", ""),
-                                      email.get("assunto", "")]).replace("@", " ").replace(".", " "))
-    corpo = normalizar(email.get("texto", ""))
+    cabecalho, corpo = _cabecalho_e_corpo(email)
     tudo = cabecalho + " " + corpo
     vagas = [(k, v) for k, v in fila_atual["vagas"].items() if not v.get("vetada")]
     if id_ext and len(id_ext) >= 5:

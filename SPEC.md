@@ -474,6 +474,12 @@ Lever e Ashby).
       não arquiva nem marca como lido, porque não separa confirmação de recusa ou teste. Com
       ele, ter a etiqueta deixou de significar "já tratado", e a rotina ganhou uma busca das
       etiquetadas que ainda estão na caixa de entrada, para tirar de lá as confirmações.
+    - Correção de 2026-12-31: duas recusas não eram reconhecidas ("não iremos seguir com a sua
+      candidatura"; "a expectativa salarial apresenta uma divergência significativa"). Além disso, o
+      domínio `inhire.app` contava como nome de empresa: se a fila tivesse uma vaga da própria
+      InHire, ela disputaria a recusa de qualquer empresa que usa o sistema, e o e-mail ficaria "a
+      decidir". Agora, quando o remetente traz o nome curto da empresa, o domínio é ignorado no
+      endereço e nos links.
 68. **Recomendação de currículo por vaga** (2026-12-10, `curriculos.py`). A tela mostra em cada
     vaga a etiqueta "Usar currículo N · nome". As categorias ficam num arquivo pessoal
     (`perfil/curriculos.json`, fora do Git; modelo fictício em `curriculos.exemplo.json`).

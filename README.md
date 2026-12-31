@@ -274,7 +274,8 @@ python negativas.py --emails negativas_entrada.json --simular  # só mostra
 - A vaga precisa estar como `Aplicado`, a empresa precisa aparecer no remetente, no nome do
   remetente ou no assunto, e o cargo é comparado com o texto. Casamento claro → `Reprovado`,
   com a negativa anotada na observação (a observação antiga fica). Na InHire, o nome curto no
-  remetente já liga o e-mail à vaga, mesmo que a fila mostre outro nome para a empresa.
+  remetente já liga o e-mail à vaga, mesmo que a fila mostre outro nome para a empresa, e o
+  endereço `inhire.app` não conta como a empresa InHire.
 - A tarefa lê todo e-mail vindo de um sistema de vagas (InHire, Greenhouse, Gupy e outros),
   qualquer que seja o assunto: há recusa com assunto que parece propaganda.
 - Qualquer dúvida (ex.: duas vagas da mesma empresa sem cargo no e-mail, ou a empresa só
