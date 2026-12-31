@@ -726,6 +726,10 @@ Lever e Ashby).
     - Limites: as duas consultorias usadas divergem muito e não escrevem se o valor é mensal ou CLT
       (lido assim, por ser o que combina com as outras fontes); nenhuma traz Group Product Manager, que
       fica no valor padrão. O teste mostra que a sugestão é coerente, não que ela evita recusa.
+    - Mudança de 2026-12-31: sem faixa no anúncio, a sugestão passou do topo para o meio da faixa de
+      mercado, a mesma regra que já valia para a faixa do anúncio. Pedir o topo em toda vaga aumenta o
+      risco de recusa por salário antes da primeira conversa. Continua valendo o mínimo da pessoa; se o
+      meio fica abaixo dele, a sugestão é o mínimo, com aviso.
 
 ## Próximos passos possíveis
 

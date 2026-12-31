@@ -10,7 +10,7 @@ recebe nada da pessoa: nem o mínimo, nem a pretensão, nem a resposta da empres
 
 "calcular" lê a pesquisa.json do agente, recusa o que não se sustenta e aplica as regras:
   1. o anúncio tem faixa -> o meio dela, na moeda e no período do anúncio;
-  2. não tem -> o topo da faixa de mercado do cargo e do nível, se a pesquisa for boa. Com mais de uma
+  2. não tem -> o meio da faixa de mercado do cargo e do nível, se a pesquisa for boa. Com mais de uma
      pesquisa séria, a faixa é a média delas: apoiada numa só, a sugestão herda o viés dessa fonte;
   3. pesquisa fraca -> o valor padrão da pessoa;
   4. nunca abaixo do mínimo dela.
@@ -154,6 +154,10 @@ def arredondar(valor, moeda, periodo):
     return int(valor / passo + 0.5) * passo
 
 
+def _meio(faixa):
+    return (faixa["min"] + faixa["max"]) / 2
+
+
 def sugerir(r, pessoa):
     """{"valor", "moeda", "periodo", "origem", "aviso"} de uma resposta conferida.
 
@@ -161,27 +165,26 @@ def sugerir(r, pessoa):
     """
     contrato = r["contrato"].lower()
     minimo = pessoa[f"minimo_{contrato}"]
-    f = r["anuncio"]
+    f, m = r["anuncio"], r["mercado"]
     if f:
-        valor, em_reais = (f["min"] + f["max"]) / 2, (f["moeda"], f["periodo"]) == ("BRL", "mês")
+        valor, em_reais = _meio(f), (f["moeda"], f["periodo"]) == ("BRL", "mês")
         if em_reais and f["max"] < minimo:
             return {"valor": None, "moeda": "BRL", "periodo": "mês", "origem": "anúncio",
                     "aviso": "a faixa do anúncio fica toda abaixo do seu mínimo"}
         valor = arredondar(max(valor, minimo) if em_reais else valor, f["moeda"], f["periodo"])
         return {"valor": valor, "moeda": f["moeda"], "periodo": f["periodo"], "origem": "anúncio", "aviso": ""}
     if r["lugar"] == "exterior":
-        m = r["mercado"]
         if m and r["confianca"] != "baixa":
-            return {"valor": arredondar(m["max"], m["moeda"], m["periodo"]), "moeda": m["moeda"],
+            return {"valor": arredondar(_meio(m), m["moeda"], m["periodo"]), "moeda": m["moeda"],
                     "periodo": m["periodo"], "origem": "mercado", "aviso": ""}
         return {"valor": pessoa["exterior"], "moeda": "USD", "periodo": "mês", "origem": "padrão", "aviso": ""}
-    if not r["mercado"] or r["confianca"] == "baixa":
+    if not m or r["confianca"] == "baixa":
         return {"valor": pessoa[contrato], "moeda": "BRL", "periodo": "mês", "origem": "padrão", "aviso": ""}
-    topo = r["mercado"]["max"]
+    valor = _meio(m)
     if contrato == "pj":  # as pesquisas são de CLT: usa a proporção que a pessoa já adotou
-        topo *= pessoa["pj"] / pessoa["clt"]
-    return {"valor": arredondar(max(topo, minimo), "BRL", "mês"), "moeda": "BRL", "periodo": "mês", "origem": "mercado",
-            "aviso": "o mercado fica abaixo do seu mínimo" if topo < minimo else ""}
+        valor *= pessoa["pj"] / pessoa["clt"]
+    return {"valor": arredondar(max(valor, minimo), "BRL", "mês"), "moeda": "BRL", "periodo": "mês", "origem": "mercado",
+            "aviso": "o meio do mercado fica abaixo do seu mínimo" if valor < minimo else ""}
 
 
 def da_pessoa(raiz):

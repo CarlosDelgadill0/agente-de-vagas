@@ -425,7 +425,7 @@ AAAA-MM-DD". Sem `--so`, entram todas as vagas do arquivo.
 
 1. O anúncio tem faixa: sugere o meio dela, na moeda e no período do anúncio. Na Himalayas, a faixa vem
    também dos campos de salário da API.
-2. Não tem: sugere o topo da faixa de mercado daquele cargo e nível, na média das pesquisas com método
+2. Não tem: sugere o meio da faixa de mercado daquele cargo e nível, na média das pesquisas com método
    que o agente achou. Em vaga PJ, usa a mesma proporção entre a sua pretensão PJ e a CLT.
 3. Pesquisa fraca: fica com o seu valor padrão.
 4. O anúncio não diz o contrato: mostra o valor CLT e o equivalente PJ.

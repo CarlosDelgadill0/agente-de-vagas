@@ -483,7 +483,8 @@ fonte pública: seguem pelo portal. Total: 574 empresas e 3 agregadores.
 
 **Pretensão por vaga (2026-12-29; SPEC decisão 82; 532 testes OK):** um agente pesquisa a faixa de
 mercado do cargo e o `salario.py` sugere quanto pedir. Testado em 10 vagas já enviadas e incluído na
-rotina do lote do dia, com a pessoa aprovando o valor de cada vaga.
+rotina do lote do dia, com a pessoa aprovando o valor de cada vaga. Desde 2026-12-31, sem faixa no
+anúncio, a sugestão é o meio da faixa de mercado, não o topo.
 
 ## Próximo
 
